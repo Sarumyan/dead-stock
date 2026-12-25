@@ -106,6 +106,8 @@ function TrueCert() {
     window.setTimeout(() => { certificate.value = null; }, 6200);
   };
   const inked = step !== 'open', drawn = usePen(inked);
+  /* On a phone the line for the name is below the window. The pen brings it into sight. */
+  useEffect(() => { if (inked) document.querySelector('.over')?.scrollTo({ top: 1e5, behavior: still.value ? 'auto' : 'smooth' }); }, [step]);
   const pick = (set: (s: string) => void) => (id: string) => { set(id); sound.play('key'); };
   return (
     <Shade label={TRUE_CERT.heading} say={say && <div class={`slip ${say.ok ? 'good' : ''}`} key={say.n}><p>{say.text}</p></div>} buttons={<>

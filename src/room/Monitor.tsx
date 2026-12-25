@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { disk, diskWaiting, muted, openPapers } from '../state';
-import { Computer, openDisk } from '../computer/Computer';
+import { Computer, diskHand, diskLeaves, openDisk } from '../computer/Computer';
 import { geo, still, px } from './geo';
 import { carrying, openBox, quiet, screenDead, tab } from './flow';
 
@@ -71,18 +71,24 @@ export function Floppy() {
   const waiting = diskWaiting.value;
   /* In the next game it lies there again. */
   useEffect(() => { if (!waiting) { setGoing(false); setAt(null); carrying.value = false; } }, [waiting]);
-  /* On a phone the computer has a button of its own, and the form has no room for it. */
-  if (!waiting || (phone && tab.value !== 'papers')) return null;
+  /* The computer's own button moves this floppy too. */
+  const hand = useRef<(() => void) | null>(null);
+  useEffect(() => { diskHand(waiting ? () => hand.current?.() : null); return () => diskHand(null); }, [waiting]);
+  if (!waiting) return null;
   /* In front of the monitor if there is desk to lie on, otherwise beside it. */
   const front = vh - m.y - m.h > 118;
   const x = phone ? m.w / 2 : front ? m.x + m.w - 78 : m.x - 50, y = phone ? m.h - 160 : front ? m.y + m.h + 14 : vh - 104;
   const put = () => {
     if (going) return;
+    diskLeaves();
     setGoing(true);
     if (!phone) setAt([m.x + m.w / 2 - x, m.y + m.h - 24 - y - 46]);
     /* The computer takes it from here: it makes the noise and shows what is on it. */
-    window.setTimeout(() => { if (phone) tab.value = 'computer'; openDisk(); }, still.value ? 0 : 700);
+    window.setTimeout(() => { if (phone) tab.value = 'computer'; openDisk(); }, still.value || (phone && tab.value !== 'papers') ? 0 : 700);
   };
+  hand.current = put;
+  /* On a phone the computer has a button of its own, and the form has no room for it. */
+  if (phone && tab.value !== 'papers') return null;
   const down = (e: PointerEvent) => {
     if (e.button !== 0 || going || phone) return;
     grip.current = { x: e.clientX, y: e.clientY, moved: false };

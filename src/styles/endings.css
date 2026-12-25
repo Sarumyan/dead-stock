@@ -89,4 +89,6 @@ h1 + .motto { margin-top: clamp(18px, 4.500vh, 52px); }
 }
 @media (prefers-reduced-motion: reduce) { .commend { animation: none !important; } }
 /* On a narrow window the sheet can be longer than the window. The buttons stay in sight. */
-@media (max-width: 700px) { .cert-buttons { position: sticky; z-index: 2; bottom: 0; width: 100%; padding-bottom: 6px; } }
+@media (max-width: 700px) { .cert-say:not(:empty) { position: sticky; z-index: 2; bottom: 58px; } .cert-buttons { position: sticky; z-index: 2; bottom: 0; width: 100%; padding-bottom: 6px; } }
+/* On a phone the signature ends before the seal begins. */
+@media (max-width: 700px) { .cert .ct-clerk { width: 51cqw; } }

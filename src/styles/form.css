@@ -21,7 +21,7 @@
 .done .finding { font: 400 16px/1.25 var(--bureau-typed); letter-spacing: -.045em; -webkit-text-stroke: .28px; padding-top: 2px; }
 .done .moll { margin-top: 7px; padding-left: 9px; border-left: 3px solid var(--violet); font: 500 15.500px/1.32 var(--form); color: #3d2768; }
 .done .fresh { border-bottom: 0; } .fresh .moll + .finding { padding-top: 14px; } .done .fresh .whole > div { grid-column: 2 / 4; }
-.fresh .stamped { position: static; float: right; margin: -2px 2px 2px 10px; shape-outside: circle(50%); animation: stamp .42s cubic-bezier(.3,0,.2,1) both; }
+.fresh .stamped { position: static; float: right; margin: -2px 2px 2px 10px; shape-outside: circle(50%); animation: stamp .42s cubic-bezier(.3,0,.2,1); }
 .initials { align-self: center; justify-self: end; margin-right: 4px; padding: 0 4px; border: 1.500px solid; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--violet); opacity: .8; transform: rotate(-9deg); }
 .stamped { position: absolute; right: -4px; top: 0; pointer-events: none; color: var(--violet); }
 

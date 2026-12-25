@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Mail, Sender } from '../types';
 import { FALSE_CERT } from '../story/endings';
 import { Sunrise } from '../papers/art';
@@ -69,10 +69,15 @@ function CrossedOut({ hers }: { hers?: boolean }) {
 
 function Letter({ m, fresh, children }: { m: Mail; fresh: boolean; children: preact.ComponentChildren }) {
   const g = geo.value;
+  /* In a low window a long note goes on below its edge, and it has to say so. */
+  const text = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  const look = () => { const e = text.current; if (e) setMore(e.scrollHeight - e.clientHeight - e.scrollTop > 6); };
+  useLayoutEffect(look, [m.id, g.vh, g.vw]);
   const light = { '--px': `${g.lamp.x - (g.vw - MSG_W - 10)}px`, '--py': `${g.lamp.y - g.deskY + 68}px` } as Record<string, string>;
   return (
     <div class={`msg ${m.from}`} key={m.id} style={light}>
-      <div class="msg-text">
+      <div class={`msg-text ${more ? 'goes-on' : ''}`} ref={text} onScroll={look} tabIndex={more ? 0 : undefined}>
         {m.from === 'casimir' && <div class="rise" aria-hidden="true"><Sunrise size={72} /><span>Fresh Halvet Consulting</span></div>}
         {m.from === 'moll' && <div class="memo" aria-hidden="true">Bureau of Dead Companies</div>}
         {m.text.map((t, i) => <p key={i}>{t}</p>)}
