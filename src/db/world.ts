@@ -246,7 +246,7 @@ export function buildWorld(): World {
   const twice = honest.find((o) => o.lorry && o.on >= '1997-04-14' && o.supplier !== 28)!;
   for (const o of orders) {
     const crowns = o.pieces * o.price;
-    const on = friday(plus(o.arrived, o.walnut ? 1 : between(7, 13)));
+    const on = friday(plus(o.arrived, o.walnut ? 1 : o.arrived > '1998-10-31' ? 7 : between(7, 13)));
     if (on > LAST_DAY) continue;
     paid.push({ on, order: o, crowns });
     if (o === twice) {
