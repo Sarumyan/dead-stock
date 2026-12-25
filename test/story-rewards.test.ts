@@ -39,12 +39,19 @@ describe('each small stamp can be earned by a natural question', () => {
   ])('%s: %s', (id, sql) => expect(earns(sql)).toContain(id));
 });
 
+it('every one of Mr Sorn\u2019s musical claims counts as one', () => {
+  const list = office.index.accordionClaims;
+  expect(list.length).toBeGreaterThan(9);
+  const reeds = list.slice(0, 2);
+  for (const c of list.slice(2)) expect(earns(`SELECT * FROM expenses WHERE claim_no IN (${[...reeds, c].join(', ')})`)).toContain('musicLover');
+});
+
 describe('and not by accident', () => {
   it.each([
     'SELECT * FROM staff', 'SELECT * FROM suppliers', 'SELECT * FROM weighbridge', 'SELECT * FROM payments', 'SELECT * FROM expenses', 'SELECT * FROM index_cards',
     'SELECT * FROM orders LIMIT 10', 'SELECT * FROM orders ORDER BY ordered_on DESC LIMIT 10', 'SELECT * FROM orders ORDER BY pieces * unit_price DESC LIMIT 10',
     'SELECT * FROM orders ORDER BY ordered_on DESC LIMIT 12', 'SELECT * FROM weighbridge LIMIT 3', 'SELECT * FROM expenses LIMIT 60', "SELECT * FROM expenses WHERE desk = 'B'",
-    'SELECT COUNT(*) FROM orders', "SELECT * FROM orders WHERE desk = 'F'", "SELECT * FROM orders WHERE desk = 'E' LIMIT 12",
+    'SELECT COUNT(*) FROM orders', "SELECT * FROM orders WHERE item LIKE '%beeswax%'", "SELECT * FROM orders WHERE desk = 'F'", "SELECT * FROM orders WHERE desk = 'E' LIMIT 12",
     "SELECT * FROM orders WHERE item = 'Walnut boards'", 'SELECT * FROM weighbridge WHERE kg_in - kg_out < 40', 'SELECT * FROM weighbridge WHERE order_no = 8377',
     'SELECT desk, COUNT(*) FROM orders GROUP BY desk', 'SELECT item, COUNT(*) FROM orders GROUP BY item ORDER BY 2 DESC LIMIT 10',
     "SELECT * FROM suppliers WHERE name = 'nobody'", "SELECT name FROM staff WHERE bank_account = '7731-905'",

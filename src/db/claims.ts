@@ -250,7 +250,7 @@ export const CLAIMS = `
 1998-10-22|CH|Frame, for own certificate, "Listening, Advanced"|48
 1998-10-23|VH|Taxi, stairs were difficult|22
 1998-10-27|OT|Diesel, lorry|240
-1998-10-29|PS|Rosin (for a sticky drawer)|9
+1998-10-29|PS|Beeswax (for a sticky drawer)|9
 1998-10-30|ID|Tram to the bank and back|9
 1998-11-02|VH|Pears, 3, for drawing|7
 1998-11-03|PS|Lunch with a customer|80
@@ -260,7 +260,7 @@ export const CLAIMS = `
 1998-11-11|RK|Card for Mr Halvet, signed by store|5
 1998-11-12|CH|Tram to hospital and back|9
 1998-11-13|ID|Tram to hospital and back. Grapes|21
-1998-11-16|PS|Lamp fair, Lissa: lunch, parking, rosin|59
+1998-11-16|PS|Lamp fair, Lissa: lunch, parking, beeswax|59
 1998-11-17|OT|Diesel, lorry|245
 1998-11-18|ID|Stamps|44
 1998-11-20|CH|Coffee, whole team, moving day|72|cafe

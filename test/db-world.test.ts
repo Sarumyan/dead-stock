@@ -214,7 +214,7 @@ describe('everyday life', () => {
   });
   it('agrees with the papers: slip 291, the licence, the locksmith, the hospital', () => {
     expect(expenses[0].claim_no).toBe(1);
-    expect(expenses.find((e) => e.claim_no === 291)).toMatchObject({ claimed_on: '1998-11-16', desk: 'B', crowns: 38 + 12 + 9 });
+    expect(expenses.find((e) => e.claim_no === 291)).toMatchObject({ claimed_on: '1998-11-16', desk: 'B', what: 'Lamp fair, Lissa: lunch, parking, beeswax', crowns: 38 + 12 + 9 });
     expect(expenses.some((e) => e.crowns === 85 && e.claimed_on === '1998-10-09' && e.desk === 'A')).toBe(true);
   });
   it('is not generated to death: few lines repeat often, and dog biscuits cost more than tea', () => {

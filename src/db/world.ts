@@ -285,7 +285,7 @@ export function buildWorld(): World {
     const slip = c.what === 'Seminar: The Paperless Office';
     if (slip) slipUpClaim = no;
     if (c.cafe) honestDirectClaims.push(no);
-    if (/reeds|leather strap|rosin|sheet music/i.test(c.what)) accordionClaims.push(no);
+    if (/reeds|leather strap|beeswax|sheet music/i.test(c.what)) accordionClaims.push(no);
     return [no, c.on, deskOf(c.who, c.on), c.what, c.crowns, slip ? OFFICE_ACCOUNT : c.cafe ? cafe : account.get(c.who)!];
   });
 
