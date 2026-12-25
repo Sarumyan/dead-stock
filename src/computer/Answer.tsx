@@ -1,7 +1,7 @@
 import { box, outcome } from '../state';
 import { BOOT, EMPTY_CASE, EMPTY_DATE, EMPTY_LIKE, EMPTY_RESULT } from '../story/machine';
 import { Grid } from './Grid';
-import { attach, beyond, dismiss, kept, openManual, toggleWide, wants, wide } from './screen';
+import { attach, beyond, broad, dismiss, kept, openManual, papersOut, toggleWide, wants } from './screen';
 
 const NOTHING = { none: EMPTY_RESULT, case: EMPTY_CASE, like: EMPTY_LIKE, date: EMPTY_DATE, quote: EMPTY_RESULT };
 
@@ -30,7 +30,7 @@ export function Answer() {
         <div class="dc-rows">
           <span class="dc-count-all" role="status">{count(good.rows.length)}</span>
           {more && <button type="button" class="dc-more" onClick={more.go} aria-label={`${more.more} more columns to the right`}><i>+</i>{more.more}<span> more<b> column{more.more === 1 ? '' : 's'}</b></span></button>}
-          <button type="button" class="dc-widen" onClick={toggleWide} aria-pressed={wide.value} title={wide.value ? 'Bring the tables back, F4' : 'Give the answer the whole width, F4'}>{wide.value ? 'Tables' : 'Wide'}</button>
+          {!papersOut.value && <button type="button" class="dc-widen" onClick={toggleWide} aria-pressed={broad.value} title={broad.value ? 'Bring the tables back, F4' : 'Give the answer the whole width, F4'}>{broad.value ? 'Tables' : 'Wide'}</button>}
         </div>
       )}
       <div class="dc-stage">

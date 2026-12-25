@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { TargetedKeyboardEvent } from 'preact';
 import '@fontsource/anonymous-pro/latin-700.css';
 import './computer.css';
-import { disk, diskWaiting, getOffice, outcome } from '../state';
+import { act, disk, diskWaiting, getOffice, openPapers, outcome } from '../state';
 import { Boot } from './Boot';
 import { Editor } from './Editor';
 import { Tables } from './Tables';
@@ -10,7 +10,7 @@ import { Answer } from './Answer';
 import { Manual } from './Manual';
 import { CardFile } from './CardFile';
 import { Disk, Floppy } from './Disk';
-import { attach, booted, closePanel, drawer, openCards, openDisk, openManual, panel, reply, run, toggleWide, wants, wide } from './screen';
+import { attach, backToEditor, booted, broad, closePanel, dismiss, drawer, openCards, openDisk, openManual, panel, papersOut, reply, run, toggleWide, wants } from './screen';
 
 export { closeWindows, openCards, openDisk, openManual } from './screen';
 
@@ -36,11 +36,11 @@ export function Computer() {
   const said = reply.value && reply.value.of === outcome.value ? reply.value : null;
   const canAttach = !!outcome.value?.ok && wants.value === 'box';
 
-  const keys = (e: TargetedKeyboardEvent<HTMLDivElement>) => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const keys = (e: TargetedKeyboardEvent<HTMLDivElement> | KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     // F5, F6, F11 and F12 stay with the browser: reload, way out, full screen, tools.
     if (/^F([1-4]|[7-9]|10)$/.test(e.key)) e.preventDefault();
-    if (!ready) return;
+    if (!ready || e.repeat) return;
     const toggle = (name: string, f: () => void) => (open === name ? closePanel() : f());
     if (e.key === 'F1') toggle('manual', () => openManual());
     else if (e.key === 'F3') { if (hasDisk) toggle('cards', openCards); }
@@ -49,6 +49,30 @@ export function Computer() {
     else if (open === 'none' && e.key === 'F9') attach();
     else if (e.key === 'Escape' && open !== 'none') { e.preventDefault(); if (open !== 'disk' || disk.value) closePanel(); }
   };
+
+  /* The function keys work from anywhere on the desk. Escape does too, once no paper wants it. */
+  const far = (e: KeyboardEvent) => {
+    const el = root.current;
+    if (!el || e.defaultPrevented || el.contains(e.target as Node) || !/^(F[12349]|Escape)$/.test(e.key)) return;
+    if (el.closest('[inert]') || getComputedStyle(el).visibility === 'hidden') return;
+    if (act.value === 'title' || act.value === 'falseEnding' || openPapers.value.includes('letter')) return;
+    if (e.key === 'Escape') {
+      if (papersOut.value || !ready) return;
+      if (open === 'none') { if (dismiss()) e.preventDefault(); return; }
+    }
+    if (!ready && office && !e.repeat && !(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)) {
+      if (e.key === 'F1') openManual();
+      else if (e.key === 'F2') { booted.value = true; backToEditor(); }
+    }
+    keys(e);
+  };
+  const latest = useRef(far);
+  latest.current = far;
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => latest.current(e);
+    addEventListener('keydown', f);
+    return () => removeEventListener('keydown', f);
+  }, []);
 
   const Key = ({ k, label, on, off }: { k: string; label: string; on: () => void; off?: boolean }) => (
     <button type="button" class="dc-key" disabled={off} onClick={on}><kbd>{k}</kbd><span>{label}</span></button>
@@ -70,7 +94,7 @@ export function Computer() {
                 <button type="button" class="dc-btn" onClick={openDisk}>Put it in drive A:</button>
               </div>
             )}
-            <div class={`dc-work${drawer.value ? ' is-drawer' : ''}${wide.value ? ' is-wide' : ''}`}>
+            <div class={`dc-work${drawer.value ? ' is-drawer' : ''}${broad.value ? ' is-wide' : ''}${said ? ' has-reply' : ''}`}>
               <Tables tables={office.tables()} />
               <div class="dc-right">
                 <Editor />
@@ -79,7 +103,7 @@ export function Computer() {
             </div>
             {said && (
               <p class={`dc-moll ${said.ok ? 'is-yes' : 'is-no'}`} role="status">
-                <b>{`Mrs Moll, box ${said.box}: ${said.ok ? 'filled.' : 'not yet.'}`}</b> {said.say}
+                <b>{said.head}</b> {said.say}
               </p>
             )}
           </div>
@@ -94,7 +118,7 @@ export function Computer() {
             <Key k="F1" label="Manual" on={() => (open === 'manual' ? closePanel() : openManual())} />
             <Key k="F2" label="Run" on={run} off={open !== 'none'} />
             <Key k="F3" label={hasDisk ? 'Card file' : ''} on={() => (open === 'cards' ? closePanel() : openCards())} off={!hasDisk || open === 'disk'} />
-            <Key k="F4" label={wide.value ? 'Tables' : 'Wide'} on={toggleWide} off={open !== 'none'} />
+            <Key k="F4" label={broad.value ? 'Tables' : 'Wide'} on={toggleWide} off={open !== 'none' || papersOut.value} />
             <Key k="F9" label="Attach" on={attach} off={open !== 'none' || !canAttach} />
           </nav>
         </>

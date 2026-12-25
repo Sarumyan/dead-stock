@@ -1,7 +1,7 @@
 /* What the screen remembers that the story does not need to know. */
 import { computed, effect, signal } from '@preact/signals';
 import type { QueryOutcome, Verdict } from '../types';
-import { act, ask, attachResult, box, current, diskWaiting, draft, history, mailLog, manualPage, offer, outcome, verdict } from '../state';
+import { act, ask, attachResult, box, current, diskWaiting, draft, exhibits, history, mailLog, manualPage, offer, openPapers, outcome, slotKey, verdict } from '../state';
 import { MANUAL } from '../story/machine';
 import { sound } from '../audio/sound';
 
@@ -14,16 +14,20 @@ export const drawer = signal(false);
 const WIDE = 'dead-stock-wide';
 const wasWide = () => { try { return localStorage.getItem(WIDE) === '1'; } catch { return false; } };
 export const wide = signal(wasWide());
+/** An open paper lies over the place of the tables, so then the wide view waits. The setting stays as it was. */
+export const papersOut = computed(() => openPapers.value.length > 0);
+export const broad = computed(() => wide.value && !papersOut.value);
 export function toggleWide() {
+  if (papersOut.value) return;
   wide.value = !wide.value;
   try { localStorage.setItem(WIDE, wide.value ? '1' : '0'); } catch { /* then only until the page closes */ }
   // The focus may have been in the pane that has just gone, or on a button that has changed.
   if (wide.value && document.activeElement?.closest('.dc-tables')) backToEditor();
 }
-/** The question has been answered and nobody is working on it: a long one may give its room to the rows. */
+/** The question has been asked and nobody is working on it: a long one gives some of its room to the rows. */
 export const settled = signal(false);
 /** Mrs Moll's answer to the last attachment, kept while the same result is on the screen. */
-export const reply = signal<(Verdict & { box: number; of: QueryOutcome }) | null>(null);
+export const reply = signal<(Verdict & { head: string; of: QueryOutcome }) | null>(null);
 /** Columns that lie to the right of the visible part, and the way there. */
 export const beyond = signal<{ more: number; go(): void } | null>(null);
 /** The last real answer, so that an error does not take it away. */
@@ -37,6 +41,8 @@ type EditorHandle = {
   mark(word: string | null): void;
   /** Show the beginning again. */
   top(): void;
+  /** Put the list of suggestions away. */
+  hush(): void;
 };
 let handle: EditorHandle | null = null;
 let wanted = false;
@@ -64,7 +70,9 @@ let unsent = '';
 
 export function run() {
   const text = draft.value;
-  if (!text.trim()) { handle?.focus(); return; }
+  handle?.hush();
+  // Nothing was asked, so there is nothing to complain about either.
+  if (!text.trim()) { if (!dismiss()) backToEditor(); return; }
   panel.value = 'none';
   drawer.value = false;
   place = null;
@@ -74,7 +82,7 @@ export function run() {
   if (!out) return;
   sound.play(out.ok ? 'rows' : 'error');
   handle?.mark(out.ok ? null : culprit(out.raw));
-  settled.value = out.ok;
+  settled.value = true;
   if (out.ok) handle?.top();
 }
 
@@ -111,11 +119,17 @@ export function dismiss(): boolean {
 export function attach() {
   const o = outcome.value;
   if (!o || !o.ok || wants.value !== 'box') return;
-  const n = box.value?.number ?? 0;
+  const b = box.value;
+  const slot = b.slots.find((s) => s.kind === 'result' && !exhibits.value[slotKey(b.id, s.id)]);
   const v = attachResult();
   if (!v) return;
   sound.play('attach');
-  reply.value = { ...v, box: n, of: o };
+  // Box 8 has two places. It is filled when both are.
+  const whole = b.slots.every((s) => exhibits.value[slotKey(b.id, s.id)]);
+  const head = !v.ok ? `box ${b.number}: not yet.`
+    : whole || !slot ? `box ${b.number}: filled.`
+    : `box ${b.number}, ${slot.label[0].toLowerCase()}${slot.label.slice(1)}: accepted.`;
+  reply.value = { ...v, head: `Mrs Moll, ${head}`, of: o };
 }
 
 /** Puts a ready question in the editor. What stood there is kept among the earlier ones. */
@@ -178,7 +192,8 @@ effect(() => {
 // Mrs Moll's reply leaves when something newer has been said, or when the player moves on.
 effect(() => { void verdict.value; void mailLog.value; void act.value; reply.value = null; });
 effect(() => { void draft.value; if (reply.peek()?.ok) reply.value = null; });
+// A new game, also one begun from the last page of the old one: nothing asked and nothing received yet.
 effect(() => {
-  if (act.value !== 'title') return;
-  booted.value = false; panel.value = 'none'; reply.value = null; place = null;
+  if (act.value !== 'title' && (mailLog.value.length || history.value.length)) return;
+  booted.value = false; closeWindows(); reply.value = null; settled.value = false; place = null; unsent = ''; wanted = false;
 });

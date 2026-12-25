@@ -1,14 +1,14 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Compartment, EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
-import { Decoration, type DecorationSet, EditorView, drawSelection, keymap, placeholder } from '@codemirror/view';
+import { Decoration, type DecorationSet, EditorView, drawSelection, keymap, placeholder, tooltips } from '@codemirror/view';
 import { defaultKeymap, history as undoable, historyKeymap } from '@codemirror/commands';
-import { acceptCompletion, autocompletion, completionStatus } from '@codemirror/autocomplete';
+import { acceptCompletion, autocompletion, closeCompletion, completionStatus } from '@codemirror/autocomplete';
 import { bracketMatching, syntaxHighlighting } from '@codemirror/language';
-import { draft, getOffice, history, save } from '../state';
+import { draft, getOffice, history, outcome, save } from '../state';
 import { PLACEHOLDER } from '../story/machine';
 import { sound } from '../audio/sound';
 import { colours, complete, language } from './sql';
-import { dismiss, recall, run, setHandle, settled } from './screen';
+import { dismiss, editor, recall, run, setHandle, settled } from './screen';
 
 const setMark = StateEffect.define<{ from: number; to: number } | null>();
 const markField = StateField.define<DecorationSet>({
@@ -28,6 +28,15 @@ const hint = (narrow: boolean) => placeholder(narrow ? PLACEHOLDER.split(',')[0]
 
 export function Editor() {
   const host = useRef<HTMLDivElement>(null);
+  /** Lines of a long question that do not fit while it is folded. */
+  const [below, setBelow] = useState(0);
+  // An error needs room for its words, so then the question stays small as well.
+  const small = settled.value || outcome.value?.ok === false;
+  const look = () => {
+    const s = host.current?.querySelector('.cm-scroller');
+    setBelow(s ? Math.max(0, Math.round((s.scrollHeight - s.clientHeight) / 24)) : 0);
+  };
+  useLayoutEffect(look, [small, outcome.value]);
 
   useEffect(() => {
     const ph = new Compartment();
@@ -50,6 +59,8 @@ export function Editor() {
           undoable(), drawSelection(), bracketMatching(), EditorView.lineWrapping, markField,
           keymap.of([...defaultKeymap.filter((k) => k.key !== 'Mod-Enter'), ...historyKeymap]),
           language(), syntaxHighlighting(colours),
+          // The list stays inside the screen of the computer, whatever lies around it.
+          tooltips({ tooltipSpace: () => { const r = host.current!.closest('.dc-main')!.getBoundingClientRect(); return { left: r.left + 4, top: r.top, right: r.right - 12, bottom: r.bottom }; } }),
           autocompletion({ override: [complete], icons: false, maxRenderedOptions: 40, interactionDelay: 30 }),
           ph.of(hint(isNarrow())),
           EditorView.clipboardInputFilter.of(straight),
@@ -99,6 +110,7 @@ export function Editor() {
         view.focus();
       },
       top() { requestAnimationFrame(() => { view.scrollDOM.scrollTop = 0; }); },
+      hush() { closeCompletion(view); },
       mark(word) {
         if (!word) { view.dispatch({ effects: setMark.of(null) }); return; }
         const doc = view.state.doc.toString();
@@ -107,6 +119,7 @@ export function Editor() {
         // SQLite does not say which one; only underline when there is no doubt.
         const at = all.length === 1 ? all[0].index : -1;
         view.dispatch({ effects: setMark.of(at < 0 ? null : { from: at, to: at + word.length }) });
+        if (at >= 0) view.dispatch({ effects: EditorView.scrollIntoView(at) });
       },
     });
 
@@ -114,7 +127,7 @@ export function Editor() {
     const stop = draft.subscribe((text) => {
       if (text !== view.state.doc.toString()) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text }, selection: { anchor: text.length } });
     });
-    const size = new ResizeObserver(() => view.dispatch({ effects: ph.reconfigure(hint(isNarrow())) }));
+    const size = new ResizeObserver(() => { view.dispatch({ effects: ph.reconfigure(hint(isNarrow())) }); look(); });
     size.observe(host.current!);
     return () => { stop(); size.disconnect(); setHandle(null); view.destroy(); };
   }, []);
@@ -123,7 +136,10 @@ export function Editor() {
   return (
     <section class="dc-win dc-ask" aria-label="Question">
       <h2 class="dc-title">Question</h2>
-      <div class={`dc-editor${settled.value ? ' is-settled' : ''}`} ref={host} />
+      <div class={`dc-editor${small ? ' is-settled' : ''}`} ref={host} />
+      {settled.value && outcome.value?.ok && below > 0 && (
+        <button type="button" class="dc-below" onClick={() => { settled.value = false; editor()?.focus(); }}>{`${below} more line${below === 1 ? '' : 's'}`}</button>
+      )}
       <div class="dc-tools">
         <button type="button" class="dc-btn dc-btn-main" onClick={run} title="F2 or Ctrl+Enter">Run</button>
         <button type="button" class="dc-btn" disabled={none} onClick={() => recall(-1)} title="Earlier question, Ctrl+Up" aria-label="Earlier question"><i class="dc-up" /><span>Earlier</span></button>

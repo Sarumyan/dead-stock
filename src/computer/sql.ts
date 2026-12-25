@@ -26,7 +26,7 @@ export function pieces(code: string): { text: string; cls: string }[] {
   return out;
 }
 
-const WORDS = ['SELECT', 'DISTINCT', 'FROM', 'WHERE', 'AND', 'OR', 'NOT', 'IN', 'LIKE', 'BETWEEN', 'IS NULL', 'IS NOT NULL', 'JOIN', 'LEFT JOIN', 'ON', 'AS',
+const WORDS = ['SELECT', 'DISTINCT', 'FROM', 'WHERE', 'AND', 'OR', 'NOT', 'IN', 'LIKE', 'BETWEEN', 'IS NULL', 'IS NOT NULL', 'NULL', 'JOIN', 'LEFT JOIN', 'ON', 'AS',
   'GROUP BY', 'HAVING', 'ORDER BY', 'ASC', 'DESC', 'LIMIT', 'UNION', 'EXCEPT', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'WITH', 'EXISTS', 'COLLATE NOCASE'];
 const FUNCTIONS = ['SUM', 'COUNT', 'MIN', 'MAX', 'AVG', 'ROUND', 'ABS', 'SUBSTR', 'LENGTH', 'LOWER', 'UPPER', 'GROUP_CONCAT', 'COALESCE'];
 const NOT_ALIAS = /^(where|join|left|inner|cross|on|group|order|having|limit|union|except|intersect|natural|using|as)$/i;
@@ -80,9 +80,13 @@ export function complete(ctx: CompletionContext): CompletionResult | null {
         }
       } else options.push({ label: c, detail: own.length > 2 ? `${own.length} tables` : own.join(', '), type: 'column', boost: open.size ? 20 : 5 });
     }
-    for (const w of WORDS) options.push({ label: w, type: 'word' });
+    const afterIs = /\bis\s+\w*$/i.test(before);
+    for (const w of WORDS) if (!afterIs || !w.startsWith('IS ')) options.push({ label: w, type: 'word' });
     for (const f of FUNCTIONS) options.push({ label: f, detail: '( )', apply: `${f}(`, type: 'word', boost: -10 });
   }
+  // The same for the last word of two: "order by", "is null".
+  const said = before.toLowerCase().replace(/\s+/g, ' ');
+  if (word && !ctx.explicit && WORDS.some((w) => w.includes(' ') && said.endsWith(` ${w.toLowerCase()}`))) return null;
   // A finished word needs no help, and Enter should then simply begin a new line.
   if (word && !ctx.explicit && options.some((o) => o.label.toLowerCase() === word.toLowerCase() && typeof o.apply !== 'string')) return null;
   return { from: ctx.pos - word.length, options };

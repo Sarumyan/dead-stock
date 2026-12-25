@@ -94,7 +94,12 @@
 .dc-tools .dc-btn { min-height: 24px; padding: 0 1ch; line-height: 22px; box-shadow: 2px 2px 0 rgb(5 9 44 / .75); }
 .dc-editor { min-height: 0; }
 .dc-editor .cm-editor { color: #fff; outline: none; }
-.dc-editor .cm-scroller { font-family: inherit; line-height: 24px; min-height: 54px; max-height: 30cqh; overflow: auto; }
+.dc-editor .cm-scroller { font-family: inherit; line-height: 24px; min-height: 54px; max-height: 50cqh; overflow: auto; }
+/* Asked: at least eight rows of the answer come first. */
+.dc-editor.is-settled .cm-scroller { max-height: max(80px, min(50cqh, 100cqh - 390px)); }
+.has-reply .dc-editor.is-settled .cm-scroller { max-height: max(80px, min(50cqh, 100cqh - 450px)); }
+.dc-below { position: absolute; z-index: 2; right: 26px; bottom: 5px; border: 0; padding: 0 1ch; height: 24px; line-height: 24px; background: var(--cyan); color: var(--ink) !important; box-shadow: -8px 0 0 var(--blue), 0 -4px 0 var(--blue); }
+.dc-below:hover { background: #8fe0ea; }
 .dc-editor .cm-content { padding: 3px 0; caret-color: transparent; min-height: 54px; }
 .dc-editor .cm-line { padding: 0 6px; }
 .dc-editor .cm-placeholder { color: var(--soft); }
@@ -110,7 +115,7 @@
 .dc-s-fn { color: #fff; }
 
 .dc .cm-tooltip { border: 1px solid var(--ink); background: var(--grey); color: var(--ink); box-shadow: 6px 6px 0 rgb(5 9 44 / .6); z-index: 20; }
-.dc .cm-tooltip.cm-tooltip-autocomplete > ul { font: inherit; max-height: 216px; }
+.dc .cm-tooltip.cm-tooltip-autocomplete > ul { font: inherit; max-height: 216px; max-width: calc(100cqw - 24px); }
 .dc .cm-tooltip.cm-tooltip-autocomplete > ul > li { padding: 0 8px; line-height: 24px; display: flex; gap: 2ch; justify-content: space-between; }
 .dc .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--ink); color: var(--yellow); }
 .dc .cm-completionMatchedText { text-decoration: none; color: var(--red); }
@@ -253,7 +258,6 @@
   .dc-tools i { display: block; margin: 0 2px; }
   .dc-tools i + span { display: none; }
 }
-@container dc (max-height: 700px) { .dc-editor.is-settled .cm-scroller { max-height: 80px; } }
 @container dc (max-height: 640px) {
   .dc-veil { padding-top: 18px; padding-bottom: 14px; }
 }
@@ -269,6 +273,9 @@
   .dc-twist { width: 36px; height: 36px; }
   .dc-col { padding-left: 42px !important; }
   .dc-btn { min-height: 38px; }
+  .dc-work .dc-editor.is-settled .cm-scroller { max-height: max(80px, 100cqh - 520px); }
+  .dc-work.has-reply .dc-editor.is-settled .cm-scroller { max-height: 80px; }
+  .dc-below { bottom: 50px; }
   .dc-ask .dc-tools { position: static; gap: 9px; padding: 6px 0 0; }
   .dc-keys { height: 48px; padding: 0 2px; }
   .dc-key { padding: 5px 2px; }
