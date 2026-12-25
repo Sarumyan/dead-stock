@@ -4,7 +4,7 @@
 .small-paper { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
 .small-shadow { position: absolute; inset: 2px; background: rgba(1,14,16,.62); filter: blur(4px); transform: translate(var(--sx), var(--sy)); }
 .small:hover .small-turn, .small:focus-visible .small-turn { transform: translateY(-7px) rotate(calc(var(--r) * .4)) scale(1.05); }
-.small:hover, .small:focus-visible { z-index: 90 !important; }
+.small:hover, [data-by=keys] .small:focus-visible { z-index: 90 !important; }
 .small.up .small-turn { opacity: 0; }
 .small.air .small-turn { opacity: 0; transform: var(--from); transition: none; }
 .small:not(.air) .small-turn { transition: transform .7s var(--wait) var(--ease), opacity .15s var(--wait); }
@@ -26,7 +26,7 @@
 .turner.back { transform: perspective(2200px) rotateY(180deg); }
 .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; isolation: isolate; }
 .face.back { transform: rotateY(180deg); }
-.through { position: absolute; inset: 0; --pp-glow: .45; animation: fade .5s both; }
+.through { position: absolute; inset: 0; --pp-glow: 0; animation: fade .5s both; }
 .on-paper, .hot { position: absolute; inset: 0; pointer-events: none; transition: opacity .3s; }
 .on-paper { background: radial-gradient(circle 1100px at var(--px) var(--py), rgba(255,206,120,.2) 0, rgba(255,214,140,.04) 45%, rgba(8,22,44,.2) 100%); }
 .held.dark .on-paper { background: rgba(22,38,92,.42); }
@@ -39,3 +39,7 @@
 .parcel span { position: absolute; left: 50%; bottom: -46px; transform: translateX(-50%); white-space: nowrap; padding: 6px 14px; border-radius: 3px; background: var(--key); color: #1c1c10; font-weight: 700; font-size: 17px; }
 .parcel.opening { transform: translateY(10px) scale(1.03); opacity: 0; transition: opacity 1s .5s, transform 1.500s; animation: none; }
 @keyframes put { from { opacity: 0; transform: translateY(-60px) rotate(-4deg); } }
+.more-shade { position: absolute; left: 0; top: 0; height: 150px; pointer-events: none; background: linear-gradient(transparent, rgba(6,26,28,.55) 45%, rgba(6,26,28,.92)); transition: opacity .2s; }
+.more { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 18px; white-space: nowrap; background: #f6edcf; color: var(--ink); font-size: 16px; font-weight: 700; box-shadow: 0 3px 10px rgba(0,10,14,.5); transition: opacity .2s; }
+.more svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 2.400; stroke-linecap: round; stroke-linejoin: round; }
+.held.bye .more, .held.bye .more-shade { opacity: 0 !important; }

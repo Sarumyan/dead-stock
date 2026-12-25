@@ -4,7 +4,8 @@ import { BOXES } from '../story/boxes';
 import { TRUE_CERT } from '../story/endings';
 import type { Box, Slot } from '../types';
 import { PAPER_META } from '../papers';
-import { bennoBusy, certAside, certificate, lean, oldMessages, openBox, readOld, scene, writeToBenno } from './flow';
+import { bennoBusy, certAside, certificate, oldMessages, openBox, readOld, scene, tab, writeToBenno } from './flow';
+import { openCards, openManual } from '../computer/Computer';
 import { geo, px } from './geo';
 
 const WANTS: Record<Slot['kind'], string> = {
@@ -26,11 +27,14 @@ export function Seal({ small }: { small?: boolean }) {
 function Filled({ b, last }: { b: Box; last: boolean }) {
   const v = verdict.value;
   const mine = last && v?.ok && v.box === b.id ? v : null;
+  /* In a low window there is not always room for both. What she says now comes first. */
+  const short = geo.value.form.h < 640;
+  const moll = mine && <p class="moll" key={mine.at}>{mine.say}</p>;
   return (
     <li class={mine ? 'fresh' : ''}>
       <span class="n">{b.number}</span>
-      <div><p class="q">{b.question}</p><p class="finding">{b.finding}</p>{mine && <p class="moll" key={mine.at}>{mine.say}</p>}</div>
-      {mine ? <span class="stamped" key={mine.at}><Seal /></span> : <span class="initials" aria-hidden="true">A.M.</span>}
+      <div>{mine && <span class="stamped" key={mine.at}><Seal /></span>}<p class="q">{b.question}</p>{short && moll}<p class="finding">{b.finding}</p>{!short && moll}</div>
+      {!mine && <span class="initials" aria-hidden="true">A.M.</span>}
     </li>
   );
 }
@@ -59,10 +63,10 @@ export function Form9() {
   }, [n, v?.at, g.form.h]);
   const mail = oldMessages.value.length;
   const slip = v && v.box === b?.id ? v : null;
+  const card = !!b?.slots.some((s) => s.kind === 'card');
   const signed = act.value === 'epilogue' && papers.value.includes('parcel');
   return (
-    <section class="clipboard" aria-label="Form 9" style={px({ left: g.form.x, top: g.form.y, width: g.form.w, height: g.form.h })}
-      onFocusIn={() => { lean.value = 'right'; }} onPointerDown={() => { lean.value = 'right'; }}>
+    <section class="clipboard" aria-label="Form 9" style={px({ left: g.form.x, top: g.form.y, width: g.form.w, height: g.form.h })}>
       <div class="board-shadow" /><div class="board" /><div class="clip" aria-hidden="true"><i /></div>
       <div class="f9">
         <header><h2>Form 9</h2><p>{TRUE_CERT.company}</p></header>
@@ -72,13 +76,15 @@ export function Form9() {
         {b ? (
           <div class="now" key={b.id}>
             <h3><span class="n">{b.number}</span>{b.question}</h3>
-            <p class="note">{b.note}</p>
+            <p class="note">{b.note}{' '}
+              <button type="button" class="look-up" onClick={() => { tab.value = 'computer'; if (card) openCards(); else openManual(b.manual); }}>{card ? 'Open the card file' : 'Open the manual at this page'}</button>
+            </p>
             {b.slots.map((s) => <SlotLine key={s.id} b={b} s={s} />)}
           </div>
         ) : (
           <div class="now end">
             {signed ? <button type="button" class="btn" onClick={() => { scene.value = 'last'; }}>See the certificate</button>
-              : offer.value === 'true' && (certAside.value || certificate.value) ? <button type="button" class="btn" onClick={() => { certAside.value = false; }}>Take up the certificate</button>
+              : offer.value === 'true' && (certAside.value || certificate.value) ? <button type="button" class="btn" onClick={() => { certAside.value = false; }}>Pick up the certificate</button>
                 : <p class="note">Every box is filled.</p>}
           </div>
         )}

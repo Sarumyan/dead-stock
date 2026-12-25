@@ -9,7 +9,7 @@ function Leaves({ at }: { at: [number, number, number, number][] }) {
   return <g class="leaves">{at.map(([x, y, r, s], i) => <path key={i} d={LEAF} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} />)}</g>;
 }
 
-function Brass() {
+export function Brass() {
   return (
     <svg class="lamp-svg" viewBox="0 0 330 360" aria-hidden="true">
       <defs>
@@ -77,7 +77,7 @@ export function Lamp() {
 
 /** Everything the bulb does to the room. Lies over the desk and lets clicks through. */
 export function Light() {
-  const { lamp, W, vh, screen } = geo.value;
+  const { lamp, vw: W, vh, screen } = geo.value;
   const on = lampOn.value, green = lampGreen.value;
   const at = { '--lx': `${lamp.x}px`, '--ly': `${lamp.y + 14}px`, '--far': `${Math.round(W * 1.02)}px` } as Record<string, string>;
   const box = { ...at, width: W, height: vh };

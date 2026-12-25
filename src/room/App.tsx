@@ -1,5 +1,5 @@
 import { act, lampOn, papers, seenPapers } from '../state';
-import { capsule, certificate, lean, scene, stamps, tab, type Tab } from './flow';
+import { capsule, certificate, scene, stamps, tab, type Tab } from './flow';
 import { geo, px } from './geo';
 import { Lamp, Light } from './Lamp';
 import { Hands, Pile } from './Papers';
@@ -12,7 +12,7 @@ import { Title } from './Title';
 const DROPS = Array.from({ length: 16 }, (_, i) => ({ x: (i * 61.8) % 100, d: 2.6 + ((i * 7) % 5) * 0.7, w: -((i * 13) % 9) }));
 
 function Room() {
-  const { W, vh, deskY } = geo.value;
+  const { vw: W, vh, deskY } = geo.value;
   return (
     <div class="room" aria-hidden="true">
       <div class="wall" style={px({ width: W, height: deskY + 2 })}>
@@ -41,11 +41,10 @@ function Tabs() {
 
 function Desk() {
   const g = geo.value;
-  const shift = lean.value === 'right' ? -g.lean : 0;
   const busy = !!certificate.value || scene.value !== 'desk';
   return (
     <>
-      <main class={`stage ${g.phone ? `phone tab-${tab.value}` : ''} ${lampOn.value ? 'lamp-on' : 'lamp-off'}`} style={px({ width: g.W, height: g.vh, transform: `translate3d(${shift}px,0,0)` })} inert={busy}>
+      <main class={`stage ${g.phone ? `phone tab-${tab.value}` : ''} ${lampOn.value ? 'lamp-on' : 'lamp-off'}`} style={px({ width: g.vw, height: g.vh })} inert={busy}>
         <h1 class="sr">Dead Stock</h1>
         <Room />
         <div class="zone z-monitor"><MonitorShell /></div>

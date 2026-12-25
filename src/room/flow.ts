@@ -2,16 +2,16 @@
 import { signal, effect, computed, untracked } from '@preact/signals';
 import type { Box, Mail, PaperId } from '../types';
 import {
-  act, askBenno, box, closePaper, flipLamp, hesitate, hints, interrupt, lampOn, mailLog, muted, newReward,
+  act, askBenno, box, closePaper, flipLamp, hesitate, hints, interrupt, lampOn, mailLog, mollSigns, muted, newReward,
   offer, openMail, openPaper, openPapers, papers, pipe, radio, receiveParcel, resume, save, seconds, signFalse, start, verdict,
 } from '../state';
 import type { RewardId } from '../story/rewards';
-import { sound } from '../audio/sound';
+import { TUBE_ARRIVES_MS, sound } from '../audio/sound';
+import { closeWindows } from '../computer/Computer';
 import { still } from './geo';
 
 export type Scene = 'desk' | 'credits' | 'lines' | 'last';
 export const scene = signal<Scene>('desk');
-export const lean = signal<'left' | 'right'>('right');
 export type Tab = 'computer' | 'papers' | 'form';
 export const tab = signal<Tab>('form');
 
@@ -57,7 +57,6 @@ function land(p: Post) {
   sound.play('tubeThump');
 }
 let arriving = 0;
-let hurry = false;
 function watchTube() {
   effect(() => {
     const next = nextPost.value;
@@ -66,12 +65,12 @@ function watchTube() {
     if (!next || !free) return;
     const go = () => {
       arriving = 0;
-      if (hurry || still.peek()) { hurry = false; land(next); return; }
+      if (still.peek()) { land(next); return; }
       flying.value = 'in';
       sound.play('tubeWhoosh');
-      later(1150, () => land(untracked(() => nextPost.value) ?? next));
+      later(TUBE_ARRIVES_MS, () => land(untracked(() => nextPost.value) ?? next));
     };
-    if (hurry) go(); else arriving = later(next.hint ? 400 : mailLog.peek().length ? 2200 : 1400, go);
+    arriving = later(next.hint ? 400 : mailLog.peek().length ? 2200 : 1400, go);
   });
 }
 
@@ -134,33 +133,33 @@ export const certificate = signal<'false' | 'true' | null>(null);
 /** The player has put the last certificate aside to look at the papers once more. */
 export const certAside = signal(false);
 export const asked = signal(false);
-let waitTimer = 0;
 
 function watchOffers() {
   let t = 0;
   effect(() => {
     const o = offer.value;
-    const ready = quiet.value && !(o === 'true' && openPapers.value.includes('letter'));
+    /* First Mrs Moll says what she thinks of box 6; the certificate comes when her note has been put away. */
+    const heard = o !== 'false' || mailLog.value.some((m) => m.id === 'afterB6');
+    const ready = heard && quiet.value && !(o === 'true' && openPapers.value.includes('letter'));
     if (t) { drop(t); t = 0; }
     if (o === 'none') { certAside.value = false; return; }
     if (certificate.peek() === o || !ready || certAside.value) return;
-    t = later(700, () => { certificate.value = o; asked.value = false; sound.play('paperDown'); });
+    t = later(1200, () => { closeWindows(); certificate.value = o; asked.value = false; sound.play('paperDown'); });
   });
 }
 
+/** "Not yet": Mrs Moll asks why, and the certificate waits for one of two answers. */
 export function notYet() {
   if (asked.value) return;
   hesitate();
   asked.value = true;
-  waitTimer = later(8000, () => { certificate.value = null; hurry = true; interrupt(); });
 }
 
-/** The ink is dry. The lamp goes out, and it looks like the end. */
-export function goodNight() {
-  drop(waitTimer);
+/** The ink is dry, the clerk's or Mrs Moll's. The lamp goes out, and it looks like the end. */
+export function goodNight(by: 'clerk' | 'moll') {
   lampOn.value = false;
   sound.play('lampOff');
-  signFalse();
+  if (by === 'moll') mollSigns(); else signFalse();
   verdict.value = null;
   scene.value = 'credits';
   certificate.value = null;
@@ -168,8 +167,8 @@ export function goodNight() {
 }
 /** In the middle of the last line. */
 export function thump() {
-  sound.radio(false);
   sound.play('tubeThump');
+  sound.radio(false);
 }
 export function lightAgain() {
   sound.play('lampOn');
@@ -178,7 +177,7 @@ export function lightAgain() {
   interrupt();
   capsule.value = nextPost.value;
   tab.value = 'form';
-  lean.value = 'right';
+ 
   scene.value = 'desk';
 }
 
@@ -202,7 +201,6 @@ export function linesDone() {
   linesRead.value = true;
   scene.value = 'desk';
   tab.value = 'papers';
-  lean.value = 'left';
   later(500, () => sound.play('tubeThump'));
 }
 export function unpack() {
@@ -249,7 +247,7 @@ function watchVerdict() {
       if (v.box === 'form') return;
       sound.play(v.ok ? 'stampYes' : 'stampNo');
       if (v.box === 'b11') return;
-      lean.value = 'right';
+     
       tab.value = 'form';
     });
   });
@@ -261,7 +259,7 @@ function clean() {
   dropAll();
   capsule.value = null; flying.value = null; reading.value = null; hintPost.value = []; falling.value = [];
   certificate.value = null; certAside.value = false; asked.value = false; bennoBusy.value = false; unpacking.value = false;
-  linesRead.value = false; lastShown = false; stamps.value = []; busy = false; scene.value = 'desk'; lean.value = 'right'; tab.value = 'form'; hurry = false;
+  linesRead.value = false; lastShown = false; stamps.value = []; busy = false; scene.value = 'desk'; tab.value = 'form';
 }
 export function begin(fromSave: boolean) {
   clean();
@@ -273,16 +271,12 @@ export function begin(fromSave: boolean) {
   sound.ambience(true);
 }
 
-/** Nothing in the hand any more: lean back, so the form is in sight again. */
-function watchHands() {
-  effect(() => { if (!openPapers.value.length && !unpacking.value) lean.value = 'right'; });
-}
 
 let wired = false;
 export function wire() {
   if (wired) return;
   wired = true;
-  watchTube(); watchOffers(); watchEpilogue(); watchRewards(); watchVerdict(); watchHands();
+  watchTube(); watchOffers(); watchEpilogue(); watchRewards(); watchVerdict();
   effect(() => sound.setMuted(muted.value));
   effect(() => { const r = radio.value; if (scene.peek() === 'desk') sound.radio(r); });
   window.setInterval(() => {
@@ -291,6 +285,10 @@ export function wire() {
     if (seconds.value % 15 === 0) save();
   }, 1000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
+  /* A paper that has the focus rises above its neighbours, but it must not cover them once the mouse is moving. */
+  const hand = (by: 'keys' | 'mouse') => () => { if (document.documentElement.dataset.by !== by) document.documentElement.dataset.by = by; };
+  window.addEventListener('keydown', hand('keys'), true);
+  window.addEventListener('pointermove', hand('mouse'), { passive: true });
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented || act.value === 'title') return;
     if (scene.value !== 'desk' || certificate.value) return;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { hints, offer, papers, queries, rewards, seconds, signTrue, signedWrong, start, verdict } from '../state';
-import { EPILOGUE, FALSE_CERT, FALSE_CREDITS, TITLE, TRUE_CERT } from '../story/endings';
+import { doubted, hints, offer, papers, queries, rewards, seconds, signTrue, signedWrong, start, verdict } from '../state';
+import { EPILOGUE, FALSE_CERT, falseCredits, TITLE, TRUE_CERT } from '../story/endings';
 import { REWARDS, type RewardId } from '../story/rewards';
 import { sound } from '../audio/sound';
 import { asked, begin, certAside, certificate, goodNight, lightAgain, linesDone, notYet, parcelHere, scene, thump, unpack, unpacking } from './flow';
@@ -34,24 +34,47 @@ function Shade({ children, label, wide }: { children: preact.ComponentChildren; 
 const Head = () => <header><p>Form 9</p><h2>{TRUE_CERT.heading}</h2><p>{TRUE_CERT.company}</p></header>;
 
 function FalseCert() {
-  const [step, setStep] = useState<'open' | 'pen' | 'stamp'>('open');
+  const [step, setStep] = useState<'open' | 'told' | 'pen' | 'stamp'>('open');
+  const [by, setBy] = useState<'clerk' | 'moll'>('clerk');
   const timers = useRef<number[]>([]);
-  const sign = () => {
+  const at = (ms: number, f: () => void) => { timers.current.push(window.setTimeout(f, ms)); };
+  const sign = (who: 'clerk' | 'moll') => {
     if (step !== 'open' || offer.value !== 'false') return;
-    setStep('pen');
-    sound.play('pen');
-    timers.current.push(window.setTimeout(() => { setStep('stamp'); sound.play('stampYes'); }, 1700), window.setTimeout(goodNight, 3500));
+    setBy(who);
+    /* She says what she thinks of feelings before she takes the pen. */
+    const wait = who === 'moll' ? 5200 : 0;
+    if (wait) { setStep('told'); sound.play('paper'); }
+    at(wait, () => { setStep('pen'); sound.play('pen'); });
+    at(wait + 1700, () => { setStep('stamp'); sound.play('stampYes'); });
+    at(wait + 3500, () => goodNight(who));
   };
-  const v = verdict.value;
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  /* The first of the two answers takes the place of the button that was pressed. */
+  const answer = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (asked.value) answer.current?.focus({ preventScroll: true }); }, [asked.value]);
+  const say = by === 'moll' ? FALSE_CERT.mollSigns : asked.value ? FALSE_CERT.whyWait : '';
+  const inked = step === 'pen' || step === 'stamp';
   return (
     <Shade label={TRUE_CERT.heading}>
       <Head />
       <dl><dt>Cause of death</dt><dd>{FALSE_CERT.cause}</dd><dt>By whom</dt><dd>{FALSE_CERT.by}</dd></dl>
-      <div class="signline"><Signature go={step !== 'open'} /><span>Clerk, third class</span>{step === 'stamp' && <span class="stamped big"><Seal /></span>}</div>
-      <div class="cert-say" role="status">{asked.value && v?.box === 'form' && <div class="slip"><p>{v.say}</p></div>}</div>
+      <div class="signline">
+        {by === 'moll' ? <b class={`moll-hand ${inked ? 'go' : ''}`}>A. Moll</b> : <Signature go={inked} />}
+        <span>Clerk, third class</span>{step === 'stamp' && <span class="stamped big"><Seal /></span>}
+      </div>
+      <div class="cert-say" role="status">{say && <div class="slip" key={by}><p>{say}</p></div>}</div>
       <div class="cert-buttons">
-        <button type="button" data-first class="btn main" disabled={step !== 'open'} onClick={sign}>{FALSE_CERT.button}</button>
-        {!asked.value && <button type="button" class="btn quiet" disabled={step !== 'open'} onClick={notYet}>{FALSE_CERT.wait}</button>}
+        {asked.value ? (
+          <>
+            <button ref={answer} type="button" class="btn main" disabled={step !== 'open'} onClick={() => sign('moll')}>{FALSE_CERT.feeling}</button>
+            <button type="button" class="btn" disabled={step !== 'open'} onClick={() => sign('clerk')}>{FALSE_CERT.giveIn}</button>
+          </>
+        ) : (
+          <>
+            <button type="button" data-first class="btn main" disabled={step !== 'open'} onClick={() => sign('clerk')}>{FALSE_CERT.button}</button>
+            <button type="button" class="btn quiet" disabled={step !== 'open'} onClick={notYet}>{FALSE_CERT.wait}</button>
+          </>
+        )}
       </div>
     </Shade>
   );
@@ -103,7 +126,8 @@ export function Credits() {
   const roll = useRef<HTMLDivElement>(null);
   const [typed, setTyped] = useState(0);
   const [hit, setHit] = useState(false);
-  const last = FALSE_CREDITS[FALSE_CREDITS.length - 1][1];
+  const list = falseCredits(doubted.value);
+  const last = list[list.length - 1][1];
   useEffect(() => {
     let dead = false;
     let skip = () => {};
@@ -138,7 +162,7 @@ export function Credits() {
   return (
     <div class={`dark-room credits ${hit ? 'hit' : ''}`} role="region" aria-label="Credits">
       <div class="roll" ref={roll}>
-        {FALSE_CREDITS.slice(0, -1).map(([who, name], i) => (i === 0 && !who ? <h1 key={i}>{name}</h1> : <p key={i}><span>{who}</span><b>{name}</b></p>))}
+        {list.slice(0, -1).map(([who, name], i) => (i === 0 && !who ? <h1 key={i}>{name}</h1> : <p key={i}><span>{who}</span><b>{name}</b></p>))}
         <p class="thanks" aria-live="polite">{last.slice(0, typed)}<span class="unseen" aria-hidden="true">{last.slice(typed)}</span></p>
       </div>
     </div>
@@ -210,13 +234,15 @@ export function LastPage() {
         <dl>
           <dt>Cause of death</dt><dd>{TRUE_CERT.causes.find((c) => c.id === TRUE_CERT.rightCause)!.text}</dd>
           <dt>By whom</dt><dd>{TRUE_CERT.people.find((c) => c.id === TRUE_CERT.rightPerson)!.text}</dd>
+          <dt class="left-over">Property remaining</dt><dd class="left-over">One green lamp. Not worth anything.</dd>
         </dl>
         <div class="signline dried"><Signature go /><span>Clerk, third class</span><span class="stamped big dry"><Seal /></span></div>
         <table class="tally"><tbody>
           <tr><th scope="row">Time at the desk</th><td>{spell(seconds.value)}</td></tr>
           <tr><th scope="row">Questions asked</th><td>{queries.value}</td></tr>
           <tr><th scope="row">Notes from Benno</th><td>{used || 'None'}</td></tr>
-          {signedWrong.value && <tr><th scope="row">Signatures crossed out</th><td>1</td></tr>}
+          {(signedWrong.value || doubted.value) && <tr><th scope="row">Signatures crossed out</th><td>1</td></tr>}
+          <tr><th scope="row">Class</th><td>Second, from Monday</td></tr>
         </tbody></table>
         <section class="medals" aria-label="Commendations">
           <h3>Commendations</h3>

@@ -34,10 +34,10 @@ export function Screen() {
 
 /** The current question, taped over the screen, so it is always in sight while typing. */
 export function Question() {
-  const { screen: s, phone } = geo.value;
+  const { screen: s, phone, editorX } = geo.value;
   const b = openBox.value;
   return (
-    <div class="tape" style={px({ left: s.x + (phone ? 0 : 20), top: s.y - (phone ? 56 : 58), width: s.w - (phone ? 0 : 40) })}>
+    <div class="tape" style={px({ left: phone ? s.x : editorX + 14, top: s.y - (phone ? 56 : 62), width: phone ? s.w : s.x + s.w - editorX - 34 })}>
       <p key={b?.id ?? 'end'}>{b ? <><b>{b.number}</b><span>{b.question}</span></> : <span>Form 9 is filled in.</span>}</p>
     </div>
   );
@@ -66,7 +66,7 @@ export function Floppy() {
   };
   /* In front of the monitor if there is desk to lie on, otherwise beside it. */
   const front = vh - m.y - m.h > 118;
-  const x = phone ? m.w / 2 : front ? m.x + m.w * 0.62 : m.x - 50, y = phone ? m.h - 160 : front ? m.y + m.h + 14 : vh - 104;
+  const x = phone ? m.w / 2 : front ? m.x + m.w - 78 : m.x - 50, y = phone ? m.h - 160 : front ? m.y + m.h + 14 : vh - 104;
   return (
     <button type="button" class={`floppy ${going ? 'going' : ''} ${quiet.value ? 'calls' : ''}`} style={px({ left: x, top: y })} onClick={put}>
       <svg viewBox="0 0 90 92" aria-hidden="true">

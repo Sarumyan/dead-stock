@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { signedWrong } from '../state';
 import type { Mail, Sender } from '../types';
 import { FALSE_CERT } from '../story/endings';
-import { capsule, flying, lean, openCapsule, putMessageAway, reading, tab } from './flow';
+import { capsule, flying, openCapsule, putMessageAway, reading, tab } from './flow';
 import { geo, px } from './geo';
 import { sound } from '../audio/sound';
 
@@ -44,7 +43,7 @@ export function Tube() {
       <div class="cradle" aria-hidden="true" />
       <div class="chute"><div class="chute-in">{(f || c) && <div key={f ?? 'in'} class="mover"><Capsule from={c?.mail.from ?? 'moll'} /></div>}</div></div>
       {c && (
-        <button type="button" class="capsule-hit" onClick={openCapsule} onFocus={() => { lean.value = 'right'; }}>
+        <button type="button" class="capsule-hit" onClick={openCapsule}>
           <span>Message from {FROM[c.mail.from]}</span>
         </button>
       )}
@@ -68,7 +67,7 @@ function Letter({ m, fresh }: { m: Mail; fresh: boolean }) {
       {m.from === 'casimir' && <div class="rise" aria-hidden="true"><svg viewBox="0 0 120 40"><path d="M10 36L30 14l20 22zM42 36L62 5l20 31zM76 36l18-19 18 19z" /></svg><span>Fresh Halvet Consulting</span></div>}
       {m.from === 'moll' && <div class="memo" aria-hidden="true">Bureau of Dead Companies</div>}
       {m.text.map((t, i) => <p key={i}>{t}</p>)}
-      {m.id === 'reopened' && signedWrong.value && <CrossedOut key={fresh ? 'f' : 'o'} />}
+      {(m.id === 'reopened' || m.id === 'mollSigned') && <CrossedOut key={fresh ? 'f' : 'o'} />}
       <p class="sig">{m.from === 'moll' ? 'A. Moll' : m.from === 'benno' ? 'Benno' : m.from === 'casimir' ? 'Casimir' : ''}</p>
       {m.from === 'benno' && <svg class="radish" viewBox="0 0 60 70" aria-hidden="true"><path d="M30 26c14 0 19 9 16 19c-3 9-11 12-14 22c-2-10-12-13-16-22c-4-10 1-19 14-19z" /><path d="M30 26C28 14 20 8 12 8c0 10 8 16 18 18M30 26c0-12 6-20 16-22c2 12-6 19-16 22" /><path d="M20 36l4 1M22 44l5 1" /></svg>}
     </div>
@@ -83,11 +82,10 @@ export function Message() {
   useEffect(() => { if (r) close.current?.focus({ preventScroll: true }); }, [!!r]);
   if (!r || !m) return null;
   const w = g.phone ? Math.min(g.vw - 16, 460) : Math.max(430, Math.min(g.form.w + 60, 480));
-  const left = g.phone ? (g.vw - w) / 2 : g.W - w - 10;
+  const left = g.phone ? (g.vw - w) / 2 : g.vw - w - 10;
   const go = (d: number) => { sound.play('paper'); reading.value = { ...r, at: r.at + d }; };
   return (
-    <div class="message" role="dialog" aria-label={`Message from ${FROM[m.from]}`} style={px({ left, top: g.deskY - 68, width: w, '--max': `${g.vh - g.deskY + (g.phone ? -40 : 48)}px` })}
-      onFocusIn={() => { lean.value = 'right'; }}>
+    <div class="message" role="dialog" aria-label={`Message from ${FROM[m.from]}`} style={px({ left, top: g.deskY - 68, width: w, '--max': `${g.vh - g.deskY + (g.phone ? -40 : 48)}px` })}>
       <div class="message-clip">
         <div class={`message-slide ${r.fresh ? '' : 'plain'}`}>
           <Letter m={m} fresh={r.fresh} />
