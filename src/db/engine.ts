@@ -286,6 +286,14 @@ export async function openOffice(): Promise<Office> {
       db.run('PRAGMA query_only = ON');
       learn(world.cards);
     },
+    ejectDisk() {
+      if (!diskIn) return;
+      diskIn = false;
+      db.run('PRAGMA query_only = OFF');
+      db.run(`DROP TABLE ${world.cards.name}`);
+      db.run('PRAGMA query_only = ON');
+      visible.splice(visible.indexOf(world.cards), 1);
+    },
     index: world.index,
     card(code) {
       const row = world.cards.rows.find((r) => r[0] === code);
