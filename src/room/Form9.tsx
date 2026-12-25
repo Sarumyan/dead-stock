@@ -13,7 +13,7 @@ const WANTS: Record<Slot['kind'], string> = {
 
 export function Seal({ small }: { small?: boolean }) {
   return (
-    <svg class={`seal ${small ? 'small' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
+    <svg class={`bureau-seal ${small ? 'mini' : ''}`} viewBox="0 0 120 120" aria-hidden="true">
       <circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="4" />
       <circle cx="60" cy="60" r="38" fill="none" stroke="currentColor" stroke-width="1.800" />
       <defs><path id="ring" d="M60 60m-43.500 0a43.500 43.500 0 1 1 87 0a43.500 43.500 0 1 1-87 0" /></defs>

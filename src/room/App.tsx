@@ -52,8 +52,8 @@ function Desk() {
         <div class="zone z-lamp"><Lamp /></div>
         <div class="zone z-tube"><Tube /></div>
         <div class="zone z-form"><Form9 /></div>
-        <div class="zone z-papers"><Pile /><ParcelBox /></div>
-        <div class="zone z-monitor"><Question /><SoundKnob /></div>
+        <div class="zone z-papers"><Pile /><ParcelBox />{g.phone && <SoundKnob />}</div>
+        <div class="zone z-monitor"><Question />{!g.phone && <SoundKnob />}</div>
         <Light />
         <div class="zone z-screen"><Screen /></div>
         <div class="zone z-over"><Floppy /><Hands /></div>

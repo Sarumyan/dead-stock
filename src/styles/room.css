@@ -47,10 +47,10 @@ ol, ul { list-style: none; }
 .light, .shine { position: absolute; left: 0; top: 0; pointer-events: none; overflow: hidden; }
 .light { z-index: 6; mix-blend-mode: multiply; }
 .light > div { position: absolute; inset: 0; transition: opacity .28s; }
-.lit-night { background: linear-gradient(#8fa3d2, #6d83ba 40%, #5d72a8); }
+.lit-night { background: linear-gradient(#9aadda, #8296ca 40%, #7388bd); }
 .lit-warm { background: radial-gradient(circle var(--far) at var(--lx) var(--ly), #fffaea 0, #fff1ce 10%, #fde3b0 22%, #e4cda2 36%, #cbbda4 53%, #beb5a4 70%, #9a9da0 100%); }
 .lit-green { background: radial-gradient(circle var(--far) at var(--lx) var(--ly), #fffdf0 0, #fdf6d2 10%, #edf0c2 22%, #cbd8ae 36%, #a9bfa4 53%, #9fb0a4 70%, #82959a 100%); }
-.shine { z-index: 6; mix-blend-mode: screen; }
+.shine { z-index: 6; }
 .shine > div { position: absolute; transition: opacity .28s; }
 .shine-bulb { transform: translate(-50%, -30%); border-radius: 50%; background: radial-gradient(closest-side, #fff8dc, rgba(255,220,140,.75) 50%, transparent); }
 .shine-pool { inset: 0; background: radial-gradient(ellipse 420px 330px at var(--lx) calc(var(--ly) + 70px), rgba(255,190,90,.5), rgba(255,170,80,.18) 60%, transparent); }
@@ -90,7 +90,7 @@ ol, ul { list-style: none; }
 .screen > :first-child { transition: opacity .25s; } .screen.dead { background: #05070f; } .screen.dead > :first-child { opacity: 0; }
 .screen-glass { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(120% 90% at 50% 45%, transparent 72%, rgba(3,6,30,.38)), linear-gradient(118deg, rgba(255,240,210,.06) 0 14%, transparent 15%); }
 .power { position: absolute; width: 11px; height: 7px; border-radius: 2px; background: #9cf28f; box-shadow: 0 0 9px #6fe26a; }
-.knob-sound { position: absolute; white-space: nowrap; display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 8px 0 2px; font-size: 16px; color: #38332a; }
+.knob-sound { position: absolute; white-space: nowrap; display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 8px 0 2px; font-size: 16px; color: #16130c; }
 .knob-sound i { position: relative; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(140deg, #efe8d6, #968d77); box-shadow: 0 1px 3px rgba(0,0,0,.55), inset 0 0 0 1px #7d745f; transition: transform .2s; transform: rotate(40deg); }
 .knob-sound i::after { content: ''; position: absolute; left: 11px; top: 2px; width: 2px; height: 9px; background: #38332a; }
 .knob-sound.off i { transform: rotate(-130deg); }
@@ -166,11 +166,12 @@ ol, ul { list-style: none; }
 .tabs { position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; height: 60px; display: grid; grid-template-columns: repeat(3, 1fr); background: #0c2424; box-shadow: 0 -1px 0 #3d6964; }
 .tabs button { position: relative; font-size: 17px; color: #cfe0da; }
 .tabs [aria-selected=true] { color: #221c0c; background: var(--lamplight); font-weight: 700; }
-.tabs em { position: absolute; right: 6px; top: 4px; padding: 0 6px; border-radius: 3px; background: var(--key); color: #1c1c10; font: 700 14px/20px var(--print); }
+.tabs em { display: block; width: max-content; margin: 1px auto 0; padding: 0 7px; border-radius: 3px; background: var(--key); color: #1c1c10; font: 700 14px/20px var(--print); }
 .phone .z-monitor, .phone .z-screen, .phone .z-lamp, .phone .z-papers, .phone .z-tube, .phone .z-form, .phone .z-message, .phone .hands { visibility: hidden; }
 .phone.tab-computer .z-monitor, .phone.tab-computer .z-screen, .phone.tab-papers .z-lamp, .phone.tab-papers .z-papers, .phone.tab-papers .hands, .phone.tab-form .z-tube, .phone.tab-form .z-form, .phone.tab-form .z-message { visibility: visible; }
 .phone:not(.tab-papers) .shine-pool, .phone:not(.tab-papers) .shine-bulb, .phone:not(.tab-computer) .shine-screen { visibility: hidden; }
-.phone .knob-sound, .phone .monitor-chin, .phone .monitor-foot, .phone .monitor-shadow { display: none; }
+.phone .knob-sound { color: #e9ecdd; text-shadow: 0 1px 3px #000; }
+.phone .power, .phone .monitor-chin, .phone .monitor-foot, .phone .monitor-shadow { display: none; }
 .phone.tab-form .floppy, .phone.tab-papers .floppy { top: auto; }
 .phone .hand button { padding: 0 10px; font-size: 16px; min-height: 44px; }
 

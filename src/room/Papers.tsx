@@ -183,14 +183,14 @@ function Held({ id }: { id: PaperId }) {
   const wheel = (e: WheelEvent) => { if (long && !lit) move(spot.x, Math.min(spot.y - e.deltaY, Math.max(spot.y, g.read.y + h / 2))); };
 
   const sh = shadow(pose.x, pose.y, g, lifted ? 20 : 6);
-  const bx = Math.max(230, Math.min(pose.x, g.W - 230));
+  const bx = g.phone ? g.vw / 2 : Math.max(230, Math.min(pose.x, g.W - 230));
   const by = Math.min(pose.y + h / 2 + 8, g.vh - (g.phone ? 60 + 54 : 54));
   const light = { '--px': `${(g.lamp.x - (pose.x - w / 2)) / s}px`, '--py': `${(g.lamp.y - (pose.y - h / 2)) / s}px` } as Record<string, string>;
 
   return (
     <div
       ref={root} role="dialog" aria-label={m.title} data-held={id}
-      class={`held ${drag ? 'drag' : ''} ${lit ? 'lit' : ''} ${goodbye ? 'bye' : ''} ${lampOn.value ? '' : 'dark'}`}
+      class={`held ${drag ? 'drag' : ''} ${g.phone && !long ? 'zoomable' : ''} ${lit ? 'lit' : ''} ${goodbye ? 'bye' : ''} ${lampOn.value ? '' : 'dark'}`}
       style={px({ zIndex: 10 + depth, ...light })}
       onKeyDown={keys}
       onFocusIn={() => { if (!goodbye) lean.value = 'left'; }}
@@ -201,7 +201,7 @@ function Held({ id }: { id: PaperId }) {
         <div class={`turner ${side}`}>
           <div class="face front" aria-hidden={side !== 'front'}>
             <PaperView id={id} side="front" />
-            <div class="through" aria-hidden={!lit}>{(lit || side === 'front') && <PaperView id={id} side="lit" />}</div>
+            {lit && <div class="through"><PaperView id={id} side="lit" /></div>}
             <div class="on-paper" style={{ clipPath: cut.front }} /><div class="hot" style={{ clipPath: cut.front }} />
           </div>
           <div class="face back" aria-hidden={side !== 'back'}><PaperView id={id} side="back" /><div class="on-paper" style={{ clipPath: cut.back }} /></div>

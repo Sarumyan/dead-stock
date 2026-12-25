@@ -211,7 +211,7 @@ export function LastPage() {
           <dt>Cause of death</dt><dd>{TRUE_CERT.causes.find((c) => c.id === TRUE_CERT.rightCause)!.text}</dd>
           <dt>By whom</dt><dd>{TRUE_CERT.people.find((c) => c.id === TRUE_CERT.rightPerson)!.text}</dd>
         </dl>
-        <div class="signline done"><Signature go /><span>Clerk, third class</span><span class="stamped big dry"><Seal /></span></div>
+        <div class="signline dried"><Signature go /><span>Clerk, third class</span><span class="stamped big dry"><Seal /></span></div>
         <table class="tally"><tbody>
           <tr><th scope="row">Time at the desk</th><td>{spell(seconds.value)}</td></tr>
           <tr><th scope="row">Questions asked</th><td>{queries.value}</td></tr>

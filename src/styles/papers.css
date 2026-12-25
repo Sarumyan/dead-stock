@@ -17,6 +17,7 @@
 /* ---------- in the hand ---------- */
 .held { position: absolute; left: 0; top: 0; }
 .held-sheet { position: absolute; left: 0; top: 0; transition: transform .46s var(--ease); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.held.zoomable .held-sheet { touch-action: manipulation; }
 .held.drag .held-sheet, .held.drag .hand { transition: none; cursor: grabbing; }
 .held-shadow { position: absolute; inset: 10px; background: rgba(1,14,16,.7); filter: blur(20px); transition: transform .46s var(--ease), opacity .3s; }
 .held.lit .held-shadow { opacity: .3; }
@@ -25,12 +26,11 @@
 .turner.back { transform: perspective(2200px) rotateY(180deg); }
 .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; isolation: isolate; }
 .face.back { transform: rotateY(180deg); }
-.through { position: absolute; inset: 0; opacity: 0; transition: opacity .45s; }
-.held.lit .through { opacity: 1; --pp-glow: .45; }
+.through { position: absolute; inset: 0; --pp-glow: .45; animation: fade .5s both; }
 .on-paper, .hot { position: absolute; inset: 0; pointer-events: none; transition: opacity .3s; }
-.on-paper { background: radial-gradient(circle 1100px at var(--px) var(--py), rgba(255,206,120,.2) 0, rgba(255,214,140,.04) 45%, rgba(8,22,44,.2) 100%); mix-blend-mode: multiply; }
-.held.dark .on-paper { background: rgba(120,146,210,.78); }
-.hot { opacity: 0; background: radial-gradient(circle 560px at var(--px) var(--py), rgba(255,249,220,.6) 0, rgba(255,226,150,.42) 28%, rgba(255,190,90,.14) 62%, rgba(110,60,10,.3) 100%); }
+.on-paper { background: radial-gradient(circle 1100px at var(--px) var(--py), rgba(255,206,120,.2) 0, rgba(255,214,140,.04) 45%, rgba(8,22,44,.2) 100%); }
+.held.dark .on-paper { background: rgba(22,38,92,.42); }
+.hot { opacity: 0; background: radial-gradient(circle 560px at var(--px) var(--py), rgba(255,249,220,.46) 0, rgba(255,226,150,.32) 28%, rgba(255,190,90,.14) 62%, rgba(110,60,10,.3) 100%); }
 .held.lit .hot { opacity: 1; }
 .hand { position: absolute; left: 0; top: 0; display: flex; gap: 6px; white-space: nowrap; transition: transform .46s var(--ease), opacity .2s; }
 

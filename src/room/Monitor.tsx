@@ -44,9 +44,9 @@ export function Question() {
 }
 
 export function SoundKnob() {
-  const { monitor: m } = geo.value;
+  const { monitor: m, phone, vw } = geo.value;
   return (
-    <button type="button" class={`knob-sound ${muted.value ? 'off' : ''}`} style={px({ left: m.x + 26, top: m.y + m.h - 42 })}
+    <button type="button" class={`knob-sound ${muted.value ? 'off' : ''}`} style={px(phone ? { left: vw - 122, top: 6 } : { left: m.x + 26, top: m.y + m.h - 42 })}
       aria-pressed={!muted.value} onClick={() => { muted.value = !muted.value; }}>
       <i aria-hidden="true" /><span>{muted.value ? 'Sound off' : 'Sound on'}</span>
     </button>

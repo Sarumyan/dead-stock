@@ -6,17 +6,17 @@
 .cert header { padding-bottom: 14px; border-bottom: 2px solid var(--ink); font-size: 17px; }
 .cert h2 { margin: 1px 0 3px; font: 900 30px/1.12 var(--form); }
 .cert dl { padding-top: 14px; }
-.cert dt, .cert legend { font-size: 16px; color: #55513a; padding: 0; }
+.cert dt, .cert legend { font-size: 16px; color: #45422f; padding: 0; }
 .cert dd { margin: 0 0 11px; font: 400 23px/1.25 var(--typed); }
 .signline { position: relative; height: 92px; border-bottom: 1.500px solid var(--ink); margin: 0 0 30px; }
-.signline > span:not(.stamped) { position: absolute; left: 0; bottom: -25px; font-size: 16px; color: #55513a; }
+.signline > span:not(.stamped) { position: absolute; left: 0; bottom: -25px; font-size: 16px; color: #45422f; }
 .signature { position: absolute; left: 8px; bottom: -4px; width: 290px; fill: none; stroke: #1c2a63; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; }
 .signature path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
 .signature.go path { animation: write 1.150s .15s cubic-bezier(.4,.1,.5,.9) both; }
 .signature.go path + path { animation-duration: .25s; animation-delay: 1.350s; }
 @keyframes write { from { stroke-dashoffset: 1; opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
-.stamped.big { right: 0; top: -34px; } .stamped.big .seal { width: 150px; }
-.stamped.dry .seal, .signline.done .signature path { animation: none; stroke-dashoffset: 0; opacity: .85; }
+.stamped.big { right: 0; top: -34px; } .stamped.big .bureau-seal { width: 150px; }
+.stamped.dry .bureau-seal, .signline.dried .signature path { animation: none; stroke-dashoffset: 0; opacity: .85; }
 .cert-say:empty { display: none; }
 .cert-say .slip { margin: 0 0 14px; font-size: 16.500px; }
 .cert-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -54,7 +54,7 @@
 
 .commend { position: absolute; z-index: 25; left: 18px; bottom: 18px; display: flex; gap: 14px; align-items: center; width: min(390px, calc(100% - 36px)); padding: 12px 18px 12px 12px; background: #fbf8ea; color: #3d2768; pointer-events: none; box-shadow: 0 8px 20px rgba(0,10,14,.5); animation: commend 6.300s both; }
 .commend p { font-size: 16.500px; line-height: 1.3; } .commend b { display: block; font: 700 18px/1.25 var(--form); }
-.commend .seal { flex: none; }
+.commend .bureau-seal { flex: none; }
 @keyframes commend { 0% { opacity: 0; transform: translateY(20px); } 5%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(12px); } }
 
 /* ---------- title ---------- */
@@ -64,9 +64,10 @@
 .sheet-paper { position: absolute; inset: 0; background: #7384a0; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 .sheet-paper::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .35s; background: radial-gradient(circle at 69% 34%, #fffdf0 0, #fff3c4 9%, #fbdc90 26%, #e0ae5c 52%, #a87437 82%, #855628 100%); }
 .lit .sheet-paper::before { opacity: 1; }
-.sheet-paper::after { content: ''; position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .056' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .14 0 0 1.300 0 -.45'/%3E%3C/filter%3E%3Crect width='500' height='500' filter='url(%23a)'/%3E%3C/svg%3E"); }
+.sheet-paper::after { content: ''; position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .15; transition: opacity .35s; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .056' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .14 0 0 1.300 0 -.45'/%3E%3C/filter%3E%3Crect width='500' height='500' filter='url(%23a)'/%3E%3C/svg%3E"); }
 .sheet-back { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .6s .1s; transform: scaleX(-1); }
 .sheet-back p { position: absolute; left: 7%; top: 9%; white-space: pre; font: 400 23px/2.05 var(--typed); color: #6d4212; opacity: .22; }
+.lit .sheet-paper::after { opacity: .5; }
 .lit .sheet-back { opacity: 1; }
 .sheet-lamp { position: absolute; z-index: 2; left: 69%; top: 34%; width: 220px; height: 220px; margin: -110px; border-radius: 50%; }
 .sheet-in { position: relative; padding: clamp(28px, 7vh, 72px) clamp(24px, 6.500vw, 88px) 36px; display: flex; flex-direction: column; align-items: flex-start; color: #1d1a12; }
@@ -82,6 +83,6 @@
 @media (max-width: 700px) {
   .cert { padding: 26px 24px 20px; } .cert h2 { font-size: 25px; } .choices { grid-template-columns: 1fr; }
   .last-room .cert { padding: 24px 22px; } .roll h1 { font-size: 44px; } .lines p { font-size: 18px; padding: 9px 0; }
-  .commend { bottom: 72px; } .signature { width: 210px; } .stamped.big .seal { width: 118px; }
+  .commend { bottom: 72px; } .signature { width: 210px; } .stamped.big .bureau-seal { width: 118px; }
 }
 @media (prefers-reduced-motion: reduce) { .commend { animation: none !important; } .signature.go path { stroke-dashoffset: 0; opacity: 1; animation: none; } }
