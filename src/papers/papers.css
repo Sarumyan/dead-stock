@@ -58,9 +58,10 @@
 .pp-fold.is-h { left: 0; right: 0; height: 28px; margin-top: -14px; background: linear-gradient(#0000 0, #0000000d 47%, #0000002b 50%, rgb(255 255 255 / var(--pp-crease, .36)) 53%, #fff0 100%); }
 .pp-fold.is-v { top: 0; bottom: 0; width: 28px; margin-left: -14px; background: linear-gradient(90deg, #0000 0, #0000000d 47%, #0000002b 50%, rgb(255 255 255 / var(--pp-crease, .36)) 53%, #fff0 100%); }
 
+/* --pp-glow (0 to 1, set by whoever holds the sheet) turns down the paper's own warm light when the room adds its own. */
 /* Held to the lamp: warm light comes through, the back shows as a mirrored shadow, the watermark is where the paper is thinner. */
-.is-lit .pp-ground::before, .is-lit .page::before { content: ''; position: absolute; inset: 0; background: radial-gradient(100% 76% at 50% 42%, #fff4d6 0, #ffeec099 50%, #ffe9b422 100%); mix-blend-mode: screen; opacity: var(--pp-light, .62); }
-.is-lit .pp-ground::after, .is-lit .page::after { content: ''; position: absolute; inset: 0; background: radial-gradient(110% 84% at 50% 42%, #fffdf5 0, #fff3d6 45%, #fde6b8 80%, #f5d49b 100%); mix-blend-mode: multiply; }
+.is-lit .pp-ground::before, .is-lit .page::before { content: ''; position: absolute; inset: 0; background: radial-gradient(100% 76% at 50% 42%, #fff4d6 0, #ffeec099 50%, #ffe9b422 100%); mix-blend-mode: screen; opacity: calc(var(--pp-light, .62) * var(--pp-glow, 1)); }
+.is-lit .pp-ground::after, .is-lit .page::after { content: ''; position: absolute; inset: 0; background: radial-gradient(110% 84% at 50% 42%, #fffdf5 0, #fff3d6 45%, #fde6b8 80%, #f5d49b 100%); mix-blend-mode: multiply; opacity: var(--pp-glow, 1); }
 
 .is-lit .pp-ground { background: var(--mottle), var(--pp-sheet); }
 .pp-through { transform: scaleX(-1); opacity: var(--pp-show, .38); filter: blur(.55px); mix-blend-mode: multiply; }
