@@ -1,0 +1,4 @@
+/* woff2 only. Everything else the room uses is already loaded by the papers (src/papers/papers.css). */
+@font-face{font-family:'Besley';font-weight:500;font-display:block;src:url('@fontsource/besley/files/besley-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Sofia Sans Condensed';font-weight:500;font-display:block;src:url('@fontsource/sofia-sans-condensed/files/sofia-sans-condensed-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Sofia Sans Condensed';font-weight:700;font-display:block;src:url('@fontsource/sofia-sans-condensed/files/sofia-sans-condensed-latin-700-normal.woff2') format('woff2')}
