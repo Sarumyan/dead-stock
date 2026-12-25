@@ -40,7 +40,7 @@ export function Editor() {
 
   useEffect(() => {
     const ph = new Compartment();
-    const isNarrow = () => host.current!.clientWidth < 460;
+    const isNarrow = () => (host.current?.clientWidth ?? 999) < 460;
     const always = (f: () => void) => () => { f(); return true; };
     const view = new EditorView({
       parent: host.current!,

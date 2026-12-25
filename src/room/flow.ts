@@ -184,12 +184,8 @@ export function goodNight(by: 'clerk' | 'moll') {
   sound.play('lampOff');
   /* The credits bring their own music. */
   radio.value = false;
-  /* Signing empties the tube, but there may be papers in what has not been read. */
-  const unread = pipe.value;
   capsule.value = null;
   if (by === 'moll') mollSigns(); else signFalse();
-  pipe.value = unread;
-  save();
   verdict.value = null;
   scene.value = 'credits';
   certificate.value = null;
@@ -243,8 +239,6 @@ export function unpack() {
 }
 
 /* ---------- desk ---------- */
-const RADIO = 'dead-stock-radio';
-const radioWasOn = () => { try { return localStorage.getItem(RADIO) === '1'; } catch { return false; } };
 export function switchRadio() {
   radio.value = !radio.value;
   sound.play('key');
@@ -307,7 +301,6 @@ export function begin(fromSave: boolean) {
   if (fromSave) resume(); else start();
   muted.value = wasMuted;
   if (fromSave && act.value === 'epilogue' && papers.value.includes('parcel')) { lastShown = true; scene.value = 'last'; }
-  radio.value = fromSave && radioWasOn();
   sound.ambience(true);
 }
 
@@ -321,7 +314,6 @@ export function wire() {
   effect(() => {
     const r = radio.value;
     if (act.peek() === 'title') return;
-    try { localStorage.setItem(RADIO, r ? '1' : '0'); } catch { /* then only until the page closes */ }
     if (scene.peek() === 'desk') sound.radio(r);
   });
   window.setInterval(() => {
@@ -337,9 +329,10 @@ export function wire() {
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented || act.value === 'title') return;
     if (scene.value !== 'desk' || certificate.value) return;
-    if (reading.value) { putMessageAway(); return; }
+    /* One press puts one thing away: the computer leaves a used Escape alone. */
+    if (reading.value) { e.preventDefault(); putMessageAway(); return; }
     const top = openPapers.value[openPapers.value.length - 1];
-    if (top) putBack(top);
+    if (top) { e.preventDefault(); putBack(top); }
   });
 }
 

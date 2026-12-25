@@ -227,7 +227,7 @@ export function breakSeal(raw: string): boolean {
 /* ---------- signing ---------- */
 export function signFalse() {
   if (offer.value !== 'false') return;
-  batch(() => { offer.value = 'none'; signedWrong.value = true; act.value = 'falseEnding'; openPapers.value = []; pipe.value = []; });
+  batch(() => { offer.value = 'none'; signedWrong.value = true; act.value = 'falseEnding'; openPapers.value = []; });
   save();
 }
 /** "Not yet": Moll asks why. The player answers with a feeling (mollSigns) or gives in (signFalse). */
@@ -236,9 +236,9 @@ export function hesitate() {
   speak('form', { ok: false, say: FALSE_CERT.whyWait });
 }
 /** "It is only a feeling." Moll says FALSE_CERT.mollSigns, signs herself, and the false ending runs all the same. */
-export function mollSigns() {
+export function mollSigns() { // unread post stays in the pipe: there may be papers in it
   if (offer.value !== 'false') return;
-  batch(() => { offer.value = 'none'; doubted.value = true; act.value = 'falseEnding'; openPapers.value = []; pipe.value = []; });
+  batch(() => { offer.value = 'none'; doubted.value = true; act.value = 'falseEnding'; openPapers.value = []; });
   save();
 }
 /** Benno's capsule, in the middle of the false credits. */
@@ -309,13 +309,13 @@ export function start() {
     seenPapers.value = []; seenBacks.value = []; openPapers.value = []; pipe.value = []; mailLog.value = [];
     disk.value = false; outcome.value = null; history.value = []; draft.value = ''; verdict.value = null; hints.value = {};
     rewards.value = []; newReward.value = null; offer.value = 'none'; cardReply.value = null; lampOn.value = true; lampGreen.value = false;
-    seconds.value = 0; queries.value = 0; signedWrong.value = false; doubted.value = false; manualPage.value = 'asking';
+    seconds.value = 0; queries.value = 0; signedWrong.value = false; doubted.value = false; radio.value = false; manualPage.value = 'asking';
     send('welcome');
   });
   save();
 }
 
-const saved = { act, current, exhibits, papers, seenPapers, seenBacks, pipe, mailLog, disk, history, draft, hints, rewards, offer, lampGreen, muted, seconds, queries, signedWrong, doubted, manualPage } as const;
+const saved = { act, current, exhibits, papers, seenPapers, seenBacks, pipe, mailLog, disk, history, draft, hints, rewards, offer, lampGreen, muted, radio, seconds, queries, signedWrong, doubted, manualPage } as const;
 
 export function save() {
   if (act.value === 'title') return;
