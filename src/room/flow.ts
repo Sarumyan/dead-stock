@@ -284,7 +284,7 @@ export const stamps = signal<RewardId[]>([]);
 export const ruledRoom = signal(0);
 /** The slip that lies there now: on the empty lines of the form or, where there are none, on the desk. */
 export const given = signal<{ id: RewardId; at: 'form' | 'desk' } | null>(null);
-export const SLIP_H = 88;
+export const SLIP_H = 74;
 function watchRewards() {
   effect(() => {
     const r = newReward.value;

@@ -244,7 +244,7 @@ function Held({ id }: { id: PaperId }) {
   useLayoutEffect(() => { const n = tools.current?.offsetWidth ?? 0; if (n && n !== barW) setBarW(n); });
 
   const more = lifted && long && !(lit && whole > 0.5) && spot.y - h / 2 + h > g.read.y + g.read.h + 14;
-  const invite = lifted && g.phone && !cameCloser.value && !near && s < 0.8;
+  const invite = lifted && !lit && g.phone && !cameCloser.value && !near && s < 0.8;
 
   const sh = shadow(pose.x, pose.y, g, lifted ? 20 : 6);
   const bx = g.phone ? g.vw / 2 : Math.max(barW / 2 + 6, Math.min(pose.x, g.vw - barW / 2 - 6));
