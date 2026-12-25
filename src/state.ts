@@ -290,7 +290,8 @@ export function flipLamp() {
 
 /* ---------- starting and saving ---------- */
 export function start() {
-  localStorage.removeItem(KEY);
+  try { localStorage.removeItem(KEY); } catch { /* private window */ }
+  office?.ejectDisk?.();
   batch(() => {
     act.value = 'one'; current.value = 0; exhibits.value = {}; papers.value = [...START_PAPERS];
     seenPapers.value = []; seenBacks.value = []; openPapers.value = []; pipe.value = []; mailLog.value = [];

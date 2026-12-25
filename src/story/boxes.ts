@@ -207,7 +207,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
 
   switch (box) {
     case 'b1': {
-      const byDate = has(r, '1998-11-14') && has(r, 100) && r.rows.length === 1;
+      const byDate = r.rows.length === 1 && has(r, 100) && (has(r, '1998-11-14') || hasText(r, /walnut/i));
       if ((set.size === 1 && set.has(last)) || byDate) return yes('That is the one. It looks perfectly healthy. They often do.');
       if (set.has(last) && onlyWalnut) return no('Walnut, yes, but several lots of it. The insurer paid for one: 100 bundles, bought in November. Keep that thought, though.');
       if (set.has(last)) return no(r.rows.length > 12 ? `${haystack(r.rows.length)} The insurer paid for one of them.` : 'It is in there, with company. One order, please.');
@@ -215,7 +215,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       return no('A perfectly good order, and nothing to do with the claim. The claim says 100 bundles of walnut boards.');
     }
     case 'b2': {
-      const about = set.has(last) || has(r, 3131) || (has(r, '1998-11-16') && r.rows.length <= 3);
+      const about = set.has(last) || has(r, 3131) || (has(r, 31) && r.rows.length === 1 && !set.size) || (has(r, '1998-11-16') && r.rows.length <= 5);
       const weighed = (has(r, 3131) && has(r, 3100)) || has(r, 31);
       if (about && weighed && r.rows.length <= 5) return yes('Four thousand kilos of walnut, and the lorry noticed thirty-one of them.');
       if (weighed && r.rows.length > 5) return no(`${haystack(r.rows.length)} Only the walnut of 16 November, please.`);
@@ -241,6 +241,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
     case 'b5': {
       if (has(r, TOTAL) && r.rows.length <= 8) return yes('231,000 crowns. For that you could have bought a great deal of walnut.');
       if (has(r, TOTAL)) return no('It is in there somewhere. One number, please.');
+      if (has(r, 88200) && has(r, 142800)) return no('Those are the right payments. Now add them up. I have only one box and no calculator.');
       if (has(r, 88200) || has(r, 142800)) return no('That is one of the two names the walnut came under. I would like both.');
       if (has(r, 84000) && set.size === 1) return no('That is the last one. There were five.');
       if (onlyWalnut || (has(r, 16800) && has(r, 58800))) return no('Those are the right payments. Now add them up. I have only one box and no calculator.');
@@ -262,16 +263,15 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       const desk = colIndex(r, 'desk');
       const per = ordersPerRow(r, w);
       if (r.rows.length > 330) return no(`${haystack(r.rows.length)} One desk would be enough.`);
-      const hit = r.rows.some((row, i) => {
-        const o = per[i];
-        const isC = (desk >= 0 && row[desk] === 'C') || (o !== undefined && w.deskOfOrder.get(o) === 'C');
-        const ch = row.some((c) => typeof c === 'string' && (/-CH$/.test(c) || c === 'CH'));
-        return isC && ch;
-      });
+      const his = r.rows.map((row, i) => ({ row, o: per[i] })).filter(({ row }) => row.some((c) => typeof c === 'string' && (/-CH$/.test(c) || c === 'CH')));
+      // With a desk column one row at C is enough. Without it, all his cards must be from desk C, or the player has not asked about the desk.
+      const hit = desk >= 0
+        ? his.some(({ row }) => row[desk] === 'C')
+        : his.length > 0 && his.every(({ o }) => o !== undefined && w.deskOfOrder.get(o) === 'C');
       if (hit) return yes('CH, month after month. Then one Monday it says ID. The desk stayed where it was. The people moved.');
       const bareCH = cells(r).some((c) => typeof c === 'string' && (/-CH$/.test(c) || c === 'CH'));
       if (bareCH) return no('His initials, yes. Now show me that they belong to desk C.');
-      if (hasText(r, /peppermint/i)) return no('The tea changes desks. I noticed that too, and I believe you. But tea is not a signature. The cards are.');
+      if (r.rows.every((row) => row.some((c) => typeof c === 'string' && /peppermint/i.test(c)))) return no('The tea changes desks. I noticed that too, and I believe you. But tea is not a signature. The cards are.');
       if (hasText(r, /-ID$/)) return no('Those are her cards. Look at desk C before 23 November.');
       return no('That does not tell me who was sitting there. The cards end in initials. The orders have desks. They ought to meet.');
     }
@@ -284,7 +284,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       if (slip) return no('That is the claim. Now show me the account beside it, so nobody can say it is a coincidence.');
       if (linked && set.size) return no('That is the walnut money going out. Now look for the same account where it has no business being.');
       if (linked) return no('The right account. Where else does that number appear?');
-      if (hasText(r, /harbour/i)) return no('Coffee, paid straight to the caf\u00e9. That is honest. Look for the one that is not coffee.');
+      if (hasText(r, /harbour|coffee/i)) return no('Coffee, paid straight to the caf\u00e9. That is honest. Look for the one that is not coffee.');
       return no('That account belongs to somebody innocent. We are following the walnut money.');
     }
     default:
