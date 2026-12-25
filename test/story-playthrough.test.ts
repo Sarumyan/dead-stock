@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openOffice } from '../src/db/engine';
 import type { Office } from '../src/db/contract';
 import type { PaperId } from '../src/types';
+import { CARD_FILE } from '../src/story/machine';
 
 const store = new Map<string, string>();
 vi.stubGlobal('localStorage', {
@@ -109,6 +110,10 @@ const toTheEnd: Step[] = [
       s.tryCard('ZZ-99-RK'); expect(s.cardReply.value!.say[0]).toBe('No such card.');
       s.tryCard('wa 00 ch'); expect(s.cardReply.value).toMatchObject({ sealed: true, open: false });
       expect(s.breakSeal('84,000')).toBe(false);
+      expect(s.cardReply.value).toMatchObject({ say: [CARD_FILE.sealedWrong], sealed: true, open: false });
+      // the walnut and the seminar together
+      expect(s.breakSeal('231,640')).toBe(false);
+      expect(s.cardReply.value).toMatchObject({ say: [CARD_FILE.sealedSeminar], sealed: true, open: false });
       expect(s.breakSeal('231,000 crowns')).toBe(true);
       expect(s.papers.value).toContain('letter'); expect(s.offer.value).toBe('true');
       mail(s, 'afterCard');
@@ -201,6 +206,33 @@ describe('from the first evening to the epilogue', () => {
     all.forEach((p) => s.sawBack(p));
     expect(s.rewards.value).toEqual(['polite', 'forger', 'haystack', 'lampPlay', 'backs']);
     expect(s.ask('SELECT COUNT(*) FROM orders')).toMatchObject({ ok: true, result: { rows: [[652]] } });
+  });
+});
+
+describe('answers typed from memory', () => {
+  const at = async (box: number) => {
+    const s = await page(spare);
+    s.start();
+    for (const step of upToSigning.slice(0, upToSigning.findIndex((x) => x.box === box))) step.go(s);
+    return s;
+  };
+  it('a right one without FROM earns the stamp, once it is attached', async () => {
+    const s = await at(5);
+    s.ask('SELECT 231000');
+    expect(s.rewards.value).not.toContain('byHeart');
+    expect(s.attachResult()?.ok).toBe(true);
+    expect(s.rewards.value).toContain('byHeart');
+  });
+  it('a wrong one does not', async () => {
+    const s = await at(5);
+    s.ask('SELECT 84000');
+    expect(s.attachResult()?.ok).toBe(false);
+    expect(s.rewards.value).not.toContain('byHeart');
+  });
+  it('nor does a right one that was asked for', async () => {
+    const s = await at(5);
+    result(s, 'select sum(crowns)\nfrom payments where supplier_id in (41, 57)', 'b5');
+    expect(s.rewards.value).not.toContain('byHeart');
   });
 });
 

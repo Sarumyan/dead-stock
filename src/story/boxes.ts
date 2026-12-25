@@ -121,7 +121,7 @@ export const BOXES: Box[] = [
     hints: [
       'Everybody has to be paid somehow. People write their account number on an expense claim without thinking, because it is always the same one. Nearly always.',
       'Find the walnut supplier\u2019s bank_account in suppliers. Then look for the same number in expenses, in the paid_to column.',
-      'SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account. Some of those are honest coffees. One is not.',
+      'SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account WHERE name LIKE \'Nord%\'. You will see it twice, once for each spelling. It is the same claim.',
     ],
     finding: 'One seminar, 640 crowns, claimed from desk C in July and paid into the walnut account.',
   },
@@ -208,6 +208,22 @@ function walnutRow(row: Cell[], order: number | undefined, w: WorldIndex): boole
   return row.some((c) => (typeof c === 'string' ? /walnut|nord-?wald/i.test(c) || w.walnutDates.has(c) : c === TOTAL));
 }
 
+const HIS_ACCOUNT = '7731-881';
+/** Claims made at desk C and paid to Casimir Halvet, by his name or by his account. */
+function hisClaimsAtC(r: QueryResult, w: WorldIndex): boolean {
+  if (orderSet(r, w).size || colIndex(r, 'ordered_on') >= 0) return false;
+  const claim = colIndex(r, 'claim_no');
+  const to = colIndex(r, 'paid_to');
+  const says = (row: Cell[], re: RegExp) => row.some((c) => typeof c === 'string' && re.test(c));
+  const atC = r.rows.filter((row) => row.includes('C'));
+  const his = atC.filter((row) => row.includes(HIS_ACCOUNT) || says(row, /^casimir/i));
+  // Joined by desk, staff puts Miss Dolk's name beside his account. Without ON, everybody sits at C and he is paid the café's coffee.
+  const muddled = atC.some((row) => says(row, /^(viktor halvet|pauli sorn|remi kask|olle tamm)$/i) || (row.includes(HIS_ACCOUNT) && says(row, /^irma dolk$/i)))
+    || his.some((row) => says(row, /^casimir/i) && ((to >= 0 && row[to] !== HIS_ACCOUNT) || says(row, /^coffee|paperless office/i)
+      || (claim >= 0 && [...w.honestDirectClaims, w.slipUpClaim].includes(Number(row[claim])))));
+  return his.length > 0 && !muddled;
+}
+
 const no = (say: string): Verdict => ({ ok: false, say });
 const yes = (say: string): Verdict => ({ ok: true, say });
 
@@ -276,6 +292,8 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
         if (!r.rows.every((row, i) => beside[i] && row.some((c) => typeof c === 'string' && /irma dolk/i.test(c)))) return no('Her name, but beside other orders. Put it beside the walnut.');
         return yes('Irma Dolk. So it is what everybody said. That is usually a relief.');
       }
+      const wrongName = r.rows.some((row, i) => row.some((c) => typeof c === 'string' && /viktor|sorn|kask|tamm|casimir/i.test(c)) && walnutRow(row, ordersPerRow(r, w)[i], w));
+      if (!dolk && wrongName) return no('That is not what the staff table says. Form 9 goes by the staff table, for now.');
       if (dolk && others) return no('That is most of the staff. Only the walnut orders, please.');
       if (has(r, 'C') && r.rows.length <= 12) return no('Desk C. A desk cannot sign for anything. Whose is it?');
       if (dolk) return no(`${haystack(r.rows.length)} She ordered a great deal of tea. Only the walnut, please.`);
@@ -290,7 +308,11 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       const hit = desk >= 0
         ? his.some(({ row }) => row[desk] === 'C')
         : his.length > 0 && his.every(({ o }) => o !== undefined && w.deskOfOrder.get(o) === 'C');
-      if (hit) return yes('CH, month after month. Then, for one week, it says ID. The desk stayed where it was. The people moved.');
+      if (hit) return yes('CH, month after month. Then, for one week, it says ID. So that is how it was done.');
+      if (hisClaimsAtC(r, w)) {
+        if (r.rows.length > 60) return no(`${haystack(r.rows.length)} One desk would be enough.`);
+        return yes('Desk C, and paid into his account, month after month. I had not thought of the lunches.');
+      }
       const bareCH = cells(r).some((c) => typeof c === 'string' && (/-CH$/.test(c) || c === 'CH'));
       if (bareCH) return no('His initials, yes. Now show me that they belong to desk C.');
       if (r.rows.every((row) => row.some((c) => typeof c === 'string' && /peppermint/i.test(c)))) return no('The tea changes desks. I noticed that too, and I believe you. But tea is not a signature. The cards are.');
@@ -299,14 +321,20 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
     }
     case 'b9': {
       const claim = colIndex(r, 'claim_no');
-      const slip = (claim >= 0 && r.rows.some((row) => Number(row[claim]) === w.slipUpClaim)) || hasText(r, /paperless office/i);
+      const text = (row: Cell[], re: RegExp) => row.some((c) => typeof c === 'string' && re.test(c));
+      const careless = (row: Cell[]) => (claim >= 0 && Number(row[claim]) === w.slipUpClaim) || text(row, /paperless office/i);
+      const slip = r.rows.some(careless);
+      const alone = r.rows.every((row) => careless(row) || row.includes(ACCOUNT) || text(row, /nord-?wald/i));
+      const coffees = hasText(r, /harbour|coffee/i) || has(r, '7731-044') || (claim >= 0 && r.rows.some((row) => w.honestDirectClaims.includes(Number(row[claim]))));
       const linked = has(r, ACCOUNT) || hasText(r, /nord-?wald/i);
-      if (slip && linked && r.rows.length <= 25) return yes('A seminar called \u201cThe Paperless Office\u201d. He should have listened to it.');
-      if (slip && r.rows.length > 25) return no(`${haystack(r.rows.length)} It is in there, enjoying the crowd.`);
+      if (slip && linked && alone && r.rows.length <= 25) return yes('A seminar called \u201cThe Paperless Office\u201d. He should have listened to it.');
+      if (slip && !alone && r.rows.length <= 25 && coffees) return no('It is in there, among the coffees. Only the careless one, please.');
+      if (slip && !alone && r.rows.length <= 12) return no('It is in there, with company. Only the careless one, please.');
+      if (slip && (!alone || r.rows.length > 25)) return no(`${haystack(r.rows.length)} It is in there, enjoying the crowd.`);
       if (slip) return no('That is the claim. Now show me the account beside it, so nobody can say it is a coincidence.');
       if (linked && set.size) return no('That is the walnut money going out. Now look for the same account where it has no business being.');
       if (linked) return no('The right account. Where else does that number appear?');
-      if (hasText(r, /harbour|coffee/i)) return no('Coffee, paid straight to the caf\u00e9. That is honest. Look for the one that is not coffee.');
+      if (coffees) return no('Coffee, paid straight to the caf\u00e9. That is honest. Look for the one that is not coffee.');
       return no('That account belongs to somebody innocent. We are following the walnut money.');
     }
     default:

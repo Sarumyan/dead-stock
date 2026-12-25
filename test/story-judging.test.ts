@@ -92,17 +92,23 @@ const RIGHT: Partial<Record<BoxId, string[]>> = {
     "SELECT desk, ordered_on, card, LAG(card) OVER (ORDER BY ordered_on) AS before FROM orders JOIN index_cards USING (order_no) WHERE desk = 'C'",
     "SELECT * FROM orders o JOIN index_cards c ON c.order_no = o.order_no WHERE desk = 'C' AND ordered_on < '1998-11-21' ORDER BY ordered_on DESC LIMIT 5",
     "SELECT card, desk FROM index_cards NATURAL JOIN orders WHERE card LIKE '%CH'",
+    // The lunches: claimed at desk C, paid to him
+    "SELECT * FROM expenses JOIN staff ON staff.bank_account = expenses.paid_to WHERE expenses.desk = 'C'",
+    "SELECT expenses.desk, name, claimed_on, what FROM expenses JOIN staff ON staff.bank_account = paid_to WHERE expenses.desk = 'C'",
+    'SELECT expenses.desk, name, COUNT(*), MIN(claimed_on), MAX(claimed_on) FROM expenses JOIN staff ON staff.bank_account = paid_to GROUP BY 1, 2',
+    "SELECT * FROM expenses WHERE desk = 'C' AND paid_to = '7731-881'",
   ],
   b9: [
-    'SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account',
+    "SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account WHERE name LIKE 'Nord%'",
+    "SELECT claim_no, paid_to FROM expenses WHERE paid_to = '7731-905'",
     "SELECT * FROM expenses WHERE paid_to = '7731-905'",
     "SELECT * FROM expenses WHERE paid_to = (SELECT bank_account FROM suppliers WHERE name = 'Nordwald Timber')",
-    'SELECT * FROM expenses e WHERE EXISTS (SELECT 1 FROM suppliers s WHERE s.bank_account = e.paid_to)',
+    "SELECT * FROM expenses e WHERE EXISTS (SELECT 1 FROM suppliers s WHERE s.bank_account = e.paid_to AND s.name NOT LIKE 'Harbour%')",
     'SELECT * FROM expenses WHERE paid_to IN (SELECT bank_account FROM suppliers JOIN orders USING (supplier_id) WHERE item = \'Walnut boards\')',
     "SELECT what, paid_to FROM expenses WHERE paid_to NOT IN (SELECT bank_account FROM staff) AND paid_to <> '7731-044'",
     "SELECT DISTINCT claim_no, paid_to, crowns FROM expenses, suppliers WHERE paid_to = bank_account AND town = 'Karsund'",
     "WITH w AS (SELECT DISTINCT bank_account FROM suppliers WHERE name LIKE 'Nord%ald%') SELECT claimed_on, desk, what, crowns, paid_to FROM expenses JOIN w ON w.bank_account = paid_to",
-    'SELECT paid_to, COUNT(*), MIN(what) FROM expenses GROUP BY paid_to HAVING paid_to NOT IN (SELECT bank_account FROM staff)',
+    'SELECT paid_to, COUNT(*), MIN(what) FROM expenses GROUP BY paid_to HAVING paid_to NOT IN (SELECT bank_account FROM staff) AND COUNT(*) = 1',
     'SELECT e.what, s.name FROM suppliers s JOIN expenses e ON e.paid_to = s.bank_account WHERE s.supplier_id IN (41, 57)',
   ],
 };
@@ -147,6 +153,7 @@ const WRONG: [BoxId, string, RegExp][] = [
   ['b5', 'SELECT SUM(crowns) FROM payments WHERE supplier_id = 41', /both/],
   ['b5', 'SELECT SUM(crowns) FROM payments WHERE supplier_id = 57', /both/],
   ['b5', 'SELECT * FROM payments WHERE supplier_id IN (41, 57)', /add them up/],
+  ['b5', 'SELECT bank_account, SUM(crowns) FROM payments JOIN suppliers USING (supplier_id) GROUP BY bank_account', /One number, please/],
   ['b5', 'SELECT crowns FROM payments WHERE supplier_id IN (41, 57)', /add them up/],
   ['b5', 'SELECT supplier_id, SUM(crowns) FROM payments WHERE supplier_id IN (41, 57) GROUP BY supplier_id', /add them up/],
   ['b5', 'SELECT * FROM payments WHERE order_no = 8377', /last one/],
@@ -171,6 +178,22 @@ const WRONG: [BoxId, string, RegExp][] = [
   ['b6', "SELECT name, item, ordered_on FROM orders JOIN staff USING (desk) WHERE desk = 'C'", /Only the walnut/],
   ['b6', 'SELECT * FROM suppliers WHERE supplier_id = 41', /do not see a name/],
   ['b6', "SELECT order_no, name FROM orders JOIN staff USING (desk) WHERE item = 'Peppermint tea' AND desk = 'C'", /other orders/],
+  ...([
+    "SELECT order_no, item, name FROM orders, staff WHERE item = 'Walnut boards' AND name LIKE 'Casimir%'",
+    "SELECT order_no, 'Casimir Halvet' AS who FROM orders WHERE item = 'Walnut boards'",
+    "SELECT order_no, item, name FROM orders, staff WHERE item = 'Walnut boards' AND name LIKE 'Olle%'",
+  ].map((sql) => ['b6', sql, /not what the staff table says/] as [BoxId, string, RegExp])),
+  // Joined by desk, or not joined at all: his account beside her name, or his name beside everything
+  ...([
+    "SELECT * FROM expenses JOIN staff USING (desk) WHERE desk = 'C'",
+    "SELECT * FROM expenses JOIN staff ON staff.desk = expenses.desk WHERE paid_to = '7731-881'",
+    "SELECT expenses.desk, name, what FROM expenses, staff WHERE expenses.desk = 'C'",
+    "SELECT expenses.desk, name, what FROM expenses, staff WHERE expenses.desk = 'C' AND name LIKE 'Casimir%'",
+    "SELECT claim_no, expenses.desk, name FROM expenses, staff WHERE expenses.desk = 'C' AND name LIKE 'Casimir%'",
+    "SELECT orders.desk, name, item, ordered_on FROM orders, staff WHERE orders.desk = 'C' AND name LIKE 'Casimir%' AND ordered_on LIKE '1998-03%'",
+    'SELECT * FROM staff',
+  ].map((sql) => ['b8', sql, /ought to meet/] as [BoxId, string, RegExp])),
+  ['b8', 'SELECT * FROM expenses JOIN staff ON staff.bank_account = expenses.paid_to', /One desk would be enough/],
   ['b8', "SELECT * FROM index_cards WHERE card LIKE '%CH'", /belong to desk C/],
   ['b8', "SELECT card FROM index_cards WHERE card LIKE '%CH'", /belong to desk C/],
   ['b8', "SELECT DISTINCT SUBSTR(card, -2) FROM index_cards", /belong to desk C/],
@@ -180,6 +203,13 @@ const WRONG: [BoxId, string, RegExp][] = [
   ['b8', "SELECT card, ordered_on FROM index_cards JOIN orders USING (order_no) WHERE desk = 'C' AND ordered_on > '1998-11-22'", /before 23 November/],
   ['b8', "SELECT * FROM orders WHERE desk = 'C'", /ought to meet/],
   ['b9', 'SELECT * FROM expenses', /enjoying the crowd/],
+  ...([
+    'SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account',
+    'SELECT claim_no, paid_to FROM expenses JOIN suppliers ON bank_account = paid_to',
+    'SELECT * FROM expenses e WHERE EXISTS (SELECT 1 FROM suppliers s WHERE s.bank_account = e.paid_to)',
+    'SELECT paid_to, COUNT(*), MIN(what) FROM expenses GROUP BY paid_to HAVING paid_to NOT IN (SELECT bank_account FROM staff)',
+  ].map((sql) => ['b9', sql, /among the coffees/] as [BoxId, string, RegExp])),
+  ['b9', "SELECT * FROM expenses WHERE claimed_on BETWEEN '1998-07-20' AND '1998-07-29'", /with company/],
   ['b9', "SELECT claim_no, what, crowns FROM expenses WHERE what LIKE '%Paperless%'", /account beside it/],
   ['b9', "SELECT * FROM suppliers WHERE bank_account = '7731-905'", /Where else/],
   ['b9', 'SELECT * FROM payments JOIN suppliers USING (supplier_id) WHERE bank_account = \'7731-905\'', /no business being/],
@@ -209,15 +239,18 @@ describe('Benno', () => {
     ['b5', 'SELECT SUM(crowns) FROM payments WHERE order_no IN (8114, 8171, 8236, 8309, 8377)'],
     ['b6', "SELECT orders.order_no, staff.name FROM orders JOIN staff ON staff.desk = orders.desk WHERE item = 'Walnut boards'"],
     ['b8', "SELECT card, ordered_on FROM index_cards JOIN orders ON orders.order_no = index_cards.order_no WHERE desk = 'C' ORDER BY ordered_on"],
-    ['b9', 'SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account'],
+    ['b9', "SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account WHERE name LIKE 'Nord%'"],
   ])('the third hint for %s works as written', (box, sql) => {
     const v = judge(box, inHint(box, sql));
     expect(v.ok, v.say).toBe(true);
   });
-  it('the hint for the pocket shows honest coffees and one that is not', () => {
-    const r = ask('SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account');
-    const what = r.rows.map((x) => String(x[3]));
-    expect(new Set(what.filter((x) => !/coffee|soup/i.test(x)))).toEqual(new Set(['Seminar: The Paperless Office']));
+  it('the hint for the pocket is one claim, once for each spelling', () => {
+    const sql = "SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account WHERE name LIKE 'Nord%'";
+    expect(boxById('b9').hints[2]).toContain(sql);
+    const r = ask(sql);
+    expect(r.rows).toHaveLength(2);
+    expect(new Set(r.rows.map((x) => x[0]))).toEqual(new Set([office.index.slipUpClaim]));
+    expect(new Set(r.rows.map((x) => x[4])).size).toBe(2);
   });
   it('the hint for desk C reads CH until 20 November and ID after it', () => {
     const r = ask("SELECT card, ordered_on FROM index_cards JOIN orders ON orders.order_no = index_cards.order_no WHERE desk = 'C' ORDER BY ordered_on");
