@@ -1,0 +1,339 @@
+import type { Box, BoxId, Cell, PaperId, QueryResult, Verdict, WorldIndex } from '../types';
+
+export const TOTAL = 231000;
+export const CARD = 'WA-00-CH';
+export const ACCOUNT = '7731-905';
+
+export const BOXES: Box[] = [
+  {
+    id: 'b1', number: 1,
+    question: 'What did the insurer pay for?',
+    note: 'The claim says 100 bundles of walnut boards. Find that order in the firm\u2019s books and attach it.',
+    slots: [{ id: 'main', kind: 'result', label: 'The order' }],
+    manual: 'asking',
+    hints: [
+      'Hello from the basement! The orders are in a table called orders. I know. They had a naming committee.',
+      'You can ask for only the rows you want with WHERE. The column with the goods in it is called item, and the goods were walnut.',
+      'If I were you, and I sometimes pretend to be: SELECT * FROM orders WHERE item = \'Walnut boards\' and then add AND pieces = 100, because there is more than one.',
+    ],
+    finding: 'Order 8377. Walnut boards, 100 bundles, 84,000 crowns.',
+  },
+  {
+    id: 'b2', number: 2,
+    question: 'Did it arrive?',
+    note: 'Every lorry is weighed coming in full and going out empty. The difference is the goods.',
+    slots: [{ id: 'main', kind: 'result', label: 'The weights' }],
+    manual: 'joining',
+    hints: [
+      'Olle at the gate weighed everything that moved. His numbers are in weighbridge. They let me keep a weighbridge once. It was a bathroom scale.',
+      'The weighbridge table has an order_no column, so you can look up the slip for the walnut order. Compare kg_in with kg_out.',
+      'SELECT kg_in, kg_out, kg_in - kg_out AS goods, remark FROM weighbridge WHERE order_no = 8377. Then sit down for a moment. I did.',
+    ],
+    finding: '4,000 kg on paper. 31 kg on the scale.',
+  },
+  {
+    id: 'b3', number: 3,
+    question: 'What weighs thirty-one kilos?',
+    note: 'Something was in that lorry. It was not walnut. The answer is on one of the papers.',
+    slots: [{ id: 'main', kind: 'paper', label: 'A paper' }],
+    manual: 'likeness',
+    hints: [
+      'Read Olle\u2019s remark on the slip. Olle does not waste words, so each one is worth having.',
+      '\u201cDirector on board.\u201d But the firm had partners, not directors. So who is Director? I looked at every paper in the box before I understood.',
+      'It is the dog. Director is the dog. Attach his licence, and please notice his photograph.',
+    ],
+    finding: 'Director. A dog. He enjoys the lorry.',
+  },
+  {
+    id: 'b4', number: 4,
+    question: 'Was that the only time?',
+    note: 'Find every delivery where the lorry came home with nothing, or only the dog. Those orders, and no innocent ones.',
+    slots: [{ id: 'main', kind: 'result', label: 'The deliveries that never came' }],
+    manual: 'heaps',
+    hints: [
+      'You are looking for lorries that weighed the same in as out. Give or take one dog.',
+      'Some honest orders came in two trips, so add the slips together for each order: GROUP BY order_no, and SUM(kg_in - kg_out). Then keep the tiny ones with HAVING. A dog is under forty.',
+      'SELECT order_no, SUM(kg_in - kg_out) AS goods FROM weighbridge GROUP BY order_no HAVING goods < 40. I ran it twice. The second time was just for company.',
+    ],
+    finding: 'Five loads of walnut. Together they weighed four dogs, or one dog four times.',
+  },
+  {
+    id: 'b5', number: 5,
+    question: 'How much did the firm pay for them?',
+    note: 'All five, in one number. The box on the form is small.',
+    slots: [{ id: 'main', kind: 'result', label: 'One number' }],
+    manual: 'sums',
+    hints: [
+      'The money that left the firm is in payments, in crowns. Mrs Moll likes one number. She has a very small box for it.',
+      'Look at who supplied the walnut. A supplier can be written down twice under slightly different names, and both have to be in your sum.',
+      'SELECT SUM(crowns) FROM payments WHERE order_no IN (...) with your five order numbers in the brackets. It is a lot of money for one dog.',
+    ],
+    finding: '231,000 crowns.',
+  },
+  {
+    id: 'b6', number: 6,
+    question: 'Who ordered it?',
+    note: 'Every order has a desk. Every desk has a name in the staff table. Put the name beside the orders.',
+    slots: [{ id: 'main', kind: 'result', label: 'A name' }],
+    manual: 'joining',
+    hints: [
+      'orders has a desk, staff has a desk. I would introduce them to each other.',
+      'JOIN staff ON staff.desk = orders.desk, and keep only the five walnut orders. Then read the name.',
+      'SELECT orders.order_no, staff.name FROM orders JOIN staff ON staff.desk = orders.desk WHERE item = \'Walnut boards\'. I am sorry. I had started to like her too.',
+    ],
+    finding: 'Desk C. Irma Dolk, bookkeeper.',
+  },
+  {
+    id: 'b7', number: 7,
+    question: 'Where was Miss Dolk on 14 November?',
+    note: 'The last walnut order was entered at desk C on Saturday 14 November 1998, at 14:20.',
+    slots: [{ id: 'main', kind: 'paper', label: 'A paper' }],
+    manual: 'paper',
+    hints: [
+      'I have sent you what was behind the radiator. It is warm there. Things settle.',
+      'One of those papers has a date on it that you know very well by now.',
+      'The church book from Orsa. She was at her sister\u2019s wedding all day, five hours away by train. She signed for the cake.',
+    ],
+    finding: 'In Orsa, five hours away, holding her sister\u2019s bouquet.',
+  },
+  {
+    id: 'b8', number: 8,
+    question: 'So who sat at desk C?',
+    note: 'The staff table only knows who sits where now. Prove who sat there when the walnut was ordered: once on paper, once in the books.',
+    slots: [
+      { id: 'paper', kind: 'paper', label: 'On paper' },
+      { id: 'books', kind: 'result', label: 'In the books' },
+    ],
+    manual: 'cards',
+    hints: [
+      'Two things. Miss Dolk wrote on both sides of everything, and so did everybody who sat near her. And her floppy disk has a new table on it.',
+      'Hold the stock-count notice up to the lamp. Then look at index_cards: every card ends in somebody\u2019s initials. Whose initials are on the orders from desk C?',
+      'On paper: the back of the stock-count notice. In the books: SELECT card, ordered_on FROM index_cards JOIN orders ON orders.order_no = index_cards.order_no WHERE desk = \'C\' ORDER BY ordered_on. Read the last two letters as you go down.',
+    ],
+    finding: 'Casimir Halvet, until Friday 20 November. Miss Dolk had it for six working days.',
+  },
+  {
+    id: 'b9', number: 9,
+    question: 'Whose pocket did it go into?',
+    note: 'The walnut money was paid to one bank account. Somewhere else in the books, somebody was careless with that same account.',
+    slots: [{ id: 'main', kind: 'result', label: 'The careless moment' }],
+    manual: 'odd',
+    hints: [
+      'Everybody has to be paid somehow. People write their account number on expense claims without thinking. I always write mine upside down.',
+      'Find the walnut supplier\u2019s bank_account in suppliers. Then look for the same number in expenses, in the paid_to column.',
+      'SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account. Some of those are honest coffees. One is not.',
+    ],
+    finding: 'One seminar, 640 crowns, claimed from desk C in July and paid into the walnut account.',
+  },
+  {
+    id: 'b10', number: 10,
+    question: 'Who let himself in on the night of the fire?',
+    note: 'At 20:40 somebody opened the gate with a key. Attach the paper that puts that key in a pocket.',
+    slots: [{ id: 'main', kind: 'paper', label: 'A paper' }],
+    manual: 'paper',
+    hints: [
+      'Read the night watchman first. He has ears. I have ears too, but down here there is only the boiler.',
+      'The lock shrieked. The locksmith\u2019s bill says which of the three keys does that. Then ask where that key was in November.',
+      'It is Mr Viktor Halvet\u2019s old key, and he was in hospital. The hospital wrote down who came to fetch it. Attach the hospital\u2019s letter.',
+    ],
+    finding: 'The old key. Handed to the nephew on 12 November, to water the plants.',
+  },
+  {
+    id: 'b11', number: 11,
+    question: 'Find the card Miss Dolk filed on her last day.',
+    note: 'She wrote it, sealed it and hid it in plain sight. Open the card file and type its code.',
+    slots: [{ id: 'main', kind: 'card', label: 'Card code' }],
+    manual: 'cards',
+    hints: [
+      'All her cards are made the same way: goods, weight of one piece, person. \u201cI only file what is true,\u201d she says. So what is true about that walnut?',
+      'The goods are WA. The weight is not what the book says, it is what the lorry said. And the person is not the desk. Desks move.',
+      'Goods WA. True weight 00. Initials of the man who really ordered it. I have not typed it in myself. I think it should be you.',
+    ],
+    finding: 'Filed 30 November 1998, 15:50. Read.',
+  },
+];
+
+export const boxById = (id: BoxId): Box => BOXES.find((b) => b.id === id)!;
+
+/* ------------------------------------------------------------------ */
+/* Judging. Never look at the text of the query, only at what came back */
+
+const norm = (c: string) => c.toLowerCase().replace(/["`\[\]]/g, '').split('.').pop()!.trim();
+
+function colIndex(r: QueryResult, name: string): number {
+  return r.columns.findIndex((c) => norm(c) === name);
+}
+
+/** Which orders a result is about, whatever columns the player kept. Row by row; undefined if unknown. */
+export function ordersPerRow(r: QueryResult, w: WorldIndex): (number | undefined)[] {
+  const byNo = colIndex(r, 'order_no');
+  const bySlip = colIndex(r, 'slip_no');
+  const byPay = colIndex(r, 'payment_no');
+  const byCard = colIndex(r, 'card');
+  let guess = -1;
+  if (byNo < 0 && bySlip < 0 && byPay < 0 && byCard < 0 && r.rows.length) {
+    guess = r.columns.findIndex((_, i) => r.rows.every((row) => typeof row[i] === 'number' && w.orderNos.has(row[i] as number)));
+  }
+  return r.rows.map((row) => {
+    if (byNo >= 0 && row[byNo] != null) return Number(row[byNo]);
+    if (bySlip >= 0) return w.orderOfSlip.get(Number(row[bySlip]));
+    if (byPay >= 0) return w.orderOfPayment.get(Number(row[byPay]));
+    if (byCard >= 0) return w.orderOfCard.get(String(row[byCard]));
+    if (guess >= 0) return Number(row[guess]);
+    return undefined;
+  });
+}
+
+const orderSet = (r: QueryResult, w: WorldIndex) =>
+  new Set(ordersPerRow(r, w).filter((o): o is number => o !== undefined));
+
+const cells = (r: QueryResult): Cell[] => r.rows.flat();
+const has = (r: QueryResult, v: Cell) => cells(r).some((c) => c === v || (typeof v === 'number' && c !== null && c !== '' && Number(c) === v));
+const hasText = (r: QueryResult, re: RegExp) => cells(r).some((c) => typeof c === 'string' && re.test(c));
+
+const no = (say: string): Verdict => ({ ok: false, say });
+const yes = (say: string): Verdict => ({ ok: true, say });
+
+const EMPTY = 'An empty sheet. I have filed emptier ones, but not many.';
+const haystack = (n: number) =>
+  `That is ${n.toLocaleString('en-GB')} rows. The box on the form is four centimetres wide.`;
+
+export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict {
+  if (!r.rows.length) return no(EMPTY);
+  const last = w.walnut[w.walnut.length - 1];
+  const set = orderSet(r, w);
+  const five = w.walnut;
+  const onlyWalnut = set.size > 0 && [...set].every((o) => five.includes(o));
+
+  switch (box) {
+    case 'b1': {
+      const byDate = has(r, '1998-11-14') && has(r, 100) && r.rows.length === 1;
+      if ((set.size === 1 && set.has(last)) || byDate) return yes('That is the one. It looks perfectly healthy. They often do.');
+      if (set.has(last) && onlyWalnut) return no('Walnut, yes, but several lots of it. The insurer paid for one: 100 bundles, bought in November. Keep that thought, though.');
+      if (set.has(last)) return no(r.rows.length > 12 ? `${haystack(r.rows.length)} The insurer paid for one of them.` : 'It is in there, with company. One order, please.');
+      if (onlyWalnut) return no('That is walnut, but not the walnut that burned. The claim says 100 bundles.');
+      return no('A perfectly good order, and nothing to do with the claim. The claim says 100 bundles of walnut boards.');
+    }
+    case 'b2': {
+      const about = set.has(last) || has(r, 3131) || (has(r, '1998-11-16') && r.rows.length <= 3);
+      const weighed = (has(r, 3131) && has(r, 3100)) || has(r, 31);
+      if (about && weighed && r.rows.length <= 5) return yes('Four thousand kilos of walnut, and the lorry noticed thirty-one of them.');
+      if (weighed && r.rows.length > 5) return no(`${haystack(r.rows.length)} Only the walnut of 16 November, please.`);
+      if (about) return no('Yes, that order. I have that order. What I do not have is a weight.');
+      if (has(r, 4000)) return no('That is what it should have weighed. Ask the gate what it did weigh.');
+      return no('Those weights are fine. They belong to somebody else\u2019s delivery.');
+    }
+    case 'b4': {
+      if (!set.size) return no('I can see numbers, but not whose they are. Keep the order_no column, please.');
+      const found = five.filter((o) => set.has(o));
+      const extra = [...set].filter((o) => !five.includes(o));
+      if (found.length === 5 && !extra.length) return yes('Five times. It started small and grew. That is how you know it was going well.');
+      if (extra.length > 60) return no(`${haystack(r.rows.length)} Most of those lorries were carrying what they said.`);
+      if (extra.some((o) => w.twoTrips.includes(o))) return no('One of those came in two trips. Half a load each time is not a crime. Add the slips together for each order.');
+      if (extra.some((o) => w.pounds.includes(o))) return no('Murray & Pike are in that list. They weigh in pounds. They are Scottish, not guilty.');
+      if (extra.some((o) => w.dropped.includes(o))) return no('One of those is only two crates short. Read the remark on the slip. I believe the whole street heard it.');
+      if (extra.some((o) => w.noSlip.includes(o))) return no('Some of those have no slip at all, because the scale was frozen that week. No weight is not the same as nothing.');
+      if (extra.length) return no('There are honest deliveries in that list. A lorry with a few hundred kilos on it has done nothing wrong.');
+      if (found.length === 4 && !found.includes(five[1])) return no('Four. One day the dog stayed at home, and the lorry weighed exactly nothing. Nothing also counts.');
+      if (found.length === 3) return no('Three, all from one supplier. I count more. Some suppliers have two names.');
+      return no(`I see ${found.length === 1 ? 'one' : found.length}. There are more.`);
+    }
+    case 'b5': {
+      if (has(r, TOTAL) && r.rows.length <= 8) return yes('231,000 crowns. For that you could have bought a great deal of walnut.');
+      if (has(r, TOTAL)) return no('It is in there somewhere. One number, please.');
+      if (has(r, 88200) || has(r, 142800)) return no('That is one of the two names the walnut came under. I would like both.');
+      if (has(r, 84000) && set.size === 1) return no('That is the last one. There were five.');
+      if (onlyWalnut || (has(r, 16800) && has(r, 58800))) return no('Those are the right payments. Now add them up. I have only one box and no calculator.');
+      return no('That is a number, and I respect it, but it is not the price of five loads of walnut.');
+    }
+    case 'b6': {
+      const dolk = hasText(r, /irma dolk/i);
+      const others = hasText(r, /viktor|sorn|kask|tamm|casimir/i);
+      if (dolk && !others && (r.rows.length <= 12)) {
+        if (set.size && !onlyWalnut) return no('Her name, but beside other orders. Put it beside the walnut.');
+        return yes('Irma Dolk. So it is what everybody said. That is usually a relief.');
+      }
+      if (dolk && others) return no('That is most of the staff. Only the walnut orders, please.');
+      if (has(r, 'C') && r.rows.length <= 12) return no('Desk C. A desk cannot sign for anything. Whose is it?');
+      if (dolk) return no(`${haystack(r.rows.length)} She ordered a great deal of tea. Only the walnut, please.`);
+      return no('I do not see a name beside the walnut.');
+    }
+    case 'b8': {
+      const desk = colIndex(r, 'desk');
+      const per = ordersPerRow(r, w);
+      if (r.rows.length > 330) return no(`${haystack(r.rows.length)} One desk would be enough.`);
+      const hit = r.rows.some((row, i) => {
+        const o = per[i];
+        const isC = (desk >= 0 && row[desk] === 'C') || (o !== undefined && w.deskOfOrder.get(o) === 'C');
+        const ch = row.some((c) => typeof c === 'string' && (/-CH$/.test(c) || c === 'CH'));
+        return isC && ch;
+      });
+      if (hit) return yes('CH, month after month. Then one Monday it says ID. The desk stayed where it was. The people moved.');
+      const bareCH = cells(r).some((c) => typeof c === 'string' && (/-CH$/.test(c) || c === 'CH'));
+      if (bareCH) return no('His initials, yes. Now show me that they belong to desk C.');
+      if (hasText(r, /peppermint/i)) return no('The tea changes desks. I noticed that too, and I believe you. But tea is not a signature. The cards are.');
+      if (hasText(r, /-ID$/)) return no('Those are her cards. Look at desk C before 23 November.');
+      return no('That does not tell me who was sitting there. The cards end in initials. The orders have desks. They ought to meet.');
+    }
+    case 'b9': {
+      const claim = colIndex(r, 'claim_no');
+      const slip = (claim >= 0 && r.rows.some((row) => Number(row[claim]) === w.slipUpClaim)) || hasText(r, /paperless office/i);
+      const linked = has(r, ACCOUNT) || hasText(r, /nord-?wald/i);
+      if (slip && linked && r.rows.length <= 25) return yes('A seminar called \u201cThe Paperless Office\u201d. He should have listened to it.');
+      if (slip && r.rows.length > 25) return no(`${haystack(r.rows.length)} It is in there, enjoying the crowd.`);
+      if (slip) return no('That is the claim. Now show me the account beside it, so nobody can say it is a coincidence.');
+      if (linked && set.size) return no('That is the walnut money going out. Now look for the same account where it has no business being.');
+      if (linked) return no('The right account. Where else does that number appear?');
+      if (hasText(r, /harbour/i)) return no('Coffee, paid straight to the caf\u00e9. That is honest. Look for the one that is not coffee.');
+      return no('That account belongs to somebody innocent. We are following the walnut money.');
+    }
+    default:
+      return no('This box wants something else.');
+  }
+}
+
+const PAPER_NO: Partial<Record<PaperId, string>> = {
+  appointment: 'That is your own letter of appointment. I am glad you still have it.',
+  cover: 'Mr Halvet\u2019s covering letter. It is mostly adjectives.',
+  claim: 'The claim says what they wanted. It is not evidence of anything else.',
+  police: 'The police note. It is short because they were sure.',
+  statements: 'Six people talking. I would rather have a stamp.',
+  licence: 'A charming animal. Not here.',
+  murray: 'A letter about pounds. We have forgiven them already.',
+  scale: 'The scale was frozen. So was everybody.',
+  fairclaim: 'Mr Sorn\u2019s day at the lamp fair. I do not believe it either, but it is not what this box asks.',
+  clipping: 'Third place. Good for him. It does not belong in this box.',
+  register: 'The church register. A good paper, in the wrong box.',
+  notice: 'The stock-count notice. It says everything will be counted. It does not say who burned it.',
+  deskcard: 'Her note about filing. Keep it by you. You will need it.',
+  watchman: 'He heard the lock. He did not see the hand.',
+  locksmith: 'This tells me which key it was. It does not tell me who had it.',
+  hospital: 'The hospital. A good paper, in the wrong box.',
+  letter: 'That is hers. It stays with you.',
+  parcel: 'That is yours.',
+};
+
+/** `seenBack` = the player has held the paper to the light or turned it over. */
+export function judgePaper(box: BoxId, paper: PaperId, seenBack: boolean): Verdict {
+  if (box === 'b3') {
+    if (paper === 'licence') return yes('Director. Thirty-one kilos, brown, answers to his name when it suits him.');
+    if (paper === 'statements') return no('Nobody in there admits to weighing thirty-one kilos.');
+  }
+  if (box === 'b7') {
+    if (paper === 'register') return yes('Five hours away, in a hat. Then somebody else was at her desk. Or it was not her desk.');
+    if (paper === 'fairclaim' || paper === 'clipping') return no('That is Mr Sorn on 14 November. We are looking for Miss Dolk.');
+  }
+  if (box === 'b8') {
+    if (paper === 'notice') {
+      return seenBack
+        ? yes('On the back. In his own words, with an exclamation mark.')
+        : no('A stock count. What has that to do with desks? You have only shown me the front.');
+    }
+    if (paper === 'register') return no('This tells me where she was. I would like to know who was where she was not.');
+  }
+  if (box === 'b10') {
+    if (paper === 'hospital') return yes('One gate key, old. Given to the nephew for the plants. There is not one plant in these books. I looked.');
+    if (paper === 'statements') return no('He says he had no key. I have noticed that people say things.');
+  }
+  return no(PAPER_NO[paper] ?? 'Not that one.');
+}
