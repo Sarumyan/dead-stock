@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dead Stock: sounds</title>
+<style>
+  body { margin: 0; padding: 2rem; background: #12302F; color: #FFDF9E; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 60rem; margin: auto; }
+  h1 { font-size: 1.5rem; margin: 0; } h2 { font-size: 1rem; margin: 1.6rem 0 .5rem; }
+  p { margin: .3rem 0; }
+  .grid { display: flex; flex-wrap: wrap; gap: .5rem; }
+  button { font: inherit; padding: .5rem .9rem; color: #12302F; background: #CFC6B0; border: 0; border-radius: 4px; cursor: pointer; }
+  button:hover { background: #FFDF9E; } button:focus-visible, textarea:focus-visible { outline: 3px solid #FFE45C; outline-offset: 2px; }
+  button[aria-pressed=true] { background: #FFE45C; }
+  textarea { width: 100%; box-sizing: border-box; font: 16px/1.5 monospace; background: #1B2A9C; color: #DDE6FF; border: 0; padding: .8rem; border-radius: 4px; }
+</style>
+<main>
+  <h1>Dead Stock: sounds</h1>
+  <p>Press a sound several times: it should not be the same twice.</p>
+  <h2>The room</h2><div class="grid" id="places"></div>
+  <h2>Moments</h2><div class="grid" id="scenes"></div>
+  <h2>Single sounds</h2><div class="grid" id="fx"></div>
+  <h2><label for="type">Type here to hear the keyboard</label></h2>
+  <textarea id="type" rows="3" spellcheck="false">select * from orders where order_no = 8377;</textarea>
+</main>
+<script type="module" src="./sound.ts"></script>
+</html>
