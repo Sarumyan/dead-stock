@@ -246,7 +246,7 @@ describe('Benno', () => {
   });
   it('the hint for the pocket is one claim, once for each spelling', () => {
     const sql = "SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account WHERE name LIKE 'Nord%'";
-    expect(boxById('b9').hints[2]).toContain(sql);
+    expect(boxById('b9').hints[2]).toBe(sql);
     const r = ask(sql);
     expect(r.rows).toHaveLength(2);
     expect(new Set(r.rows.map((x) => x[0]))).toEqual(new Set([office.index.slipUpClaim]));

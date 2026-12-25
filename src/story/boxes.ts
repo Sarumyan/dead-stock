@@ -121,7 +121,7 @@ export const BOXES: Box[] = [
     hints: [
       'Everybody has to be paid somehow. People write their account number on an expense claim without thinking, because it is always the same one. Nearly always.',
       'Find the walnut supplier\u2019s bank_account in suppliers. Then look for the same number in expenses, in the paid_to column.',
-      'SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account WHERE name LIKE \'Nord%\'. You will see it twice, once for each spelling. It is the same claim.',
+      'SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account WHERE name LIKE \'Nord%\'',
     ],
     finding: 'One seminar, 640 crowns, claimed from desk C in July and paid into the walnut account.',
   },
