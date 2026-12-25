@@ -9,7 +9,12 @@ export interface QueryResult {
 }
 
 export type QueryOutcome =
-  | { ok: true; result: QueryResult }
+  | {
+      ok: true; result: QueryResult;
+      /** Only with an empty result, and only when a slightly different question would have found rows:
+       *  capital letters, a near miss (= where LIKE was meant, or LIKE without %), or a date not written '1998-11-14'. */
+      nearMiss?: 'case' | 'like' | 'date';
+    }
   | { ok: false; message: string; raw: string; quip?: string };
 
 export type DeskId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
