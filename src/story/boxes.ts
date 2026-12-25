@@ -35,7 +35,7 @@ export const BOXES: Box[] = [
     id: 'b3', number: 3,
     question: 'What weighs thirty-one kilos?',
     note: 'Something was in that lorry. It was not walnut. The answer is on one of the papers.',
-    slots: [{ id: 'main', kind: 'paper', label: 'A paper' }],
+    slots: [{ id: 'main', kind: 'paper', label: 'Who weighs 31 kilos' }],
     manual: 'paper',
     hints: [
       'Read Olle\u2019s remark on the slip. Olle does not waste words, so each one is worth having.',
@@ -87,7 +87,7 @@ export const BOXES: Box[] = [
     id: 'b7', number: 7,
     question: 'Where was Miss Dolk on 14 November?',
     note: 'The last walnut order was entered at desk C on Saturday 14 November 1998, at 14:20.',
-    slots: [{ id: 'main', kind: 'paper', label: 'A paper' }],
+    slots: [{ id: 'main', kind: 'paper', label: 'Where she was that day' }],
     manual: 'paper',
     hints: [
       'I have sent you what was behind the radiator. It is warm there. Things settle.',
@@ -141,7 +141,7 @@ export const BOXES: Box[] = [
     id: 'b10', number: 10,
     question: 'Who let himself in on the night of the fire?',
     note: 'At 20:40 somebody opened the gate with a key. Attach the paper that puts that key in a pocket.',
-    slots: [{ id: 'main', kind: 'paper', label: 'A paper' }],
+    slots: [{ id: 'main', kind: 'paper', label: 'Who had the key' }],
     manual: 'paper',
     hints: [
       'Read the night watchman first. He has ears. I have ears too, but down here there is only the boiler.',
