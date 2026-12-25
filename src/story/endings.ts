@@ -4,13 +4,18 @@ export const FALSE_CERT = {
   button: 'Sign the certificate',
   wait: 'Not yet',
   /** Moll, if the player hesitates. */
-  whyWait: 'Is something wrong with it? The orders say desk C. The staff table says Miss Dolk. If you have something better, I am listening. If not, there is a pen.',
+  whyWait: 'Is something wrong with it? The orders say desk C. The staff table says Miss Dolk. If you have something better, I am listening.',
+  /** The two answers to that. */
+  feeling: 'It is only a feeling',
+  giveIn: 'No. I will sign it',
+  /** Said while she takes the pen herself. Then the lamp goes out, as after a signature. */
+  mollSigns: 'Feelings go on Form 12, and we have run out of Form 12. It is late. I will sign it for you.',
 };
 
 /** Rolls after the false signature, then the lamp goes out and the tube thumps. */
 export const FALSE_CREDITS: [string, string][] = [
   ['', 'Dead Stock'],
-  ['Clerk, third class', 'You'],
+  ['Clerk, third class', 'You'], // see falseCredits()
   ['Head of Section', 'Agda Moll'],
   ['Archive', 'Benno'],
   ['Boiler', 'The boiler'],
@@ -20,6 +25,10 @@ export const FALSE_CREDITS: [string, string][] = [
   ['Computer program', 'I. Dolk'],
   ['', 'Thank you for playi'],
 ];
+
+/** The clerk who would not sign is credited for it. */
+export const falseCredits = (doubted: boolean): [string, string][] =>
+  FALSE_CREDITS.map(([role, name]) => (doubted && name === 'You' ? [role, 'You, with a feeling'] : [role, name]));
 
 export const TRUE_CERT = {
   heading: 'Certificate of Death (Company)',

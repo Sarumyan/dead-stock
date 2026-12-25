@@ -42,6 +42,8 @@ export const radio = signal(false);
 export const seconds = signal(0);
 export const queries = signal(0);
 export const signedWrong = signal(false);
+/** The player would not sign, so Mrs Moll did. */
+export const doubted = signal(false);
 export const manualPage = signal('asking');
 
 export const box = computed(() => BOXES[current.value]);
@@ -202,7 +204,7 @@ export function tryCard(raw: string) {
   }
   const found = office?.card(code);
   if (found) return say(CARD_FILE.ordinary.replace('$1', found.filed_on).replace('$2', found.item).replace('$3', String(found.order_no)));
-  say(CARD_FILE.none);
+  say(goods[0] === 'W' && goods !== 'WA' ? CARD_FILE.goods : CARD_FILE.none);
 }
 
 export function breakSeal(raw: string): boolean {
@@ -227,19 +229,26 @@ export function signFalse() {
   batch(() => { offer.value = 'none'; signedWrong.value = true; act.value = 'falseEnding'; openPapers.value = []; pipe.value = []; });
   save();
 }
-/** First refusal: Moll asks why. The tube thumps by itself a little later (see UI), calling interrupt(). */
+/** "Not yet": Moll asks why. The player answers with a feeling (mollSigns) or gives in (signFalse). */
 export function hesitate() {
   if (offer.value !== 'false') return;
   speak('form', { ok: false, say: FALSE_CERT.whyWait });
 }
-/** Benno's capsule. After the false credits, or because the player waited. */
+/** "It is only a feeling." Moll says FALSE_CERT.mollSigns, signs herself, and the false ending runs all the same. */
+export function mollSigns() {
+  if (offer.value !== 'false') return;
+  batch(() => { offer.value = 'none'; doubted.value = true; act.value = 'falseEnding'; openPapers.value = []; pipe.value = []; });
+  save();
+}
+/** Benno's capsule, in the middle of the false credits. */
 export function interrupt() {
   if (act.value === 'two' || act.value === 'epilogue') return;
   batch(() => {
     offer.value = 'none';
     act.value = 'two';
     lampOn.value = true;
-    send('thump', ...(signedWrong.value ? ['reopened'] : []));
+    send('thump', ...(signedWrong.value ? ['reopened'] : doubted.value ? ['mollSigned'] : []));
+    if (doubted.value) reward('notYet');
   });
   save();
 }
@@ -299,13 +308,13 @@ export function start() {
     seenPapers.value = []; seenBacks.value = []; openPapers.value = []; pipe.value = []; mailLog.value = [];
     disk.value = false; outcome.value = null; history.value = []; draft.value = ''; verdict.value = null; hints.value = {};
     rewards.value = []; newReward.value = null; offer.value = 'none'; cardReply.value = null; lampOn.value = true; lampGreen.value = false;
-    seconds.value = 0; queries.value = 0; signedWrong.value = false; manualPage.value = 'asking';
+    seconds.value = 0; queries.value = 0; signedWrong.value = false; doubted.value = false; manualPage.value = 'asking';
     send('welcome');
   });
   save();
 }
 
-const saved = { act, current, exhibits, papers, seenPapers, seenBacks, pipe, mailLog, disk, history, draft, hints, rewards, offer, lampGreen, muted, seconds, queries, signedWrong, manualPage } as const;
+const saved = { act, current, exhibits, papers, seenPapers, seenBacks, pipe, mailLog, disk, history, draft, hints, rewards, offer, lampGreen, muted, seconds, queries, signedWrong, doubted, manualPage } as const;
 
 export function save() {
   if (act.value === 'title') return;

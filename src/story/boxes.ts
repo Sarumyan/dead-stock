@@ -47,13 +47,13 @@ export const BOXES: Box[] = [
   {
     id: 'b4', number: 4,
     question: 'Was that the only time?',
-    note: 'Find every delivery where the lorry came home with nothing, or only the dog. Those orders, and no innocent ones.',
+    note: 'Find every delivery where the lorry came home with nothing, or only the dog. I want the orders, what the scale said, and no innocent ones.',
     slots: [{ id: 'main', kind: 'result', label: 'The deliveries that never came' }],
-    manual: 'heaps',
+    manual: 'sorting',
     hints: [
       'You are looking for lorries that weighed the same in as out. Give or take one dog.',
-      'Some honest orders came in two trips, so add the slips together for each order: GROUP BY order_no, and SUM(kg_in - kg_out). Then keep the tiny ones with HAVING. A dog is under forty.',
-      'SELECT order_no, SUM(kg_in - kg_out) AS goods FROM weighbridge GROUP BY order_no HAVING goods < 40. I ran it twice. The second time was just for company.',
+      'The computer can subtract while it searches. Put kg_in - kg_out in your WHERE and ask for the small ones. A dog is under forty.',
+      'SELECT order_no, kg_in - kg_out AS goods, remark FROM weighbridge WHERE kg_in - kg_out < 40. I ran it twice. The second time was just for company.',
     ],
     finding: 'Five loads of walnut. Together they weighed four dogs, or one dog four times.',
   },
@@ -140,8 +140,8 @@ export const BOXES: Box[] = [
   },
   {
     id: 'b11', number: 11,
-    question: 'Find the card Miss Dolk filed on her last day.',
-    note: 'She wrote it, sealed it and hid it in plain sight. Open the card file (F3) and type its code.',
+    question: 'What did Miss Dolk write on the walnut\u2019s card?',
+    note: 'There are five walnut orders and not one card. She did make one, on her last day, and sealed it. Open the card file (F3) and type its code.',
     slots: [{ id: 'main', kind: 'card', label: 'Card code' }],
     manual: 'cards',
     hints: [
@@ -229,7 +229,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       const extra = [...set].filter((o) => !five.includes(o));
       if (found.length === 5 && !extra.length) return yes('Five times. It started small and grew. That is how you know it was going well.');
       if (extra.length > 60) return no(`${haystack(r.rows.length)} Most of those lorries were carrying what they said.`);
-      if (extra.some((o) => w.twoTrips.includes(o))) return no('One of those came in two trips. Half a load each time is not a crime. Add the slips together for each order.');
+      if (extra.some((o) => w.twoTrips.includes(o))) return no('One of those came in two trips. Half a load each time is not a crime. Add the slips together for each order. The manual calls them heaps.');
       if (extra.some((o) => w.pounds.includes(o))) return no('Murray & Pike are in that list. They weigh in pounds. They are Scottish, not guilty.');
       if (extra.some((o) => w.dropped.includes(o))) return no('One of those is only two crates short. Read the remark on the slip. I believe the whole street heard it.');
       if (extra.some((o) => w.noSlip.includes(o))) return no('Some of those have no slip at all, because the scale was frozen that week. No weight is not the same as nothing.');

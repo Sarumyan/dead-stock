@@ -61,6 +61,7 @@ export const EMPTY_RESULT = 'Nothing. That is also an answer.';
 /** Shown when an empty result probably comes from capital letters or a near miss in the text. */
 export const EMPTY_CASE = 'Nothing. I am particular about capital letters. Try LIKE if you are not sure.';
 export const EMPTY_LIKE = 'Nothing with exactly that name. For part of a word, write LIKE instead of =, as in LIKE \'%dropped%\'.';
+export const EMPTY_QUOTE = 'Nothing. Without quotes, $1 is a subtraction to me. Put it in single quotes.';
 export const EMPTY_DATE = 'Nothing. I write dates like \'1998-03-02\', year first, in single quotes.';
 
 export const CARD_FILE = {
@@ -81,6 +82,7 @@ export const CARD_FILE = {
   viktor: 'He makes lamps out of brass and glass. Try again.',
   sorn: 'Pauli was playing the accordion. Do not tell him I know.',
   kask: 'Remi believed in that walnut more than anybody.',
+  goods: 'Walnut is WA. I do not hide things twice.',
   thirtyone: 'No. That is Director\u2019s weight, not the walnut\u2019s.',
   /** Right card: one more question before it opens. */
   sealed: [
@@ -109,13 +111,13 @@ export const MANUAL: ManualPage[] = [
     margin: 'Pauli: this is really all there is to it. The rest is only more of it.',
   },
   {
-    id: 'sorting', title: 'Putting things in order',
+    id: 'sorting', title: 'Putting things in order, and small sums',
     text: [
       'ORDER BY sorts the answer. DESC turns it upside down, so the largest or the latest comes first.',
       'LIMIT 10 gives you the first ten and lets you go to lunch.',
     ],
     example: 'SELECT ordered_on, item, pieces * unit_price AS crowns\nFROM orders\nORDER BY crowns DESC\nLIMIT 10',
-    margin: 'You may do sums in the first line, and name them with AS.',
+    margin: 'You may do sums in the first line, and name them with AS. You may do them after WHERE, too.',
   },
   {
     id: 'joining', title: 'Two tables at once',
@@ -168,7 +170,7 @@ export const MANUAL: ManualPage[] = [
       'SUBSTR(card, -2) takes the last two letters.',
       'If an order has no card, I had a reason.',
     ],
-    example: 'SELECT desk, SUBSTR(card, -2) AS person, MIN(ordered_on), MAX(ordered_on)\nFROM orders\nJOIN index_cards ON index_cards.order_no = orders.order_no\nWHERE desk = \'D\'\nGROUP BY desk, person',
+    example: 'SELECT card, SUBSTR(card, -2) AS person, filed_on\nFROM index_cards\nWHERE card LIKE \'BR%\'\nORDER BY filed_on',
     margin: 'Desks move. People don\u2019t.',
   },
   {

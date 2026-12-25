@@ -25,9 +25,17 @@ export const MAIL: Record<string, Mail> = {
     text: [
       'A dog!! I have put his licence number on my wall.',
       'More papers for you. They were filed under \u201cMiscellaneous\u201d, which is where I also keep my lunch.',
-      'They are about things that look wrong and are not. I thought you should have those too. It is not fair otherwise.',
+      'Two of them are about things that look wrong and are not. The pink one looks fine and is not. Mr Sorn was at the lamp fair in November. The lamp fair is in March and September. I looked.',
     ],
-    papers: ['murray', 'scale', 'fairclaim', 'clipping'],
+    papers: ['murray', 'scale', 'fairclaim'],
+  },
+  sornFound: {
+    id: 'sornFound', from: 'benno',
+    text: [
+      'I have found Mr Sorn on the fourteenth. He was not at the lamp fair. He was not at desk C either.',
+      'Please be kind about it. I have read the last line to the boiler twice.',
+    ],
+    papers: ['clipping'],
   },
   afterB4: {
     id: 'afterB4', from: 'casimir',
@@ -60,6 +68,14 @@ export const MAIL: Record<string, Mail> = {
     text: [
       'You have signed a form that is not true. That happens. What does not happen, in this Bureau, is leaving it like that.',
       'I have crossed out your signature. I used a ruler.',
+    ],
+  },
+  mollSigned: {
+    id: 'mollSigned', from: 'moll',
+    text: [
+      'I have signed a form that is not true. In twenty-six years I had not done that.',
+      'You did say \u201cnot yet\u201d. I have written that down as well.',
+      'I have crossed out my signature. I used a ruler.',
     ],
   },
   afterB7: {
@@ -107,7 +123,7 @@ export const AFTER_BOX: Partial<Record<BoxId, string[]>> = {
   b3: ['afterB3'],
   b4: ['afterB4'],
   b6: ['afterB6'],
-  b7: ['afterB7'],
+  b7: ['sornFound', 'afterB7'],
   b9: ['afterB9'],
   b10: ['afterB10'],
   b11: ['afterCard'],
