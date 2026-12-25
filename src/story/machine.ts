@@ -58,6 +58,8 @@ export const ERRORS = {
 export const EMPTY_RESULT = 'Nothing. That is also an answer.';
 /** Shown when an empty result probably comes from capital letters or a near miss in the text. */
 export const EMPTY_CASE = 'Nothing. I am particular about capital letters. Try LIKE if you are not sure.';
+export const EMPTY_LIKE = 'Nothing with exactly that name. LIKE finds part of a word: LIKE \'%dropped%\'.';
+export const EMPTY_DATE = 'Nothing. I write dates like \'1998-03-02\', year first, in single quotes.';
 
 export const CARD_FILE = {
   title: 'Card file',
