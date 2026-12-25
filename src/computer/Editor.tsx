@@ -40,10 +40,12 @@ export function Editor() {
 
   useEffect(() => {
     const ph = new Compartment();
-    const isNarrow = () => (host.current?.clientWidth ?? 999) < 460;
+    // The element itself, not the ref: the ref is empty while the editor is being taken away.
+    const el = host.current!;
+    const isNarrow = () => el.clientWidth < 460;
     const always = (f: () => void) => () => { f(); return true; };
     const view = new EditorView({
-      parent: host.current!,
+      parent: el,
       state: EditorState.create({
         doc: draft.peek(),
         selection: { anchor: draft.peek().length },
@@ -60,7 +62,7 @@ export function Editor() {
           keymap.of([...defaultKeymap.filter((k) => k.key !== 'Mod-Enter'), ...historyKeymap]),
           language(), syntaxHighlighting(colours),
           // The list stays inside the screen of the computer, whatever lies around it.
-          tooltips({ tooltipSpace: () => { const r = host.current!.closest('.dc-main')!.getBoundingClientRect(); return { left: r.left + 4, top: r.top, right: r.right - 12, bottom: r.bottom }; } }),
+          tooltips({ tooltipSpace: () => { const r = (el.closest('.dc-main') ?? el).getBoundingClientRect(); return { left: r.left + 4, top: r.top, right: r.right - 12, bottom: r.bottom }; } }),
           autocompletion({ override: [complete], icons: false, maxRenderedOptions: 40, interactionDelay: 30 }),
           ph.of(hint(isNarrow())),
           EditorView.clipboardInputFilter.of(straight),
@@ -127,8 +129,8 @@ export function Editor() {
     const stop = draft.subscribe((text) => {
       if (text !== view.state.doc.toString()) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text }, selection: { anchor: text.length } });
     });
-    const size = new ResizeObserver(() => { view.dispatch({ effects: ph.reconfigure(hint(isNarrow())) }); look(); });
-    size.observe(host.current!);
+    const size = new ResizeObserver(() => { if (!el.isConnected) return; view.dispatch({ effects: ph.reconfigure(hint(isNarrow())) }); look(); });
+    size.observe(el);
     return () => { stop(); size.disconnect(); setHandle(null); view.destroy(); };
   }, []);
 
