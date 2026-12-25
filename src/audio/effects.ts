@@ -179,7 +179,7 @@ export const RECIPES: Record<SoundName, Recipe> = {
   } },
 
   // Far away, then everywhere: the pipe gets shorter in front of the capsule, so its note climbs.
-  tubeWhoosh: { len: 1.62, db: -23.5, ceiling: 0.6, room: 0.3, make(c) {
+  tubeWhoosh: { len: 1.62, db: -26.5, ceiling: 0.6, room: 0.3, make(c) {
     const A = TUBE_ARRIVES_MS / 1000, T = 1.58, a = A / T;
     const p0 = c.r(74, 82), p1 = c.r(205, 225);
     const near = (x: number) => clamp(x / a, 0, 1);
@@ -200,11 +200,11 @@ export const RECIPES: Record<SoundName, Recipe> = {
   } },
 
   // Felt, leather, a brass lid that has done this for fifty years.
-  tubeThump: { len: 1.0, db: -13.5, ceiling: 0.9, room: 0.42, make(c) {
+  tubeThump: { len: 1.0, db: -12, ceiling: 0.9, room: 0.42, make(c) {
     c.hit(0.001, c.j(128, 0.04), 0.085, 1.1, { to: 50, slide: 0.034, attack: 0.0026 });
     c.hit(0.002, c.j(196, 0.04), 0.05, 0.55, { to: 104, slide: 0.03, attack: 0.002 });
-    c.body(0.002, [[182, 0.038, 1.5], [276, 0.03, 1.8], [418, 0.02, 1.35], [690, 0.012, 0.45]], 1, 0.002);
-    c.air(0, 0.1, { amp: (x) => smooth(0, 0.03, x) * (1 - x) ** 3 * 2.8, f: 430, q: 0.6, kind: 'lp' });
+    c.body(0.002, [[182, 0.038, 1.5], [282, 0.034, 2.3], [405, 0.025, 1.9], [575, 0.016, 0.95]], 1, 0.003);
+    c.air(0, 0.1, { amp: (x) => smooth(0, 0.03, x) * (1 - x) ** 3 * 3.6, f: 520, q: 0.6, kind: 'lp' });
     // It settles, the lid chatters, the air leaves.
     const s = c.r(0.095, 0.115);
     c.hit(s, 112, 0.045, 0.24, { to: 64, slide: 0.02, attack: 0.003 });
@@ -319,18 +319,17 @@ export const RECIPES: Record<SoundName, Recipe> = {
     c.soften(4200);
   } },
 
-  // A small stamp, and somewhere a teaspoon touches a cup.
-  reward: { len: 1.15, db: -29, room: 0.34, make(c) {
-    stamp(c, 0.001, 0.55, 0.66);
-    const t = c.r(0.21, 0.24), f = c.r(1180, 1250);
-    for (const [at, g] of [[t, 1], [t + c.r(0.1, 0.12), 0.55]] as const) {
-      c.hit(at, f, 0.085, 0.13 * g, { attack: 0.0015 });
-      c.hit(at, f * 1.017, 0.07, 0.1 * g, { attack: 0.0015 });
-      c.hit(at, f * 1.63, 0.035, 0.06 * g, { attack: 0.001 });
-      c.hit(at, f * 2.32, 0.04, 0.05 * g, { attack: 0.001 });
-      c.hit(at, 520, 0.012, 0.09 * g);
-    }
-    c.soften(4500);
+  // A small rubber stamp on paper, and a tick of the pen in the margin.
+  reward: { len: 0.95, db: -27, room: 0.2, make(c) {
+    stamp(c, 0.001, 0.6, 0.72);
+    c.air(0.001, 0.045, { amp: (x) => (1 - x) ** 2 * 0.3, f: 1300, q: 0.7 }); // the sheet under it
+    peel(c, c.r(0.12, 0.14), 0.6);
+    // Down, a turn, and a longer way up.
+    const t = c.r(0.42, 0.47), d = c.r(0.05, 0.06), f = c.r(2000, 2300);
+    c.body(t, [[340, 0.007, 0.16], [820, 0.004, 0.08]], 1);
+    stroke(c, t, d, 0.75, f * 0.9);
+    stroke(c, t + d + 0.012, c.r(0.12, 0.15), 1, f * 1.1);
+    c.soften(4200);
   } },
 
   // It catches softly, then burns for a moment.
@@ -345,7 +344,7 @@ export const RECIPES: Record<SoundName, Recipe> = {
   } },
 
   // Director, across the yard. He is pleased about something.
-  bark: { len: 1.1, db: -31.5, room: 0.3, make(c) {
+  bark: { len: 1.25, db: -38.5, room: 0.55, make(c) {
     const { sr } = c, n = Math.round(0.24 * sr), dry = new Float32Array(n);
     const top = c.r(300, 335), low = c.r(165, 185), wob = c.r(0, 6);
     let ph = 0, breath = 0;
@@ -373,13 +372,13 @@ export const RECIPES: Record<SoundName, Recipe> = {
     }
     // The yard: a few walls, each one duller.
     let lp = 0;
-    for (const [t, g, dull] of [[0.004, 1, 0.3], [0.047, 0.3, 0.2], [0.118, 0.2, 0.14], [0.231, 0.13, 0.1], [0.39, 0.07, 0.08], [0.58, 0.035, 0.06]]) {
+    for (const [t, g, dull] of [[0.004, 0.8, 0.14], [0.031, 0.5, 0.12], [0.067, 0.42, 0.1], [0.118, 0.32, 0.09], [0.187, 0.22, 0.075], [0.29, 0.14, 0.06], [0.43, 0.08, 0.05], [0.62, 0.04, 0.045]]) {
       lp = 0;
       const o = Math.round(t * sr);
       for (let i = 0; i < n && o + i < c.out.length; i++) { lp += (dry[i] - lp) * dull; c.out[o + i] += lp * g; }
     }
-    c.thin(120);
-    c.soften(2400);
+    c.thin(150);
+    c.soften(1500, 2);
   } },
 };
 
