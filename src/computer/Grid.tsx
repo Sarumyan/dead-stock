@@ -5,6 +5,23 @@ import { backToEditor, beyond, calm, editor } from './screen';
 
 const ROW = 23;
 const WIDEST = 46;
+/** When everything cannot fit, long texts give way first, but never below this. */
+const NARROW = 10;
+const USUAL = 24;
+const PAD = 13;
+
+/** Widths in letters. Texts shrink just enough to bring the last column in; if that is hopeless, they only stay moderate. */
+function fit(cols: { name: string; numeric: boolean; ch: number }[], letters: number): number[] {
+  const all = cols.map((c) => c.ch);
+  const total = all.reduce((a, b) => a + b, 0);
+  if (total <= letters) return all;
+  const floor = (at: number) => cols.map((c) => (c.numeric ? c.ch : Math.min(c.ch, Math.max(at, Math.min(c.name.length, USUAL)))));
+  for (let at = WIDEST; at >= NARROW; at--) {
+    const w = floor(at);
+    if (w.reduce((a, b) => a + b, 0) <= letters) return w;
+  }
+  return floor(USUAL);
+}
 
 /** What stands in the cell. Long fractions are shortened here and shown whole in the line below. */
 export const show = (v: Cell): string => (v === null ? 'NULL' : typeof v === 'number' && !Number.isInteger(v) ? String(Number(v.toFixed(4))) : String(v));
@@ -23,7 +40,7 @@ function spell(v: Cell): string {
 export function Grid({ result, dim }: { result: QueryResult; dim: boolean }) {
   const { columns, rows } = result;
   const scroller = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState({ top: 0, height: 400, left: false, right: false, bar: 0 });
+  const [view, setView] = useState({ top: 0, height: 400, left: false, right: false, bar: 0, letters: 1000 });
   const [cell, setCell] = useState<{ r: number; c: number } | null>(null);
 
   const cols = useMemo(() => columns.map((name, i) => {
@@ -38,15 +55,19 @@ export function Grid({ result, dim }: { result: QueryResult; dim: boolean }) {
     }
     return { name, numeric: numeric && !words, ch: Math.min(len, WIDEST) };
   }), [result]);
-  const template = cols.map((c) => `calc(${c.ch}ch + 17px)`).join(' ');
+  const widths = useMemo(() => fit(cols, view.letters), [cols, view.letters]);
+  const template = widths.map((w) => `calc(${w}ch + ${PAD}px)`).join(' ');
+  const probe = useRef<HTMLSpanElement>(null);
+  const measured = useRef(() => {});
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = scroller.current!;
     const measure = () => {
       const right = el.scrollLeft + el.clientWidth;
       const heads = [...el.querySelectorAll<HTMLElement>('.dc-th')];
       const hidden = heads.filter((h) => h.offsetLeft + h.offsetWidth > right + 12).length;
-      setView({ top: el.scrollTop, height: el.clientHeight, left: el.scrollLeft > 4, right: hidden > 0, bar: el.offsetWidth - el.clientWidth });
+      setView({ top: el.scrollTop, height: el.clientHeight, left: el.scrollLeft > 4, right: hidden > 0, bar: el.offsetWidth - el.clientWidth,
+        letters: Math.floor((el.clientWidth - columns.length * PAD) / (probe.current!.offsetWidth / 100)) });
       if ((beyond.peek()?.more ?? 0) !== hidden) {
         beyond.value = hidden ? { more: hidden, go() {
           // On to the first column that cannot be read whole; a very wide one still moves on.
@@ -57,6 +78,7 @@ export function Grid({ result, dim }: { result: QueryResult; dim: boolean }) {
         } } : null;
       }
     };
+    measured.current = measure;
     let wait = 0;
     const onScroll = () => { if (!wait) wait = requestAnimationFrame(() => { wait = 0; measure(); }); };
     el.addEventListener('scroll', onScroll, { passive: true });
@@ -65,6 +87,9 @@ export function Grid({ result, dim }: { result: QueryResult; dim: boolean }) {
     measure();
     return () => { el.removeEventListener('scroll', onScroll); size.disconnect(); cancelAnimationFrame(wait); beyond.value = null; };
   }, []);
+
+  // New widths, new edges.
+  useLayoutEffect(() => measured.current(), [template]);
 
   const first = Math.max(0, Math.floor(view.top / ROW) - 6);
   const last = Math.min(rows.length, Math.ceil((view.top + view.height) / ROW) + 6);
@@ -112,13 +137,14 @@ export function Grid({ result, dim }: { result: QueryResult; dim: boolean }) {
   return (
     <div class={`dc-answer${dim ? ' is-dim' : ''}`}>
       <div class={`dc-edges${view.left ? ' has-left' : ''}${view.right ? ' has-right' : ''}`} style={{ '--bar': `${view.bar}px` }}>
+      <span class="dc-probe" ref={probe} aria-hidden="true" />
       <div class="dc-grid" ref={scroller} role="grid" tabIndex={dim ? -1 : 0} aria-rowcount={rows.length + 1} aria-colcount={columns.length}
         aria-label={`Answer, ${rows.length} rows. Arrow keys move, Enter copies the value into the question.`}
         aria-activedescendant={cell ? `dc-cell-${cell.r}-${cell.c}` : undefined} onKeyDown={keys}>
         <div class="dc-tr dc-head" role="row" aria-rowindex={1} style={{ gridTemplateColumns: template }}>
           {cols.map((c, i) => (
             <div key={i} role="columnheader" class={`dc-th${c.numeric ? ' is-num' : ''}`} title="Double-click puts the name in the question"
-              onDblClick={() => editor()?.insert(c.name, /^\w+$/.test(c.name) ? 'column' : 'value')}>{c.name.length > WIDEST ? `${c.name.slice(0, WIDEST - 1)}\u2026` : c.name}</div>
+              onDblClick={() => editor()?.insert(c.name, /^\w+$/.test(c.name) ? 'column' : 'value')}>{c.name}</div>
           ))}
         </div>
         <div class="dc-body" style={{ height: `${rows.length * ROW}px` }}>

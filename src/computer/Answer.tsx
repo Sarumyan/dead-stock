@@ -1,9 +1,9 @@
 import { box, outcome } from '../state';
 import { BOOT, EMPTY_CASE, EMPTY_DATE, EMPTY_LIKE, EMPTY_RESULT } from '../story/machine';
 import { Grid } from './Grid';
-import { attach, beyond, dismiss, kept, openManual, wants } from './screen';
+import { attach, beyond, dismiss, kept, openManual, toggleWide, wants, wide } from './screen';
 
-const NOTHING = { none: EMPTY_RESULT, case: EMPTY_CASE, like: EMPTY_LIKE, date: EMPTY_DATE };
+const NOTHING = { none: EMPTY_RESULT, case: EMPTY_CASE, like: EMPTY_LIKE, date: EMPTY_DATE, quote: EMPTY_RESULT };
 
 const count = (n: number) => (n === 1 ? '1 row' : `${n.toLocaleString('en-GB')} rows`);
 
@@ -16,9 +16,9 @@ function pageFor(raw: string): string | undefined {
 
 export function Answer() {
   const o = outcome.value;
-  const good = o?.ok ? o.result : kept.value;
+  const good = o?.ok ? o.result : kept.value?.result;
   const failed = o && !o.ok ? o : null;
-  const empty = o?.ok && !o.result.rows.length ? NOTHING[o.nearMiss ?? 'none'] : '';
+  const empty = o?.ok && !o.result.rows.length ? o.hint ?? NOTHING[o.nearMiss ?? 'none'] : '';
   const b = box.value;
   const can = wants.value;
   const more = good && !failed ? beyond.value : null;
@@ -28,8 +28,9 @@ export function Answer() {
       <h2 class="dc-title">Answer</h2>
       {good && !failed && (
         <div class="dc-rows">
-          <span role="status">{count(good.rows.length)}</span>
-          {more && <button type="button" class="dc-more" onClick={more.go} aria-label={`${more.more} more columns to the right`}><i>+</i>{more.more}<span> more column{more.more === 1 ? '' : 's'}</span></button>}
+          <span class="dc-count-all" role="status">{count(good.rows.length)}</span>
+          {more && <button type="button" class="dc-more" onClick={more.go} aria-label={`${more.more} more columns to the right`}><i>+</i>{more.more}<span> more<b> column{more.more === 1 ? '' : 's'}</b></span></button>}
+          <button type="button" class="dc-widen" onClick={toggleWide} aria-pressed={wide.value} title={wide.value ? 'Bring the tables back, F4' : 'Give the answer the whole width, F4'}>{wide.value ? 'Tables' : 'Wide'}</button>
         </div>
       )}
       <div class="dc-stage">
@@ -47,8 +48,8 @@ export function Answer() {
         {empty && <div class="dc-box dc-says is-empty" role="status"><h3 class="dc-boxtitle">I. Dolk</h3><p>{empty}</p></div>}
       </div>
       <div class="dc-row dc-attach">
-        <button type="button" class="dc-btn dc-btn-main" disabled={!o?.ok || can !== 'box'} onClick={attach} title="F9">Attach to Form 9</button>
-        <span class="dc-for">{can === 'sign' ? 'Please sign Form 9' : can === 'box' && b ? `Box ${b.number}` : 'Every box is filled'}</span>
+        <button type="button" class="dc-btn dc-btn-main" disabled={!o?.ok || can !== 'box'} onClick={attach} title="F9">Attach this answer</button>
+        <span class="dc-for">{can === 'sign' ? 'Sign Form 9' : can === 'box' && b ? `Box ${b.number}` : 'All filled'}</span>
       </div>
     </section>
   );

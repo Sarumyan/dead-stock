@@ -10,9 +10,9 @@ import { Answer } from './Answer';
 import { Manual } from './Manual';
 import { CardFile } from './CardFile';
 import { Disk, Floppy } from './Disk';
-import { attach, booted, closePanel, drawer, openCards, openDisk, openManual, panel, reply, run, wants } from './screen';
+import { attach, booted, closePanel, drawer, openCards, openDisk, openManual, panel, reply, run, toggleWide, wants, wide } from './screen';
 
-export { openCards, openDisk, openManual } from './screen';
+export { closeWindows, openCards, openDisk, openManual } from './screen';
 
 /** The books are opened by somebody else; wait for them if they are late. */
 function useOffice() {
@@ -45,6 +45,7 @@ export function Computer() {
     if (e.key === 'F1') toggle('manual', () => openManual());
     else if (e.key === 'F3') { if (hasDisk) toggle('cards', openCards); }
     else if (open === 'none' && e.key === 'F2') run();
+    else if (open === 'none' && e.key === 'F4') toggleWide();
     else if (open === 'none' && e.key === 'F9') attach();
     else if (e.key === 'Escape' && open !== 'none') { e.preventDefault(); if (open !== 'disk' || disk.value) closePanel(); }
   };
@@ -69,7 +70,7 @@ export function Computer() {
                 <button type="button" class="dc-btn" onClick={openDisk}>Put it in drive A:</button>
               </div>
             )}
-            <div class={`dc-work${drawer.value ? ' is-drawer' : ''}`}>
+            <div class={`dc-work${drawer.value ? ' is-drawer' : ''}${wide.value ? ' is-wide' : ''}`}>
               <Tables tables={office.tables()} />
               <div class="dc-right">
                 <Editor />
@@ -93,6 +94,7 @@ export function Computer() {
             <Key k="F1" label="Manual" on={() => (open === 'manual' ? closePanel() : openManual())} />
             <Key k="F2" label="Run" on={run} off={open !== 'none'} />
             <Key k="F3" label={hasDisk ? 'Card file' : ''} on={() => (open === 'cards' ? closePanel() : openCards())} off={!hasDisk || open === 'disk'} />
+            <Key k="F4" label={wide.value ? 'Tables' : 'Wide'} on={toggleWide} off={open !== 'none'} />
             <Key k="F9" label="Attach" on={attach} off={open !== 'none' || !canAttach} />
           </nav>
         </>
