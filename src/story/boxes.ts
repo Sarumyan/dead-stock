@@ -209,6 +209,8 @@ function walnutRow(row: Cell[], order: number | undefined, w: WorldIndex): boole
 }
 
 const HIS_ACCOUNT = '7731-881';
+/** Everybody on the staff, by name or by account. */
+const STAFF = [/viktor halvet|7731-012/i, /pauli sorn|7731-013/i, /irma dolk|7731-208/i, /remi kask|7731-377/i, /olle tamm|7731-096/i, /casimir halvet|7731-881/i];
 /** Claims made at desk C and paid to Casimir Halvet, by his name or by his account. */
 function hisClaimsAtC(r: QueryResult, w: WorldIndex): boolean {
   if (orderSet(r, w).size || colIndex(r, 'ordered_on') >= 0) return false;
@@ -297,6 +299,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       if (dolk && others) return no('That is most of the staff. Only the walnut orders, please.');
       if (has(r, 'C') && r.rows.length <= 12) return no('Desk C. A desk cannot sign for anything. Whose is it?');
       if (dolk) return no(`${haystack(r.rows.length)} She ordered a great deal of tea. Only the walnut, please.`);
+      if (r.rows.every((row) => row.some((c) => typeof c === 'string' && /nord-?wald/i.test(c)))) return no('That is who sold it. I asked who ordered it.');
       return no('I do not see a name beside the walnut.');
     }
     case 'b8': {
@@ -325,7 +328,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       const careless = (row: Cell[]) => (claim >= 0 && Number(row[claim]) === w.slipUpClaim) || text(row, /paperless office/i);
       const slip = r.rows.some(careless);
       const alone = r.rows.every((row) => careless(row) || row.includes(ACCOUNT) || text(row, /nord-?wald/i));
-      const coffees = hasText(r, /harbour|coffee/i) || has(r, '7731-044') || (claim >= 0 && r.rows.some((row) => w.honestDirectClaims.includes(Number(row[claim]))));
+      const coffees = hasText(r, /harbour caf|coffee/i) || has(r, '7731-044') || (claim >= 0 && r.rows.some((row) => w.honestDirectClaims.includes(Number(row[claim]))));
       const linked = has(r, ACCOUNT) || hasText(r, /nord-?wald/i);
       if (slip && linked && alone && r.rows.length <= 25) return yes('A seminar called \u201cThe Paperless Office\u201d. He should have listened to it.');
       if (slip && !alone && r.rows.length <= 25 && coffees) return no('It is in there, among the coffees. Only the careless one, please.');
@@ -334,7 +337,12 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       if (slip) return no('That is the claim. Now show me the account beside it, so nobody can say it is a coincidence.');
       if (linked && set.size) return no('That is the walnut money going out. Now look for the same account where it has no business being.');
       if (linked) return no('The right account. Where else does that number appear?');
-      if (coffees) return no('Coffee, paid straight to the caf\u00e9. That is honest. Look for the one that is not coffee.');
+      if (r.rows.every((row) => row.includes(HIS_ACCOUNT))) return no('His own account. A man may be paid back for his lunches. We are following the walnut money.');
+      const cafe = hasText(r, /harbour caf/i) || has(r, '7731-044') || (claim >= 0 && r.rows.some((row) => w.honestDirectClaims.includes(Number(row[claim]))));
+      const claims = ['claim_no', 'claimed_on', 'paid_to', 'what'].some((c) => colIndex(r, c) >= 0);
+      const staff = STAFF.filter((re) => hasText(r, re)).length;
+      if (claims && !cafe && staff > 1) return no('Those went back to the people who claimed them. Look for the one that did not.');
+      if (coffees && (cafe || !staff)) return no('Coffee, paid straight to the caf\u00e9. That is honest. Look for the one that is not coffee.');
       return no('That account belongs to somebody innocent. We are following the walnut money.');
     }
     default:

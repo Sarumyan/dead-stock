@@ -176,7 +176,10 @@ const WRONG: [BoxId, string, RegExp][] = [
   ['b6', 'SELECT * FROM staff', /most of the staff/],
   ['b6', "SELECT * FROM orders WHERE item = 'Walnut boards'", /desk cannot sign/i],
   ['b6', "SELECT name, item, ordered_on FROM orders JOIN staff USING (desk) WHERE desk = 'C'", /Only the walnut/],
-  ['b6', 'SELECT * FROM suppliers WHERE supplier_id = 41', /do not see a name/],
+  ['b6', "SELECT order_no, name FROM orders JOIN suppliers USING (supplier_id) WHERE item = 'Walnut boards'", /who sold it/],
+  ['b6', 'SELECT * FROM suppliers WHERE supplier_id = 41', /who sold it/],
+  ['b6', 'SELECT * FROM suppliers', /do not see a name/],
+  ['b6', "SELECT order_no, item FROM orders WHERE item = 'Walnut boards'", /do not see a name/],
   ['b6', "SELECT order_no, name FROM orders JOIN staff USING (desk) WHERE item = 'Peppermint tea' AND desk = 'C'", /other orders/],
   ...([
     "SELECT order_no, item, name FROM orders, staff WHERE item = 'Walnut boards' AND name LIKE 'Casimir%'",
@@ -215,6 +218,12 @@ const WRONG: [BoxId, string, RegExp][] = [
   ['b9', 'SELECT * FROM payments JOIN suppliers USING (supplier_id) WHERE bank_account = \'7731-905\'', /no business being/],
   ['b9', "SELECT * FROM expenses WHERE paid_to = '7731-044'", /not coffee/],
   ['b9', "SELECT * FROM expenses WHERE paid_to = '7731-208'", /somebody innocent/],
+  ['b9', "SELECT * FROM expenses WHERE paid_to = '7731-096'", /somebody innocent/],
+  ['b9', "SELECT * FROM expenses WHERE paid_to = '7731-881'", /His own account/],
+  ['b9', "SELECT claim_no, what, name, bank_account FROM expenses JOIN staff ON paid_to = bank_account WHERE name LIKE 'Casimir%'", /His own account/],
+  ['b9', 'SELECT * FROM expenses JOIN staff ON paid_to = bank_account', /went back to the people/],
+  ['b9', 'SELECT claimed_on, what, name FROM expenses JOIN staff ON paid_to = bank_account', /went back to the people/],
+  ['b9', "SELECT what, crowns FROM expenses WHERE what LIKE '%coffee%'", /not coffee/],
 ];
 
 describe('results that must be accepted', () => {
