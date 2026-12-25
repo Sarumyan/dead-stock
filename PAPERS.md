@@ -38,7 +38,7 @@ Vennby police / Note for the file / 4 December 1998
 Constable E. Rand
 BACK: noughts and crosses. The constable lost.
 
-## statements  (same police paper, two columns, each person a short typed block)
+## statements  (same police paper, one column, each person a short typed block)
 Statements taken 2 December 1998
 **Olle Tamm, gate.** I weigh the lorry in, I weigh it out. I write it down. You have not asked me about the numbers. *You could have said something.* You have not asked me.
 **Remi Kask, store.** The walnut was at the back, behind the tarpaulin. No, I did not look. I was told it was there. It was a very full-looking tarpaulin.
