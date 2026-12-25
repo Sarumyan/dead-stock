@@ -1,0 +1,62 @@
+export const FALSE_CERT = {
+  cause: 'Embezzlement, then fire',
+  by: 'Irma Dolk, bookkeeper',
+  button: 'Sign the certificate',
+  wait: 'Not yet',
+  /** Moll, if the player hesitates. */
+  whyWait: 'Is something wrong with it? The orders say desk C. The staff table says Miss Dolk. If you have something better, I am listening. If not, there is a pen.',
+};
+
+/** Rolls after the false signature, then the lamp goes out and the tube thumps. */
+export const FALSE_CREDITS: [string, string][] = [
+  ['', 'DEAD STOCK'],
+  ['Clerk, third class', 'You'],
+  ['Head of Section', 'Agda Moll'],
+  ['Archive', 'Benno'],
+  ['Boiler', 'The boiler'],
+  ['Director', 'Director'],
+  ['Accordion', 'Name withheld at own request'],
+  ['Walnut', 'None was used'],
+  ['The bookkeeper', 'Did it, apparently'],
+  ['', 'Thank you for playi'],
+];
+
+export const TRUE_CERT = {
+  heading: 'Certificate of Death (Company)',
+  company: 'Halvet & Sorn, lamp makers, Vennby',
+  causes: [
+    { id: 'fire', text: 'Fire', say: 'The fire was the last thing that happened to it, not the first.' },
+    { id: 'walnut', text: 'Walnut that was not there', say: '' },
+    { id: 'dolk', text: 'Its bookkeeper', say: 'I have already crossed that out once. I do not want to fetch the ruler again.' },
+    { id: 'dog', text: 'The dog', say: 'He was only along for the ride.' },
+  ],
+  people: [
+    { id: 'viktor', text: 'Viktor Halvet', say: 'He was in bed, drawing.' },
+    { id: 'pauli', text: 'Pauli Sorn', say: 'He came third. That is his whole crime.' },
+    { id: 'irma', text: 'Irma Dolk', say: 'No.' },
+    { id: 'remi', text: 'Remi Kask', say: 'He believed in a tarpaulin. It is not against the law.' },
+    { id: 'olle', text: 'Olle Tamm', say: 'He wrote down the truth five times. Nobody asked him.' },
+    { id: 'casimir', text: 'Casimir Halvet', say: '' },
+  ],
+  rightCause: 'walnut',
+  rightPerson: 'casimir',
+  signed: 'So it is written down.',
+};
+
+export const EPILOGUE = [
+  'Casimir Halvet told the court that he had been on a journey. The court asked him where the walnut had been on this journey.',
+  'Remi Kask looked behind the tarpaulin at last. There was another tarpaulin.',
+  'Pauli Sorn came second the following year. He asked for his name to be printed.',
+  'Olle Tamm is still at the gate. People ask him things now. He finds it tiring.',
+  'Director weighs thirty-two kilos.',
+  'The Bureau closed at five. It had never done that before.',
+];
+
+export const TITLE = {
+  name: 'Dead Stock',
+  line: 'The database shows what was recorded. The papers show what was true.',
+  start: 'Open the case',
+  resume: 'Go back to your desk',
+  restart: 'Start again',
+  about: 'A detective story in SQL. About an hour. Sound helps.',
+};

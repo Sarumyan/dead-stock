@@ -61,7 +61,7 @@ expenses(claim_no, claimed_on, desk, what, crowns, paid_to)               about 
 index_cards(card, order_no, filed_on)                                     appears with the floppy; every order except the five walnut ones
 ```
 `kg_in` is the lorry arriving, `kg_out` the same lorry after unloading (always near 3,100). `crowns = pieces * unit_price`.
-Card format: `BR-07-RK`: goods, weight of one piece as Dolk weighed it (two digits, rounded, 00 to 99), initials of the person. "Desks move. People don't."
+Card format: `BR-07-RK`: goods, weight of one piece as Dolk weighed it (two digits, rounded, never below 01 because everything that exists weighs something; no other goods may start with WA), initials of the person. "Desks move. People don't."
 
 **The five** (unit_weight 40, unit_price 840, carrier lorry, desk C):
 | order_no | ordered | time | supplier | pieces | crowns | weighed | in / out | remark |

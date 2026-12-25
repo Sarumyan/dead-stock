@@ -79,7 +79,7 @@ BACK: a few bars of handwritten music, "slower here!!"
 ## clipping  (newspaper cutting, torn edges, halftone picture of a beaming large man with an accordion on a small podium)
 Vennby Evening Post, Monday 16 November 1998
 **Accordion: a long Saturday in Hallberg**
-> Fourteen players and an audience of nineteen met at the parish hall on Saturday for the regional accordion championship. First was Miss T. Aune, aged eleven. Third was a Mr P. S. of Vennby, who wept, and asked us not to print his name.
+> Fourteen players and an audience of nineteen met at the parish hall on Saturday for the regional accordion championship. First was Miss T. Lund, aged eleven. Third was a Mr P. S. of Vennby, who wept, and asked us not to print his name.
 BACK: half an advertisement: "...ast chance! Winter ty..."
 
 ## register  (heavy church book page, cream-grey, ruled in brown, several inks, one pressed flower)
@@ -89,7 +89,7 @@ Witnesses, present from 10 in the morning until the dancing ended: Irma Dolk, si
 Pastor's note: Miss I. Dolk held the bouquet, corrected the seating plan, and found an error in the parish accounts. We are grateful, on the whole.
 BACK: a watermark of a church bell.
 
-## notice  FRONT (thin typing paper, punched, pinned; typed by Viktor from hospital)
+## notice  FRONT (thin typing paper, punched, pinned; Viktor dictated it by telephone, Dolk typed it)
 STOCK COUNT
 Tuesday 1 December 1998, from 08:00
 > Everything in the store will be counted, by everybody, with their own hands.
@@ -110,6 +110,7 @@ Small, in Dolk's red pencil at the foot: "Other side is blank. Used it for the s
 How to find anything
 > Two letters for the goods. Two figures for the weight of one piece, in kilos, as I weighed it myself. Then the person who ordered it, not the desk. Desks move. People don't.
 > BR-07-RK. Brass, seven kilos, Remi Kask. You see? It is not difficult. It is only careful.
+> The lightest card I have is 01, for tea. Everything that exists weighs something.
 > I only file what is true.
 BACK: "If you are reading the back, you are the right person."
 

@@ -92,7 +92,7 @@ export const BOXES: Box[] = [
     hints: [
       'I have sent you what was behind the radiator. It is warm there. Things settle.',
       'One of those papers has a date on it that you know very well by now.',
-      'The church book from Orsa. She was at her sister\u2019s wedding all day, five hours away by train. She signed for the cake.',
+      'The church book from Orsa. She was at her sister\u2019s wedding all day, five hours away by train. She corrected the seating plan.',
     ],
     finding: 'In Orsa, five hours away, holding her sister\u2019s bouquet.',
   },
