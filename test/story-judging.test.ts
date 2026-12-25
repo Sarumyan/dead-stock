@@ -118,6 +118,9 @@ const WRONG: [BoxId, string, RegExp][] = [
   ['b2', 'SELECT pieces * unit_weight FROM orders WHERE order_no = 8377', /should have weighed/],
   ['b2', 'SELECT * FROM weighbridge', /Only the walnut of 16 November/],
   ['b2', 'SELECT * FROM weighbridge WHERE order_no = 7750', /somebody else/],
+  // Director's 31 kilos on an honest lorry, beside that lorry's own order number
+  ['b2', 'SELECT order_no, kg_in - kg_out - pieces * unit_weight AS dog FROM weighbridge JOIN orders USING (order_no) WHERE remark LIKE \'%Director%\' AND item <> \'Walnut boards\' ORDER BY order_no DESC LIMIT 1', /somebody else/],
+  ['b2', 'SELECT order_no, 31 AS pieces FROM orders WHERE order_no = 7750', /somebody else/],
   ['b2', 'SELECT * FROM payments WHERE order_no = 8377', /not have is a weight/],
   ['b4', 'SELECT SUM(kg_in - kg_out) AS goods FROM weighbridge GROUP BY order_no HAVING goods < 40', /order_no column/],
   ['b4', 'SELECT * FROM weighbridge WHERE order_no = 8377', /I see one/],

@@ -46,6 +46,14 @@ it('every one of Mr Sorn\u2019s musical claims counts as one', () => {
   for (const c of list.slice(2)) expect(earns(`SELECT * FROM expenses WHERE claim_no IN (${[...reeds, c].join(', ')})`)).toContain('musicLover');
 });
 
+it('the storekeeper\u2019s beeswax is only beeswax', () => {
+  // He buys it once. Repeated five times here, because the stamp needs three lines of music.
+  const sql = "SELECT orders.* FROM orders, (SELECT * FROM suppliers LIMIT 5) WHERE item = 'Beeswax, block'";
+  const o = office.run(sql);
+  expect(o.ok && o.result.rows).toHaveLength(5);
+  expect(earns(sql)).toEqual([]);
+});
+
 describe('and not by accident', () => {
   it.each([
     'SELECT * FROM staff', 'SELECT * FROM suppliers', 'SELECT * FROM weighbridge', 'SELECT * FROM payments', 'SELECT * FROM expenses', 'SELECT * FROM index_cards',
