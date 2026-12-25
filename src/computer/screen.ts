@@ -1,0 +1,146 @@
+/* What the screen remembers that the story does not need to know. */
+import { effect, signal } from '@preact/signals';
+import type { QueryOutcome, QueryResult, Verdict } from '../types';
+import { act, ask, attachResult, box, current, diskWaiting, draft, history, manualPage, outcome } from '../state';
+import { MANUAL } from '../story/machine';
+import { sound } from '../audio/sound';
+
+export type Panel = 'none' | 'manual' | 'cards' | 'disk';
+export const booted = signal(false);
+export const panel = signal<Panel>('none');
+/** On a narrow screen the tables hide behind a button. */
+export const drawer = signal(false);
+/** Mrs Moll's answer to the last attachment, kept while the same result is on the screen. */
+export const reply = signal<(Verdict & { box: number; of: QueryOutcome }) | null>(null);
+/** The last real answer, so that an error does not take it away. */
+export const kept = signal<QueryResult | null>(null);
+
+type EditorHandle = {
+  focus(): void;
+  /** A name or a value, at the cursor, with the spaces and commas a person would type. */
+  insert(text: string, kind: 'table' | 'column' | 'value'): void;
+  replace(text: string): void;
+  mark(word: string | null): void;
+};
+let handle: EditorHandle | null = null;
+let wanted = false;
+export const setHandle = (h: EditorHandle | null) => { handle = h; if (h && wanted) { wanted = false; h.focus(); } };
+export const editor = () => handle;
+
+/** A finger does not want the keyboard to jump up unasked. */
+const touch = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+export const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const backToEditor = () => {
+  if (touch()) return;
+  if (handle) requestAnimationFrame(() => handle?.focus()); else wanted = true;
+};
+
+/* ---------- asking ---------- */
+let place: number | null = null;
+let unsent = '';
+
+export function run() {
+  const text = draft.value;
+  if (!text.trim()) { handle?.focus(); return; }
+  panel.value = 'none';
+  drawer.value = false;
+  place = null;
+  reply.value = null;
+  sound.play('run');
+  const out = ask(text);
+  if (!out) return;
+  sound.play(out.ok ? 'rows' : 'error');
+  handle?.mark(out.ok ? null : culprit(out.raw));
+}
+
+/** The word SQLite complained about, so that the editor can underline it. */
+function culprit(raw: string): string | null {
+  const m = /near "([^"]+)"|no such (?:column|table|function): ([\w.]+)|ambiguous column name: ([\w.]+)|misuse of aggregate(?: function)?:? (\w+)/i.exec(raw);
+  return m ? m[1] ?? m[2] ?? m[3] ?? m[4] : null;
+}
+
+export function recall(step: -1 | 1) {
+  const list = history.value;
+  if (!list.length) return;
+  if (place === null) {
+    if (step === 1) return;
+    unsent = draft.value;
+    place = list.length;
+    // The newest question is usually the one still standing there.
+    if (list[place - 1] === unsent.trim()) place--;
+  }
+  place = Math.max(0, place + step);
+  if (place >= list.length) { place = null; handle?.replace(unsent); } else handle?.replace(list[place]);
+}
+
+/** After an error: put the last answer back, so that it can still be attached. */
+export function dismiss() {
+  const o = outcome.value;
+  if (o && !o.ok) outcome.value = kept.value ? { ok: true, result: kept.value } : null;
+  handle?.mark(null);
+  backToEditor();
+}
+
+export function attach() {
+  const o = outcome.value;
+  if (!o || !o.ok) return;
+  const n = box.value?.number ?? 0;
+  const v = attachResult();
+  if (!v) return;
+  sound.play('attach');
+  reply.value = { ...v, box: n, of: o };
+}
+
+/** Puts a ready question in the editor. What stood there is kept among the earlier ones. */
+export function hand(sql: string) {
+  const old = draft.value.trim();
+  if (old && history.value[history.value.length - 1] !== old) history.value = [...history.value.slice(-99), old];
+  place = null;
+  panel.value = 'none';
+  handle?.replace(sql);
+  backToEditor();
+}
+
+/* ---------- windows ---------- */
+export const pages = (withDisk: boolean) => MANUAL.filter((p) => withDisk || p.id !== 'cards');
+
+/** Opens the manual, at a page if one is given. The form may call this too. */
+export function openManual(page?: string) {
+  if (page) manualPage.value = page;
+  booted.value = true;
+  panel.value = 'manual';
+  sound.play('paperFlip');
+}
+export function openCards() {
+  booted.value = true;
+  panel.value = 'cards';
+  sound.play('card');
+}
+export function openDisk() {
+  if (!diskWaiting.value) return;
+  booted.value = true;
+  panel.value = 'disk';
+}
+export function closePanel() {
+  panel.value = 'none';
+  backToEditor();
+}
+
+/** The manual follows the form: a new box turns it to the page that helps there. */
+let lastBox = current.peek();
+effect(() => {
+  const now = current.value;
+  if (now === lastBox) return;
+  lastBox = now;
+  const b = box.peek();
+  if (b) manualPage.value = b.manual;
+});
+effect(() => {
+  const o = outcome.value;
+  if (!o) kept.value = null;
+  else if (o.ok) kept.value = o.result;
+});
+effect(() => {
+  if (act.value !== 'title') return;
+  booted.value = false; panel.value = 'none'; reply.value = null; place = null;
+});
