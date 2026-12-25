@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Compartment, EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, drawSelection, keymap, placeholder, tooltips } from '@codemirror/view';
 import { defaultKeymap, history as undoable, historyKeymap } from '@codemirror/commands';
-import { acceptCompletion, autocompletion, closeCompletion, completionStatus } from '@codemirror/autocomplete';
+import { acceptCompletion, autocompletion, closeCompletion, completionStatus, moveCompletionSelection, selectedCompletionIndex } from '@codemirror/autocomplete';
 import { bracketMatching, syntaxHighlighting } from '@codemirror/language';
 import { draft, getOffice, history, outcome, save } from '../state';
 import { PLACEHOLDER } from '../story/machine';
@@ -55,7 +55,8 @@ export function Editor() {
             { key: 'Ctrl-Enter', run: always(run) },
             { key: 'Ctrl-ArrowUp', run: always(() => recall(-1)) },
             { key: 'Ctrl-ArrowDown', run: always(() => recall(1)) },
-            { key: 'Tab', run: acceptCompletion },
+            // Tab takes the first word of the list. Enter takes one only after an arrow key, otherwise it begins a new line.
+            { key: 'Tab', run: (v) => { if (completionStatus(v.state) === 'active' && (selectedCompletionIndex(v.state) ?? -1) < 0) moveCompletionSelection(true)(v); return acceptCompletion(v); } },
             { key: 'Escape', run: (v) => { if (completionStatus(v.state)) return false; return dismiss(); } },
           ])),
           undoable(), drawSelection(), bracketMatching(), EditorView.lineWrapping, markField,
@@ -63,7 +64,7 @@ export function Editor() {
           language(), syntaxHighlighting(colours),
           // The list stays inside the screen of the computer, whatever lies around it.
           tooltips({ tooltipSpace: () => { const r = (el.closest('.dc-main') ?? el).getBoundingClientRect(); return { left: r.left + 4, top: r.top, right: r.right - 12, bottom: r.bottom }; } }),
-          autocompletion({ override: [complete], icons: false, maxRenderedOptions: 40, interactionDelay: 30 }),
+          autocompletion({ override: [complete], selectOnOpen: false, icons: false, maxRenderedOptions: 40, interactionDelay: 30 }),
           ph.of(hint(isNarrow())),
           EditorView.clipboardInputFilter.of(straight),
           EditorView.inputHandler.of((v, from, to, text) => {
@@ -80,7 +81,7 @@ export function Editor() {
             draft.value = u.state.doc.toString();
             if (u.transactions.some((tr) => tr.isUserEvent('input.type') || tr.isUserEvent('delete'))) sound.play('key');
           }),
-          EditorView.domEventHandlers({ blur: () => { save(); }, mousedown: () => { settled.value = false; } }),
+          EditorView.domEventHandlers({ blur: () => { save(true); }, mousedown: () => { settled.value = false; } }),
         ],
       }),
     });

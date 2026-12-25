@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { allFilled, breakSeal, cardReply, tryCard } from '../state';
+import { allFilled, breakSeal, crowns, cardReply, tryCard } from '../state';
 import { CARD_FILE } from '../story/machine';
 import { CARD, TOTAL } from '../story/boxes';
 import { sound } from '../audio/sound';
@@ -39,7 +39,7 @@ export function CardFile() {
   const answer = (e: Event) => {
     e.preventDefault();
     if (breaking || !sum.trim()) return;
-    if (Number(sum.replace(/[^\d]/g, '')) !== TOTAL) {
+    if (crowns(sum) !== TOTAL) {
       sound.play('error');
       breakSeal(sum);
       money.current?.select();

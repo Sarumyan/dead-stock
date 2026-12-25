@@ -71,6 +71,8 @@ export function complete(ctx: CompletionContext): CompletionResult | null {
   const wantsTable = /\b(?:from|join)\s+\w*$/i.test(before);
   if (!word && !ctx.explicit && !wantsTable) return null;
   if (/\d\w*$/.test(before) && !word) return null;
+  // After AS the player is inventing a name.
+  if (!ctx.explicit && /\bas\s+\w*$/i.test(before)) return null;
 
   const options: Completion[] = tables.map((x) => ({ label: x.name, detail: `${x.rows} rows`, type: 'table', boost: wantsTable ? 50 : 0 }));
   if (!wantsTable) {

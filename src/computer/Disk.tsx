@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { disk, getOffice, insertDisk } from '../state';
+import { act, disk, getOffice, insertDisk } from '../state';
 import { sound } from '../audio/sound';
 import { calm, closePanel, hand } from './screen';
 
@@ -18,7 +18,8 @@ export function Disk() {
   const ok = useRef<HTMLButtonElement>(null);
   const done = n >= BLOCKS;
 
-  useEffect(() => { sound.play('floppy'); }, []);
+  // Whatever takes this window away, the disk has been put in.
+  useEffect(() => { sound.play('floppy'); return () => { if (act.peek() === 'two') insertDisk(); }; }, []);
   useEffect(() => {
     if (done) { insertDisk(); ok.current?.focus(); return; }
     // Uneven, as drives are.

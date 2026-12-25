@@ -130,7 +130,7 @@ export function Computer() {
             </div>
           )}
           <nav class="dc-keys" aria-label="Function keys">
-            <Key k="F1" label="Manual" on={() => (open === 'manual' ? closePanel() : openManual())} />
+            <Key k="F1" label="Manual" on={() => (open === 'manual' ? closePanel() : openManual())} off={open === 'disk' && !hasDisk} />
             <Key k="F2" label="Run" on={run} off={open !== 'none'} />
             <Key k="F3" label={hasDisk ? 'Card file' : ''} on={() => (open === 'cards' ? closePanel() : openCards())} off={!hasDisk || open === 'disk'} />
             <Key k="F4" label={broad.value ? 'Tables' : 'Wide'} on={toggleWide} off={open !== 'none' || papersOut.value} />

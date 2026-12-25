@@ -235,8 +235,34 @@ function hisClaimsAtC(r: QueryResult, w: WorldIndex): boolean {
   const muddled = atC.some((row) => says(row, /^(viktor halvet|pauli sorn|remi kask|olle tamm)$/i) || (row.includes(HIS_ACCOUNT) && says(row, /^irma dolk$/i)))
     || his.some((row) => says(row, /^casimir/i) && ((to >= 0 && row[to] !== HIS_ACCOUNT) || says(row, /^coffee|paperless office/i)
       || (claim >= 0 && [...w.honestDirectClaims, w.slipUpClaim].includes(Number(row[claim])))));
-  return his.length > 0 && !muddled;
+  const isClaim = r.columns.some((c) => /claim|paid_to|\bwhat\b/i.test(c)) || atC.some((row) => row.includes(HIS_ACCOUNT));
+  return isClaim && his.length > 0 && !muddled;
 }
+
+/** The two people of desks C and F, by the end of a card, by initials or by name. */
+const whoIs = (row: Cell[]): 'CH' | 'ID' | undefined => {
+  for (const c of row) if (typeof c === 'string') {
+    if (/(^|-)CH$|^casimir halvet$/i.test(c)) return 'CH';
+    if (/(^|-)ID$|^irma dolk$/i.test(c)) return 'ID';
+  }
+  return undefined;
+};
+/** Only he until 20 November and only she from the 23rd: that is desk C and no other, also when the desk is not in a column. */
+function deskCByDates(r: QueryResult): boolean {
+  const seen = new Set<string>();
+  const fits = r.rows.every((row) => {
+    const who = whoIs(row);
+    const days = row.filter((c): c is string => typeof c === 'string' && /^\d{4}-\d\d-\d\d/.test(c));
+    if (!who || !days.length) return false;
+    seen.add(who);
+    return days.every((d) => (who === 'CH' ? d < '1998-11-21' : d >= '1998-11-23'));
+  });
+  return fits && seen.size === 2;
+}
+
+/** A sum may be written as 231,000 or 231000 crowns. */
+const hasSum = (r: QueryResult, n: number) =>
+  has(r, n) || cells(r).some((c) => typeof c === 'string' && /\d/.test(c) && Number(c.replace(/[,\s\u00a0a-z]/gi, '')) === n);
 
 const no = (say: string): Verdict => ({ ok: false, say });
 const yes = (say: string): Verdict => ({ ok: true, say });
@@ -254,7 +280,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
 
   switch (box) {
     case 'b1': {
-      const byDate = r.rows.length === 1 && has(r, 100) && (has(r, '1998-11-14') || hasText(r, /walnut/i));
+      const byDate = r.rows.length === 1 && [has(r, 100), has(r, 84000), has(r, '1998-11-14'), hasText(r, /walnut/i)].filter(Boolean).length > 1;
       if ((set.size === 1 && set.has(last)) || byDate) return yes('That is the one. It looks perfectly healthy. They often do.');
       if (set.has(last) && onlyWalnut) return no('Walnut, yes, but several lots of it. The insurer paid for one: 100 bundles, bought in November. Keep that thought, though.');
       if (set.has(last)) return no(r.rows.length > 12 ? `${haystack(r.rows.length)} The insurer paid for one of them.` : 'It is in there, with company. One order, please.');
@@ -262,10 +288,11 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       return no('A perfectly good order, and nothing to do with the claim. The claim says 100 bundles of walnut boards.');
     }
     case 'b2': {
-      const about = set.has(last) || has(r, 3131) || (has(r, 31) && r.rows.length === 1 && !set.size) || (has(r, '1998-11-16') && r.rows.length <= 5);
-      const weighed = (has(r, 3131) && has(r, 3100)) || has(r, 31);
+      const about = set.has(last) || has(r, 3131) || ((has(r, 31) || has(r, -31)) && r.rows.length === 1 && !set.size) || (has(r, '1998-11-16') && r.rows.length <= 5);
+      const weighed = (has(r, 3131) && has(r, 3100)) || has(r, 31) || has(r, -31);
       if (about && weighed && r.rows.length <= 5) return yes('Four thousand kilos of walnut, and the lorry noticed thirty-one of them.');
       if (weighed && r.rows.length > 5) return no(`${haystack(r.rows.length)} Only the walnut of 16 November, please.`);
+      if (about && (has(r, 3131) || has(r, 3100))) return no('That is one weight. I need two: the lorry coming in and the lorry going out.');
       if (about) return no('Yes, that order. I have that order. What I do not have is a weight.');
       if (has(r, 4000)) return no('That is what it should have weighed. Ask the gate what it did weigh.');
       return no('Those weights are fine. They belong to somebody else\u2019s delivery.');
@@ -287,7 +314,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       return no(`I see ${found.length === 1 ? 'one' : found.length}. There are more.`);
     }
     case 'b5': {
-      if (has(r, TOTAL) && r.rows.length <= 8) return yes('231,000 crowns. For that you could have bought a great deal of walnut.');
+      if (hasSum(r, TOTAL) && r.rows.length <= 8) return yes('231,000 crowns. For that you could have bought a great deal of walnut.');
       if (has(r, TOTAL)) return no('It is in there somewhere. One number, please.');
       if (has(r, 88200) && has(r, 142800)) return no('Those are the right payments. Now add them up. I have only one box and no calculator.');
       if (has(r, 88200) || has(r, 142800)) return no('That is one of the two names the walnut came under. I would like both.');
@@ -324,12 +351,13 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
         ? his.some(({ row }) => row[desk] === 'C')
         : his.length > 0 && his.every(({ o }) => o !== undefined && w.deskOfOrder.get(o) === 'C');
       if (hit) return yes('CH, month after month. Then, for one week, it says ID. So that is how it was done.');
+      if (deskCByDates(r)) return yes('Casimir Halvet until 20 November. Then, for one week, Miss Dolk. So that is how it was done.');
       if (hisClaimsAtC(r, w)) {
         if (r.rows.length > 60) return no(`${haystack(r.rows.length)} One desk would be enough.`);
         return yes('Desk C, and paid into his account, month after month. I had not thought of the lunches.');
       }
       const bareCH = cells(r).some((c) => typeof c === 'string' && (/-CH$/.test(c) || c === 'CH'));
-      if (bareCH) return no('His initials, yes. But the cards do not know the desk. The orders do. Put them side by side.');
+      if (bareCH) return no('His initials, yes. But I see no desk beside them. The cards do not know the desk. The orders do.');
       if (r.rows.every((row) => row.some((c) => typeof c === 'string' && /peppermint/i.test(c)))) return no('The tea changes desks. I noticed that too, and I believe you. But tea is not a signature. The cards are.');
       if (hasText(r, /-ID$/)) return no('Those are her cards. Look at desk C before 23 November.');
       return no('That does not tell me who was sitting there. The cards end in initials. The orders have desks. They ought to meet.');
@@ -337,7 +365,8 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
     case 'b9': {
       const claim = colIndex(r, 'claim_no');
       const text = (row: Cell[], re: RegExp) => row.some((c) => typeof c === 'string' && re.test(c));
-      const careless = (row: Cell[]) => (claim >= 0 && Number(row[claim]) === w.slipUpClaim) || text(row, /paperless office/i);
+      const careless = (row: Cell[]) => (claim >= 0 && Number(row[claim]) === w.slipUpClaim) || text(row, /paperless office/i)
+        || (row.some((c) => Number(c) === 640) && (row.includes(ACCOUNT) || row.includes('1998-07-22')));
       const slip = r.rows.some(careless);
       const alone = r.rows.every((row) => careless(row) || row.includes(ACCOUNT) || text(row, /nord-?wald/i));
       const coffees = hasText(r, /harbour caf|coffee/i) || has(r, '7731-044') || (claim >= 0 && r.rows.some((row) => w.honestDirectClaims.includes(Number(row[claim]))));
@@ -348,6 +377,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       if (slip && (!alone || r.rows.length > 25)) return no(`${haystack(r.rows.length)} It is in there, enjoying the crowd.`);
       if (slip) return no('That is the claim. Now show me the account beside it, so nobody can say it is a coincidence.');
       if (linked && set.size) return no('That is the walnut money going out. Now look for the same account where it has no business being.');
+      if (linked && colIndex(r, 'paid_to') >= 0) return no('That number again, on an expense claim. Now let me see which claim it was.');
       if (linked) return no('The right account. Where else does that number appear?');
       if (r.rows.every((row) => row.includes(HIS_ACCOUNT))) return no('His own account. A man may be paid back for his lunches. We are following the walnut money.');
       const cafe = hasText(r, /harbour caf/i) || has(r, '7731-044') || (claim >= 0 && r.rows.some((row) => w.honestDirectClaims.includes(Number(row[claim]))));

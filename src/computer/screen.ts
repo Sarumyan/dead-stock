@@ -1,7 +1,7 @@
 /* What the screen remembers that the story does not need to know. */
 import { computed, effect, signal } from '@preact/signals';
 import type { QueryOutcome, Verdict } from '../types';
-import { act, ask, attachResult, box, current, diskWaiting, draft, exhibits, history, mailLog, manualPage, offer, openPapers, outcome, slotKey, verdict } from '../state';
+import { disk, act, ask, attachResult, box, current, diskWaiting, draft, exhibits, history, mailLog, manualPage, offer, openPapers, outcome, slotKey, verdict } from '../state';
 import { MANUAL } from '../story/machine';
 import { sound } from '../audio/sound';
 
@@ -170,13 +170,17 @@ export function hand(sql: string) {
 export const pages = (withDisk: boolean) => MANUAL.filter((p) => withDisk || p.id !== 'cards');
 
 /** Opens the manual, at a page if one is given. The form may call this too. */
+/** Nothing takes the window away while the disk is being read, or the disk would be lost. */
+const reading = () => panel.value === 'disk' && !disk.value;
 export function openManual(page?: string) {
+  if (reading()) return;
   if (page) manualPage.value = page;
   booted.value = true;
   panel.value = 'manual';
   sound.play('paperFlip');
 }
 export function openCards() {
+  if (reading()) return;
   booted.value = true;
   panel.value = 'cards';
   sound.play('card');

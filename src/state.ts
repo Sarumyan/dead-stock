@@ -230,9 +230,12 @@ export function tryCard(raw: string) {
   say(goods[0] === 'W' && goods !== 'WA' ? CARD_FILE.goods : CARD_FILE.none);
 }
 
+/** 231,000 and 231 000 and 231000.00 are the same money. */
+export const crowns = (raw: string) => Number(raw.trim().replace(/[.,]\d{1,2}$/, '').replace(/[^\d]/g, ''));
+
 export function breakSeal(raw: string): boolean {
   if (box.value?.id !== 'b11' || !cardReply.value?.sealed) return false;
-  const n = Number(raw.replace(/[^\d]/g, ''));
+  const n = crowns(raw);
   if (n !== TOTAL) {
     cardReply.value = { code: CARD, say: [n === TOTAL + 640 ? CARD_FILE.sealedSeminar : CARD_FILE.sealedWrong], sealed: true, open: false };
     return false;
@@ -340,8 +343,14 @@ export function start() {
 
 const saved = { act, current, exhibits, papers, seenPapers, seenBacks, pipe, mailLog, disk, history, draft, hints, rewards, offer, lampGreen, muted, radio, seconds, queries, signedWrong, doubted, manualPage } as const;
 
-export function save() {
-  if (act.value === 'title') return;
+/** Another tab has saved since this one did something. Then only a real step here may write over it. */
+let elsewhere = false;
+if (typeof window !== 'undefined') window.addEventListener?.('storage', (e) => { if (e.key === KEY && e.newValue) elsewhere = true; });
+
+/** `quiet`: nothing has happened, it is only time to save. */
+export function save(quiet = false) {
+  if (act.value === 'title' || (quiet && elsewhere)) return;
+  elsewhere = false;
   const data: Record<string, unknown> = {};
   for (const [k, s] of Object.entries(saved)) data[k] = s.value;
   try { localStorage.setItem(KEY, JSON.stringify(data)); hasSave.value = true; } catch { /* private window: play on without saving */ }
@@ -350,7 +359,9 @@ export function save() {
 let stored: Record<string, unknown> | null = null;
 export function lookForSave() {
   try { stored = JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch { stored = null; }
+  if (!stored || typeof stored !== 'object' || !['one', 'falseEnding', 'two', 'epilogue'].includes(String(stored.act))) stored = null;
   hasSave.value = !!stored;
+  if (stored) muted.value = stored.muted === true;
 }
 export function resume() {
   if (!stored) return start();

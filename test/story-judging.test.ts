@@ -292,3 +292,32 @@ describe('papers', () => {
   });
   it('the notice counts only when the back has been seen', () => expect(judgePaper('b8', 'notice', false)).toMatchObject({ ok: false, say: expect.stringMatching(/only shown me the front/) }));
 });
+
+describe('found by the independent reviewer', () => {
+  const good: [BoxId, string][] = [
+    ['b1', "SELECT item, pieces*unit_price AS total FROM orders WHERE item='Walnut boards' AND pieces=100"],
+    ['b1', "SELECT ordered_on, item FROM orders WHERE item='Walnut boards' AND pieces=100"],
+    ['b1', "SELECT item, crowns FROM orders JOIN payments USING (order_no) WHERE item='Walnut boards' AND pieces=100"],
+    ['b2', 'SELECT order_no, kg_out - kg_in AS diff FROM weighbridge WHERE order_no=8377'],
+    ['b2', 'SELECT kg_out - kg_in AS diff FROM weighbridge WHERE order_no=8377'],
+    ['b5', "SELECT printf('%,d', SUM(crowns)) FROM payments WHERE order_no IN (8114, 8171, 8236, 8309, 8377)"],
+    ['b5', "SELECT SUM(crowns) || ' crowns' FROM payments WHERE order_no IN (8114, 8171, 8236, 8309, 8377)"],
+    ['b8', "SELECT ordered_on, SUBSTR(card, -2) AS person FROM index_cards JOIN orders ON orders.order_no = index_cards.order_no WHERE desk = 'C' ORDER BY ordered_on"],
+    ['b8', "SELECT SUBSTR(card,-2), MIN(ordered_on), MAX(ordered_on), COUNT(*) FROM index_cards JOIN orders USING (order_no) WHERE desk='C' GROUP BY 1"],
+    ['b8', "SELECT o.desk, s.name, MIN(o.ordered_on) AS a, MAX(o.ordered_on) AS b FROM orders o JOIN index_cards c USING (order_no) JOIN staff s ON SUBSTR(c.card,-2) = SUBSTR(s.name,1,1) || SUBSTR(s.name, INSTR(s.name,' ')+1, 1) WHERE o.desk='C' GROUP BY 1, 2"],
+    ['b9', "SELECT desk, crowns, paid_to, claimed_on FROM expenses WHERE paid_to='7731-905'"],
+  ];
+  it.each(good)('%s accepts %s', (box, sql) => expect(judge(box, sql).say + judge(box, sql).ok).toMatch(/true$/));
+  const bad: [BoxId, string, RegExp][] = [
+    ['b1', "SELECT item, pieces*unit_price AS total FROM orders WHERE item='Walnut boards' AND pieces=70", /./],
+    ['b2', 'SELECT kg_in FROM weighbridge WHERE order_no=8377', /one weight/],
+    ['b5', "SELECT printf('%,d', SUM(crowns)) FROM payments", /./],
+    ['b8', "SELECT ordered_on, SUBSTR(card, -2) AS person FROM index_cards JOIN orders USING (order_no) WHERE desk = 'F'", /./],
+    ['b8', "SELECT ordered_on, SUBSTR(card, -2) AS person FROM index_cards JOIN orders USING (order_no) WHERE card LIKE '%CH' OR card LIKE '%ID'", /do not know the desk/],
+    ['b8', "SELECT filed_on, SUBSTR(card, -2) AS person FROM index_cards WHERE card LIKE '%CH' OR card LIKE '%ID'", /do not know the desk/],
+    ['b9', "SELECT desk, paid_to FROM expenses WHERE paid_to='7731-905'", /which claim/],
+    ['b9', "SELECT crowns, claimed_on FROM expenses WHERE paid_to='7731-905'", /account beside it/],
+    ['b9', 'SELECT * FROM payments WHERE crowns = 640', /./],
+  ];
+  it.each(bad)('%s refuses %s', (box, sql, say) => { const v = judge(box, sql); expect(v.ok, v.say).toBe(false); expect(v.say).toMatch(say); });
+});

@@ -159,7 +159,9 @@ function Held({ id }: { id: PaperId }) {
     return () => cancelAnimationFrame(f);
   }, []);
   useEffect(() => {
-    bar.current?.focus({ preventScroll: true });
+    /* What the player wants with Miss Dolk's letter is to read on. */
+    const on = id === 'letter' && root.current?.querySelector<HTMLElement>('.hand .down');
+    (on || bar.current)?.focus({ preventScroll: true });
     return () => {
       spots.delete(id);
       const next = openPapers.peek()[openPapers.peek().length - 1];
@@ -274,7 +276,7 @@ function Held({ id }: { id: PaperId }) {
       </div>
       {long && <div class="more-shade" style={px({ width: w, transform: `translate(${pose.x - w / 2}px,${g.vh - (g.phone ? 166 : 98)}px)`, opacity: more ? 1 : 0 })} />}
       <div ref={tools} class="hand" style={px({ transform: `translate(${bx}px,${by}px) translateX(-50%)`, opacity: lifted && !(drag && overForm.value) ? 1 : 0 })} role="toolbar" aria-label={`With this paper: ${m.title}`}>
-        {!g.phone && long && !(lit && whole > 0.5) && <button type="button" class="down" disabled={!more} onClick={() => push(-g.read.h * 0.75)}>More below<svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6" /></svg></button>}
+        {!g.phone && long && !(lit && whole > 0.5) && <button type="button" class="down" aria-disabled={!more} onClick={() => { if (more) push(-g.read.h * 0.75); }}>More below<svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6" /></svg></button>}
         <button ref={bar} type="button" onClick={hold} aria-pressed={lit}>{lit ? 'Take it down' : 'Hold to the light'}</button>
         <button type="button" onClick={turn}>Turn over</button>
         {openBox.value && <button type="button" class={wantsPaper() ? 'main' : ''} onClick={attach}>Attach this paper</button>}

@@ -302,7 +302,7 @@ function watchRewards() {
     if (at === 'desk' && openPapers.value.length) return;
     given.value = { id: stamps.value[0], at };
     sound.play('reward');
-    later(6500, () => { given.value = null; stamps.value = stamps.value.slice(1); });
+    later(6500, () => batch(() => { given.value = null; stamps.value = stamps.value.slice(1); }));
   });
 }
 
@@ -357,9 +357,9 @@ export function wire() {
   window.setInterval(() => {
     if (document.visibilityState !== 'visible' || (act.value !== 'one' && act.value !== 'two')) return;
     seconds.value++;
-    if (seconds.value % 15 === 0) save();
+    if (seconds.value % 15 === 0) save(true);
   }, 1000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(true); });
   /* A paper that has the focus rises above its neighbours, but it must not cover them once the mouse is moving. */
   const hand = (by: 'keys' | 'mouse') => () => { if (document.documentElement.dataset.by !== by) document.documentElement.dataset.by = by; };
   window.addEventListener('keydown', hand('keys'), true);

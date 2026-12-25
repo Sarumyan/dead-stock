@@ -61,6 +61,6 @@
 .more { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 18px; white-space: nowrap; background: #f6edcf; color: var(--ink); font-size: 16px; font-weight: 700; box-shadow: 0 3px 10px rgba(0,10,14,.5); transition: opacity .2s; }
 .more svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 2.400; stroke-linecap: round; stroke-linejoin: round; }
 .hand .down { display: flex; align-items: center; gap: 7px; background: #f6edcf; color: var(--ink); font-weight: 700; }
-.hand .down:hover:not(:disabled) { background: #fffbe2; } .hand .down:disabled { opacity: .5; }
+.hand .down:hover:not([aria-disabled=true]) { background: #fffbe2; } .hand .down[aria-disabled=true] { opacity: .5; cursor: default; }
 .hand .down svg { width: 14px; fill: none; stroke: currentColor; stroke-width: 2.400; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 1400px) { .hand button { padding: 0 11px; } }
