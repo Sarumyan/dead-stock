@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { TargetedKeyboardEvent } from 'preact';
 import type { Cell, QueryResult } from '../types';
-import { backToEditor, editor } from './screen';
+import { backToEditor, beyond, calm, editor } from './screen';
 
-const ROW = 25;
+const ROW = 23;
 const WIDEST = 46;
 
 /** What stands in the cell. Long fractions are shortened here and shown whole in the line below. */
@@ -23,7 +23,7 @@ function spell(v: Cell): string {
 export function Grid({ result, dim }: { result: QueryResult; dim: boolean }) {
   const { columns, rows } = result;
   const scroller = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState({ top: 0, height: 400 });
+  const [view, setView] = useState({ top: 0, height: 400, left: false, right: false, bar: 0 });
   const [cell, setCell] = useState<{ r: number; c: number } | null>(null);
 
   const cols = useMemo(() => columns.map((name, i) => {
@@ -42,14 +42,28 @@ export function Grid({ result, dim }: { result: QueryResult; dim: boolean }) {
 
   useEffect(() => {
     const el = scroller.current!;
-    const measure = () => setView({ top: el.scrollTop, height: el.clientHeight });
+    const measure = () => {
+      const right = el.scrollLeft + el.clientWidth;
+      const heads = [...el.querySelectorAll<HTMLElement>('.dc-th')];
+      const hidden = heads.filter((h) => h.offsetLeft + h.offsetWidth > right + 12).length;
+      setView({ top: el.scrollTop, height: el.clientHeight, left: el.scrollLeft > 4, right: hidden > 0, bar: el.offsetWidth - el.clientWidth });
+      if ((beyond.peek()?.more ?? 0) !== hidden) {
+        beyond.value = hidden ? { more: hidden, go() {
+          // On to the first column that cannot be read whole; a very wide one still moves on.
+          const next = heads.find((h) => h.offsetLeft + h.offsetWidth > el.scrollLeft + el.clientWidth + 12);
+          const to = next && next.offsetLeft > el.scrollLeft + 4 ? next.offsetLeft : el.scrollLeft + el.clientWidth * .8;
+          el.focus({ preventScroll: true }); // the button may vanish now, and the keys must stay with the program
+          el.scrollTo({ left: to, behavior: calm() ? 'auto' : 'smooth' });
+        } } : null;
+      }
+    };
     let wait = 0;
     const onScroll = () => { if (!wait) wait = requestAnimationFrame(() => { wait = 0; measure(); }); };
     el.addEventListener('scroll', onScroll, { passive: true });
     const size = new ResizeObserver(measure);
     size.observe(el);
     measure();
-    return () => { el.removeEventListener('scroll', onScroll); size.disconnect(); cancelAnimationFrame(wait); };
+    return () => { el.removeEventListener('scroll', onScroll); size.disconnect(); cancelAnimationFrame(wait); beyond.value = null; };
   }, []);
 
   const first = Math.max(0, Math.floor(view.top / ROW) - 6);
@@ -80,7 +94,7 @@ export function Grid({ result, dim }: { result: QueryResult; dim: boolean }) {
   const keys = (e: TargetedKeyboardEvent<HTMLDivElement>) => {
     const { r, c } = cell ?? { r: -1, c: 0 };
     const page = Math.max(1, Math.floor(view.height / ROW) - 2);
-    if (e.key === 'Escape') { setCell(null); backToEditor(); }
+    if (e.key === 'Escape') { if (!cell) return; setCell(null); backToEditor(); }
     else if (e.key === 'ArrowDown' && !e.ctrlKey) go(r + 1, c);
     else if (e.key === 'ArrowUp' && !e.ctrlKey) go(r - 1, c);
     else if (e.key === 'ArrowRight') go(Math.max(r, 0), cell ? c + 1 : 0);
@@ -97,6 +111,7 @@ export function Grid({ result, dim }: { result: QueryResult; dim: boolean }) {
 
   return (
     <div class={`dc-answer${dim ? ' is-dim' : ''}`}>
+      <div class={`dc-edges${view.left ? ' has-left' : ''}${view.right ? ' has-right' : ''}`} style={{ '--bar': `${view.bar}px` }}>
       <div class="dc-grid" ref={scroller} role="grid" tabIndex={dim ? -1 : 0} aria-rowcount={rows.length + 1} aria-colcount={columns.length}
         aria-label={`Answer, ${rows.length} rows. Arrow keys move, Enter copies the value into the question.`}
         aria-activedescendant={cell ? `dc-cell-${cell.r}-${cell.c}` : undefined} onKeyDown={keys}>
@@ -119,6 +134,7 @@ export function Grid({ result, dim }: { result: QueryResult; dim: boolean }) {
             );
           })}
         </div>
+      </div>
       </div>
       {cell && !dim && rows[cell.r] && (
         <div class="dc-cellline">

@@ -20,7 +20,7 @@ export function Boot() {
   }, [n]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'F5', 'F11', 'F12'].includes(e.key)) return;
+      if (['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'Escape', 'F5', 'F11', 'F12'].includes(e.key)) return;
       const a = document.activeElement;
       if (a && a !== document.body && !root.current?.contains(a)) return;
       e.preventDefault();

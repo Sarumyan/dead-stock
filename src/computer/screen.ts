@@ -1,7 +1,7 @@
 /* What the screen remembers that the story does not need to know. */
-import { effect, signal } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import type { QueryOutcome, QueryResult, Verdict } from '../types';
-import { act, ask, attachResult, box, current, diskWaiting, draft, history, manualPage, outcome } from '../state';
+import { act, ask, attachResult, box, current, diskWaiting, draft, history, mailLog, manualPage, offer, outcome, verdict } from '../state';
 import { MANUAL } from '../story/machine';
 import { sound } from '../audio/sound';
 
@@ -10,8 +10,12 @@ export const booted = signal(false);
 export const panel = signal<Panel>('none');
 /** On a narrow screen the tables hide behind a button. */
 export const drawer = signal(false);
+/** The question has been answered and nobody is working on it: a long one may give its room to the rows. */
+export const settled = signal(false);
 /** Mrs Moll's answer to the last attachment, kept while the same result is on the screen. */
 export const reply = signal<(Verdict & { box: number; of: QueryOutcome }) | null>(null);
+/** Columns that lie to the right of the visible part, and the way there. */
+export const beyond = signal<{ more: number; go(): void } | null>(null);
 /** The last real answer, so that an error does not take it away. */
 export const kept = signal<QueryResult | null>(null);
 
@@ -21,6 +25,8 @@ type EditorHandle = {
   insert(text: string, kind: 'table' | 'column' | 'value'): void;
   replace(text: string): void;
   mark(word: string | null): void;
+  /** Show the beginning again. */
+  top(): void;
 };
 let handle: EditorHandle | null = null;
 let wanted = false;
@@ -34,6 +40,13 @@ export const backToEditor = () => {
   if (touch()) return;
   if (handle) requestAnimationFrame(() => handle?.focus()); else wanted = true;
 };
+
+/** What the form can take now. A box from the second half must never show before the case is opened again. */
+export const wants = computed<'box' | 'sign' | 'nothing'>(() => {
+  if (offer.value === 'false' || act.value === 'falseEnding') return 'sign';
+  if (!box.value) return 'nothing';
+  return act.value !== 'two' && box.value.number > 6 ? 'sign' : 'box';
+});
 
 /* ---------- asking ---------- */
 let place: number | null = null;
@@ -51,6 +64,8 @@ export function run() {
   if (!out) return;
   sound.play(out.ok ? 'rows' : 'error');
   handle?.mark(out.ok ? null : culprit(out.raw));
+  settled.value = out.ok;
+  if (out.ok) handle?.top();
 }
 
 /** The word SQLite complained about, so that the editor can underline it. */
@@ -73,17 +88,19 @@ export function recall(step: -1 | 1) {
   if (place >= list.length) { place = null; handle?.replace(unsent); } else handle?.replace(list[place]);
 }
 
-/** After an error: put the last answer back, so that it can still be attached. */
-export function dismiss() {
+/** After an error: put the last answer back, so that it can still be attached. False if there was no error. */
+export function dismiss(): boolean {
   const o = outcome.value;
-  if (o && !o.ok) outcome.value = kept.value ? { ok: true, result: kept.value } : null;
+  if (!o || o.ok) return false;
+  outcome.value = kept.value ? { ok: true, result: kept.value } : null;
   handle?.mark(null);
   backToEditor();
+  return true;
 }
 
 export function attach() {
   const o = outcome.value;
-  if (!o || !o.ok) return;
+  if (!o || !o.ok || wants.value !== 'box') return;
   const n = box.value?.number ?? 0;
   const v = attachResult();
   if (!v) return;
@@ -140,6 +157,9 @@ effect(() => {
   if (!o) kept.value = null;
   else if (o.ok) kept.value = o.result;
 });
+// Mrs Moll's reply leaves when something newer has been said, or when the player moves on.
+effect(() => { void verdict.value; void mailLog.value; void act.value; reply.value = null; });
+effect(() => { void draft.value; if (reply.peek()?.ok) reply.value = null; });
 effect(() => {
   if (act.value !== 'title') return;
   booted.value = false; panel.value = 'none'; reply.value = null; place = null;

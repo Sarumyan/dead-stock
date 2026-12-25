@@ -8,7 +8,7 @@ import { draft, getOffice, history, save } from '../state';
 import { PLACEHOLDER } from '../story/machine';
 import { sound } from '../audio/sound';
 import { colours, complete, language } from './sql';
-import { dismiss, recall, run, setHandle } from './screen';
+import { dismiss, recall, run, setHandle, settled } from './screen';
 
 const setMark = StateEffect.define<{ from: number; to: number } | null>();
 const markField = StateField.define<DecorationSet>({
@@ -45,7 +45,7 @@ export function Editor() {
             { key: 'Ctrl-ArrowUp', run: always(() => recall(-1)) },
             { key: 'Ctrl-ArrowDown', run: always(() => recall(1)) },
             { key: 'Tab', run: acceptCompletion },
-            { key: 'Escape', run: (v) => { if (completionStatus(v.state)) return false; dismiss(); return true; } },
+            { key: 'Escape', run: (v) => { if (completionStatus(v.state)) return false; return dismiss(); } },
           ])),
           undoable(), drawSelection(), bracketMatching(), EditorView.lineWrapping, markField,
           keymap.of([...defaultKeymap.filter((k) => k.key !== 'Mod-Enter'), ...historyKeymap]),
@@ -61,6 +61,7 @@ export function Editor() {
           }),
           EditorView.contentAttributes.of({ 'aria-label': 'Your question, in SQL', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
           EditorView.updateListener.of((u) => {
+            if (settled.peek() && (u.docChanged || (u.selectionSet && u.transactions.some((tr) => tr.isUserEvent('select'))))) settled.value = false;
             if (!u.docChanged) return;
             draft.value = u.state.doc.toString();
             if (u.transactions.some((tr) => tr.isUserEvent('input.type') || tr.isUserEvent('delete'))) sound.play('key');
@@ -97,6 +98,7 @@ export function Editor() {
         view.dispatch({ changes: { from: start, to, insert: s }, selection: { anchor: start + s.length }, scrollIntoView: true, userEvent: 'input.insert' });
         view.focus();
       },
+      top() { requestAnimationFrame(() => { view.scrollDOM.scrollTop = 0; }); },
       mark(word) {
         if (!word) { view.dispatch({ effects: setMark.of(null) }); return; }
         const doc = view.state.doc.toString();
@@ -121,11 +123,11 @@ export function Editor() {
   return (
     <section class="dc-win dc-ask" aria-label="Question">
       <h2 class="dc-title">Question</h2>
-      <div class="dc-editor" ref={host} />
-      <div class="dc-row">
+      <div class={`dc-editor${settled.value ? ' is-settled' : ''}`} ref={host} />
+      <div class="dc-tools">
         <button type="button" class="dc-btn dc-btn-main" onClick={run} title="F2 or Ctrl+Enter">Run</button>
-        <button type="button" class="dc-btn" disabled={none} onClick={() => recall(-1)} title="Ctrl+Up">Earlier</button>
-        <button type="button" class="dc-btn" disabled={none} onClick={() => recall(1)} title="Ctrl+Down">Later</button>
+        <button type="button" class="dc-btn" disabled={none} onClick={() => recall(-1)} title="Earlier question, Ctrl+Up" aria-label="Earlier question"><i class="dc-up" /><span>Earlier</span></button>
+        <button type="button" class="dc-btn" disabled={none} onClick={() => recall(1)} title="Later question, Ctrl+Down" aria-label="Later question"><i class="dc-down" /><span>Later</span></button>
         <button type="button" class="dc-btn" disabled={!draft.value} onClick={() => { draft.value = ''; dismiss(); }}>Clear</button>
       </div>
     </section>

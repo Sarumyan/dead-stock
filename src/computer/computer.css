@@ -38,17 +38,21 @@
 .dc-menu h1 { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dc-menu h1 span { text-transform: uppercase; margin-right: 1ch; }
 .dc-drawerbtn { display: none; }
-.dc-work { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 12px; padding: 14px 16px 14px 12px;
+.dc-work { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 12px; padding: 14px 16px 20px 12px;
   background: radial-gradient(circle at 1px 1px, #2c3cae 1px, transparent 1.3px) 0 0 / 6px 6px, var(--deep); }
 .dc-right { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
 
-.dc-win { position: relative; min-width: 0; min-height: 0; background: var(--blue); padding: 13px 8px 8px; border: 1px solid var(--line); box-shadow: 6px 6px 0 rgb(5 9 44 / .6); display: flex; flex-direction: column; }
+.dc-win { position: relative; min-width: 0; min-height: 0; background: var(--blue); padding: 14px 8px 8px; border: 1px solid var(--line); box-shadow: 6px 6px 0 rgb(5 9 44 / .6); display: flex; flex-direction: column; }
 .dc-win::before, .dc-box::before { content: ''; position: absolute; inset: 2px; border: 1px solid var(--line); pointer-events: none; }
 .dc-win:focus-within, .dc-win:focus-within::before { border-color: #f3f6ff; }
 .dc .dc-title, .dc-rows { position: absolute; z-index: 2; top: -11px; height: 22px; line-height: 22px; padding: 0 1ch; background: var(--blue); }
-.dc-title { left: 50%; transform: translateX(-50%); color: var(--text); }
+.dc-title { left: 12px; color: var(--text); }
 .dc-win:focus-within > .dc-title { color: var(--ink); background: var(--cyan); }
-.dc-rows { right: 14px; color: var(--yellow); }
+.dc-rows { right: 12px; color: var(--yellow); display: flex; }
+.dc-more { border: 0; margin: -1px -1ch 0 1ch; padding: 0 1ch; height: 24px; line-height: 22px; background: var(--cyan); color: var(--ink) !important; display: flex; align-items: center; white-space: pre; }
+.dc-more:hover { background: #8fe0ea; }
+.dc-more i { display: none; font-style: normal; }
+.dc-more::after { content: ''; margin-left: 1ch; border: 5px solid transparent; border-left: 8px solid currentColor; border-right: 0; }
 
 .dc-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .dc-btn { min-height: 28px; padding: 1px 12px 2px; border: 0; background: var(--cyan); color: var(--ink) !important; box-shadow: 3px 3px 0 rgb(5 9 44 / .75); white-space: nowrap; }
@@ -78,11 +82,14 @@
 @keyframes dc-fresh { from { background: var(--cyan); color: var(--ink); } to { background: transparent; } }
 
 /* ---------- question ---------- */
-.dc-ask { flex: none; gap: 8px; }
+.dc-ask { flex: none; }
+/* The buttons sit in the frame, as the title does: every line saved here is a row in the answer. */
+.dc-tools { position: absolute; z-index: 2; top: -13px; right: 12px; display: flex; gap: 8px; padding: 0 8px; background: var(--blue); }
+.dc-tools .dc-btn { min-height: 24px; padding: 0 1ch; line-height: 22px; box-shadow: 2px 2px 0 rgb(5 9 44 / .75); }
 .dc-editor { min-height: 0; }
 .dc-editor .cm-editor { color: #fff; outline: none; }
-.dc-editor .cm-scroller { font-family: inherit; line-height: 24px; min-height: 102px; max-height: 34cqh; overflow: auto; }
-.dc-editor .cm-content { padding: 3px 0; caret-color: transparent; min-height: 102px; }
+.dc-editor .cm-scroller { font-family: inherit; line-height: 24px; min-height: 54px; max-height: 30cqh; overflow: auto; }
+.dc-editor .cm-content { padding: 3px 0; caret-color: transparent; min-height: 54px; }
 .dc-editor .cm-line { padding: 0 6px; }
 .dc-editor .cm-placeholder { color: var(--soft); }
 .dc-editor .cm-cursor { border: 0 !important; width: 9px; margin: 0; background: rgb(255 255 255 / .55); }
@@ -104,18 +111,27 @@
 .dc li[aria-selected] .cm-completionMatchedText { color: #fff; }
 .dc .cm-completionDetail { font-style: normal; margin: 0; opacity: .8; }
 
+.dc-tools i { display: none; border: 6px solid transparent; }
+.dc-tools .dc-up { border-bottom: 9px solid currentColor; border-top: 0; }
+.dc-tools .dc-down { border-top: 9px solid currentColor; border-bottom: 0; }
+
 /* ---------- answer ---------- */
-.dc-result { flex: 1; gap: 8px; }
+.dc-result { flex: 1; padding-bottom: 19px; }
 .dc-stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .dc-quiet { margin: auto !important; max-width: 60ch; padding: 12px !important; text-align: center; color: var(--soft); }
 .dc-answer { flex: 1; min-height: 0; display: flex; flex-direction: column; animation: dc-print .16s steps(6); }
 .dc-answer.is-dim { opacity: .38; pointer-events: none; }
 @keyframes dc-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.dc-edges { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+.dc-edges::before, .dc-edges::after { content: ''; position: absolute; z-index: 2; top: 0; bottom: 14px; width: 30px; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.dc-edges::before { left: 0; background: linear-gradient(to left, transparent, rgb(5 9 44 / .8)); }
+.dc-edges::after { right: var(--bar, 0); background: linear-gradient(to right, transparent, rgb(5 9 44 / .8)); }
+.dc-edges.has-left::before, .dc-edges.has-right::after { opacity: 1; }
 .dc-grid { flex: 1; min-height: 0; overflow: auto; position: relative; outline-offset: -2px !important; }
 .dc-tr { display: grid; width: max-content; min-width: 100%; }
 .dc-head { position: sticky; top: 0; z-index: 1; background: var(--blue); border-bottom: 3px double var(--line); }
 .dc-th { color: var(--yellow); }
-.dc-th, .dc-td { height: 25px; line-height: 25px; padding: 0 8px; border-right: 1px solid #4659c4; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.dc-th, .dc-td { height: 23px; line-height: 23px; padding: 0 8px; border-right: 1px solid #4659c4; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
 .is-num { text-align: right; }
 .dc-body { position: relative; }
 .dc-body .dc-tr { position: absolute; left: 0; top: 0; }
@@ -129,10 +145,9 @@
 .dc-link { flex: none; border: 0; padding: 0 2px; background: none; color: var(--cyan) !important; text-decoration: underline; text-underline-offset: 3px; }
 .dc-link:hover { color: #fff !important; }
 
-.dc-attach { flex: none; padding: 9px 2px 0; border-top: 1px solid var(--line); flex-wrap: nowrap; }
-.dc-for { min-width: 0; line-height: 20px; }
-.dc-for b { color: var(--yellow); margin-right: .5ch; }
-.dc-moll { flex: none; padding: 7px 12px 8px; background: var(--paper); color: #29230f; line-height: 22px; box-shadow: 4px 4px 0 rgb(5 9 44 / .6); margin-right: 4px; animation: dc-print .2s steps(5); }
+.dc-attach { position: absolute; z-index: 3; left: 12px; bottom: -14px; flex-wrap: nowrap; gap: 0; padding: 0 0 0 6px; }
+.dc-for { padding: 0 1ch; margin-left: 5px; background: var(--blue); color: var(--yellow); line-height: 22px; white-space: nowrap; }
+.dc-moll { flex: none; position: relative; z-index: 4; padding: 5px 14px 6px !important; background: var(--paper); color: #29230f; line-height: 22px !important; animation: dc-print .2s steps(5); }
 .dc-moll.is-yes b { color: #0d5a35; }
 .dc-moll.is-no b { color: #8e2430; }
 
@@ -190,7 +205,7 @@
 @keyframes dc-lift { from { background: #fff; transform: translateY(6px); } to { transform: none; } }
 
 /* ---------- disk ---------- */
-.dc-waiting { flex: none; display: flex; align-items: center; gap: 4px 14px; padding: 6px 14px; background: var(--yellow); color: var(--ink); }
+.dc-waiting { flex: none; display: flex; align-items: center; gap: 4px 14px; padding: 3px 14px 5px; background: var(--yellow); color: var(--ink); }
 .dc-floppy { width: 28px; height: 28px; flex: none; }
 .dc-disk { width: min(100%, 520px); display: grid; gap: 16px; padding: 28px 24px 20px; }
 .dc-drive { position: relative; height: 104px; overflow: hidden; background: linear-gradient(#d8cfba, #bfb59d); border: 1px solid #857d69; }
@@ -225,13 +240,12 @@
   .dc-work { grid-template-columns: 212px minmax(0, 1fr); gap: 11px; padding-left: 9px; }
   .dc-win { padding-left: 6px; padding-right: 6px; }
 }
+@container dc (max-width: 800px) and (min-width: 600.1px) {
+  .dc-tools i { display: block; margin: 0 2px; }
+  .dc-tools i + span { display: none; }
+}
+@container dc (max-height: 700px) { .dc-editor.is-settled .cm-scroller { max-height: 80px; } }
 @container dc (max-height: 640px) {
-  .dc-work { padding-top: 13px; padding-bottom: 11px; }
-  .dc-right { gap: 14px; }
-  .dc-editor .cm-scroller, .dc-editor .cm-content { min-height: 78px; }
-  .dc-ask, .dc-result { gap: 6px; }
-  .dc-attach { padding-top: 7px; }
-  .dc-result:has(.dc-moll) .dc-cellline { display: none; }
   .dc-veil { padding-top: 18px; padding-bottom: 14px; }
 }
 @container dc (max-width: 600px) {
@@ -240,13 +254,13 @@
   .dc-drawerbtn { display: block; height: 36px; padding: 0 14px; border: 1px solid var(--ink); background: var(--blue); color: #fff !important; }
   .dc-work { grid-template-columns: minmax(0, 1fr); padding: 13px 10px 10px 6px; position: relative; }
   .dc-tables { display: none; }
+  .is-drawer .dc-right { visibility: hidden; }
   .is-drawer .dc-tables { display: flex; position: absolute; z-index: 8; inset: 13px 14px 14px 6px; }
   .dc-tree li { height: 36px; }
   .dc-twist { width: 36px; height: 36px; }
   .dc-col { padding-left: 42px !important; }
   .dc-btn { min-height: 38px; }
-  .dc-ask .dc-row { flex-wrap: nowrap; gap: 9px; }
-  .dc-editor .cm-scroller, .dc-editor .cm-content { min-height: 78px; }
+  .dc-ask .dc-tools { position: static; gap: 9px; padding: 6px 0 0; }
   .dc-keys { height: 48px; padding: 0 2px; }
   .dc-key { padding: 5px 2px; }
   .dc-key kbd { display: none; }
@@ -262,11 +276,15 @@
   .dc-sheet { padding: 4px 6px 8px; }
   .dc-x { height: 34px; line-height: 30px !important; top: -17px; right: 8px; padding: 0 12px; }
   .dc-cards, .dc-disk { padding-left: 14px; padding-right: 14px; }
-  .dc-ask .dc-btn { flex: 1; padding: 1px 4px; }
+  .dc-ask .dc-btn { flex: 1; min-height: 36px; padding: 1px 4px; }
   .dc-cellline { flex-wrap: wrap; gap: 2px 14px; }
-  .dc-result:has(.dc-moll) .dc-cellline { display: none; }
   .dc-link { min-height: 32px; }
-  .dc-attach .dc-btn { flex: 0 0 13ch; padding: 4px; white-space: normal; line-height: 20px; }
+  .dc-attach { position: static; padding: 8px 0 0 2px; }
+  .dc-result { padding-bottom: 8px; }
+  .dc-more { height: 30px; margin-top: -4px; }
+  .dc-more i { display: inline; }
+  .dc-more span { display: none; }
+  .dc-more[aria-label] { font-style: normal; }
 }
 /* A telephone with its keyboard up. */
 @container dc (max-height: 470px) {

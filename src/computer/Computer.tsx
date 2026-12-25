@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { TargetedKeyboardEvent } from 'preact';
 import '@fontsource/anonymous-pro/latin-700.css';
 import './computer.css';
-import { allFilled, disk, diskWaiting, getOffice, offer, outcome } from '../state';
+import { disk, diskWaiting, getOffice, outcome } from '../state';
 import { Boot } from './Boot';
 import { Editor } from './Editor';
 import { Tables } from './Tables';
@@ -10,7 +10,7 @@ import { Answer } from './Answer';
 import { Manual } from './Manual';
 import { CardFile } from './CardFile';
 import { Disk, Floppy } from './Disk';
-import { attach, booted, closePanel, drawer, openCards, openDisk, openManual, panel, run } from './screen';
+import { attach, booted, closePanel, drawer, openCards, openDisk, openManual, panel, reply, run, wants } from './screen';
 
 export { openCards, openDisk, openManual } from './screen';
 
@@ -33,7 +33,8 @@ export function Computer() {
   const hasDisk = disk.value;
   const open = panel.value;
   const ready = booted.value && !!office;
-  const canAttach = !!outcome.value?.ok && !allFilled.value && offer.value !== 'false';
+  const said = reply.value && reply.value.of === outcome.value ? reply.value : null;
+  const canAttach = !!outcome.value?.ok && wants.value === 'box';
 
   const keys = (e: TargetedKeyboardEvent<HTMLDivElement>) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -45,7 +46,7 @@ export function Computer() {
     else if (e.key === 'F3') { if (hasDisk) toggle('cards', openCards); }
     else if (open === 'none' && e.key === 'F2') run();
     else if (open === 'none' && e.key === 'F9') attach();
-    else if (e.key === 'Escape' && open !== 'none') { if (open !== 'disk' || disk.value) closePanel(); }
+    else if (e.key === 'Escape' && open !== 'none') { e.preventDefault(); if (open !== 'disk' || disk.value) closePanel(); }
   };
 
   const Key = ({ k, label, on, off }: { k: string; label: string; on: () => void; off?: boolean }) => (
@@ -75,6 +76,11 @@ export function Computer() {
                 <Answer />
               </div>
             </div>
+            {said && (
+              <p class={`dc-moll ${said.ok ? 'is-yes' : 'is-no'}`} role="status">
+                <b>{`Mrs Moll, box ${said.box}: ${said.ok ? 'filled.' : 'not yet.'}`}</b> {said.say}
+              </p>
+            )}
           </div>
           {open !== 'none' && (
             <div class="dc-veil" onPointerDown={(e) => { if (e.target === e.currentTarget && open !== 'disk') closePanel(); }}>
