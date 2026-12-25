@@ -72,15 +72,21 @@ const touch = () => typeof matchMedia === 'function' && matchMedia('(pointer: co
 export const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const backToEditor = () => {
   if (touch()) return;
-  if (handle) requestAnimationFrame(() => handle?.focus()); else wanted = true;
+  // At once, so that no letter is lost, and again when a window that lay over it has gone.
+  if (handle) { handle.focus(); requestAnimationFrame(() => handle?.focus()); } else wanted = true;
 };
 
-/** What the form can take now. A box from the second half must never show before the case is opened again. */
+/** What the form can take now. A box from the second half must never show before the case is opened again,
+    and it is Benno's letter that opens it. */
 export const wants = computed<'box' | 'sign' | 'nothing'>(() => {
   if (offer.value === 'false' || act.value === 'falseEnding') return 'sign';
   if (!box.value) return 'nothing';
-  return act.value !== 'two' && box.value.number > 6 ? 'sign' : 'box';
+  if (box.value.number > 6 && act.value !== 'two') return 'sign';
+  if (box.value.number === 7 && !mailLog.value.some((m) => m.id === 'thump')) return 'sign';
+  return 'box';
 });
+/** The box still waits for something that this program can give. */
+export const fits = computed(() => wants.value === 'box' && box.value.slots.some((s) => s.kind === 'result' && !exhibits.value[slotKey(box.value.id, s.id)]));
 
 /* ---------- asking ---------- */
 let place: number | null = null;

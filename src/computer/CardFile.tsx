@@ -52,9 +52,10 @@ export function CardFile() {
   };
 
   return (
-    <div class="dc-box dc-cards" role="dialog" aria-modal="true" aria-label={CARD_FILE.title}>
+    <div class={`dc-box dc-cards${sealed ? ' is-sealed' : ''}`} role="dialog" aria-modal="true" aria-label={CARD_FILE.title}>
       <h2 class="dc-boxtitle">{CARD_FILE.title}</h2>
       <button type="button" class="dc-x" aria-label="Close the card file" onClick={closePanel}>Esc</button>
+      <div class="dc-cardsin">
       <form class="dc-ask-card" onSubmit={look}>
         <label for="dc-code">{CARD_FILE.prompt}</label>
         <input id="dc-code" ref={field} value={code} placeholder="__-__-__" autocomplete="off" autocapitalize="characters" spellcheck={false} disabled={breaking}
@@ -86,6 +87,7 @@ export function CardFile() {
           <button type="submit" class="dc-btn dc-btn-main" disabled={breaking || !sum.trim()}>Answer</button>
         </form>
       )}
+      </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { box, outcome } from '../state';
 import { BOOT, EMPTY_CASE, EMPTY_DATE, EMPTY_LIKE, EMPTY_RESULT } from '../story/machine';
 import { Grid } from './Grid';
-import { attach, beyond, broad, dismiss, kept, openManual, papersOut, toggleWide, wants } from './screen';
+import { attach, beyond, broad, dismiss, fits, kept, openManual, papersOut, toggleWide, wants } from './screen';
 
 const NOTHING = { none: EMPTY_RESULT, case: EMPTY_CASE, like: EMPTY_LIKE, date: EMPTY_DATE, quote: EMPTY_RESULT };
 
@@ -48,7 +48,7 @@ export function Answer() {
         {empty && <div class="dc-box dc-says is-empty" role="status"><h3 class="dc-boxtitle">I. Dolk</h3><p>{empty}</p></div>}
       </div>
       <div class="dc-row dc-attach">
-        <button type="button" class="dc-btn dc-btn-main" disabled={!o?.ok || can !== 'box'} onClick={attach} title="F9">Attach this answer</button>
+        <button type="button" class={`dc-btn${fits.value ? ' dc-btn-main' : ''}`} disabled={!o?.ok || can !== 'box'} onClick={attach} title="F9">Attach this answer</button>
         <span class="dc-for">{can === 'sign' ? 'Sign Form 9' : can === 'box' && b ? `Box ${b.number}` : 'All filled'}</span>
       </div>
     </section>

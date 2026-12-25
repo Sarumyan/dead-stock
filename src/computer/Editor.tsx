@@ -8,7 +8,7 @@ import { draft, getOffice, history, outcome, save } from '../state';
 import { PLACEHOLDER } from '../story/machine';
 import { sound } from '../audio/sound';
 import { colours, complete, language } from './sql';
-import { backToEditor, bringTables, dismiss, editor, recall, run, setHandle, settled } from './screen';
+import { bringTables, dismiss, editor, recall, run, setHandle, settled } from './screen';
 
 const setMark = StateEffect.define<{ from: number; to: number } | null>();
 const markField = StateField.define<DecorationSet>({
@@ -135,13 +135,14 @@ export function Editor() {
     return () => { stop(); size.disconnect(); setHandle(null); view.destroy(); };
   }, []);
 
-  const clear = () => { draft.value = ''; if (!dismiss()) backToEditor(); };
+  const clear = () => { draft.value = ''; dismiss(); editor()?.focus(); };
+  const more = settled.value && !!outcome.value?.ok && below > 0;
   const none = !history.value.length;
   return (
     <section class="dc-win dc-ask" aria-label="Question">
       <h2 class="dc-title">Question</h2>
-      <div class={`dc-editor${small ? ' is-settled' : ''}`} ref={host} />
-      {settled.value && outcome.value?.ok && below > 0 && (
+      <div class={`dc-editor${small ? ' is-settled' : ''}${more ? ' is-more' : ''}`} ref={host} />
+      {more && (
         <button type="button" class="dc-below" onClick={() => { settled.value = false; editor()?.focus(); }}>{`${below} more line${below === 1 ? '' : 's'}`}</button>
       )}
       <div class="dc-tools">

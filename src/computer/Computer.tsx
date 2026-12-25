@@ -10,7 +10,7 @@ import { Answer } from './Answer';
 import { Manual } from './Manual';
 import { CardFile } from './CardFile';
 import { Disk, Floppy } from './Disk';
-import { attach, backToEditor, booted, broad, closePanel, diskLeft, dismiss, drawer, openCards, openDisk, openManual, panel, papersOut, reply, run, toggleWide, unfold, wants, wishDisk } from './screen';
+import { attach, backToEditor, booted, editor, broad, closePanel, diskLeft, dismiss, drawer, openCards, openDisk, openManual, panel, papersOut, reply, run, toggleWide, unfold, wants, wishDisk } from './screen';
 
 export { closeWindows, diskHand, diskLeaves, openCards, openDisk, openManual } from './screen';
 
@@ -66,8 +66,20 @@ export function Computer() {
     }
     keys(e);
   };
+  /** Somebody types while the focus is nowhere, or on a button of this program: that belongs in the question. */
+  const letters = (e: KeyboardEvent) => {
+    const el = root.current;
+    if (!el || !ready || open !== 'none' || e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || [...e.key].length !== 1) return;
+    if (el.closest('[inert]') || getComputedStyle(el).visibility === 'hidden') return;
+    if (act.value === 'title' || act.value === 'falseEnding' || openPapers.value.includes('letter')) return;
+    const at = document.activeElement;
+    const nowhere = !at || at === document.body || at === el;
+    const onButton = !!at?.closest('.dc-main') && !at.matches('input, [contenteditable=true]') && e.key !== ' ';
+    // The letter itself follows the focus.
+    if (nowhere || onButton) editor()?.focus();
+  };
   const latest = useRef(far);
-  latest.current = far;
+  latest.current = (e) => { far(e); letters(e); };
   useEffect(() => {
     const f = (e: KeyboardEvent) => latest.current(e);
     addEventListener('keydown', f);
@@ -75,11 +87,11 @@ export function Computer() {
   }, []);
 
   const Key = ({ k, label, on, off }: { k: string; label: string; on: () => void; off?: boolean }) => (
-    <button type="button" class="dc-key" disabled={off} onClick={on}><kbd>{k}</kbd><span>{label}</span></button>
+    <button type="button" class={`dc-key${label ? '' : ' is-none'}`} disabled={off} onClick={on}><kbd>{k}</kbd><span>{label}</span></button>
   );
 
   return (
-    <div class="dc" ref={root} tabIndex={-1} onKeyDown={keys}>
+    <div class={`dc${openPapers.value.includes('letter') ? ' is-quiet' : ''}`} ref={root} tabIndex={-1} onKeyDown={keys}>
       {!ready ? <Boot /> : (
         <>
           <div class="dc-main" inert={open !== 'none'}>

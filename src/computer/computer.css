@@ -3,13 +3,16 @@
   --blue: #1b2a9c; --deep: #131e76; --night: #0c1450; --text: #dde6ff; --soft: #a9b8f2; --line: #9fb0f0;
   --cyan: #63c5d2; --yellow: #ffe45c; --grey: #cfd4de; --ink: #10174a; --red: #a92a35; --paper: #f4ebc4;
   container: dc / size;
-  position: relative; box-sizing: border-box; width: 100%; height: 100%; min-height: 0; overflow: hidden; isolation: isolate;
+  position: relative; box-sizing: border-box; width: 100%; height: 100%; min-height: 0; overflow: hidden; overflow: clip; isolation: isolate;
   background: var(--deep); color: var(--text);
   font: 700 17px/24px 'Anonymous Pro', 'Cousine', monospace; font-synthesis: none; text-align: left;
   display: flex; flex-direction: column;
   -webkit-font-smoothing: antialiased;
 }
 .dc:focus { outline: none; }
+/* Beside her last letter. */
+.dc { transition: filter .8s; }
+.dc.is-quiet { filter: brightness(.35); }
 .dc *, .dc *::before, .dc *::after { box-sizing: border-box; }
 .dc :is(h1, h2, h3, p, ul, pre) { margin: 0; padding: 0; font: inherit; }
 .dc ul { list-style: none; }
@@ -104,8 +107,11 @@
 .dc-editor .cm-scroller { font-family: inherit; line-height: 24px; min-height: 54px; max-height: 50cqh; overflow: auto; }
 /* Asked: at least eight rows of the answer come first. */
 .dc-editor.is-settled .cm-scroller { max-height: max(80px, min(50cqh, 100cqh - 390px)); }
+/* The button gets a line of its own, so that it never lies on the question. */
+.dc-editor.is-settled.is-more .cm-scroller { max-height: max(54px, min(50cqh, 100cqh - 390px) - 26px); }
 .has-reply .dc-editor.is-settled .cm-scroller { max-height: max(80px, min(50cqh, 100cqh - 418px)); }
-.dc-below { position: absolute; z-index: 2; right: 26px; bottom: 5px; border: 0; padding: 0 1ch; height: 24px; line-height: 24px; background: var(--cyan); color: var(--ink) !important; box-shadow: -8px 0 0 var(--blue), 0 -4px 0 var(--blue); }
+.has-reply .dc-editor.is-settled.is-more .cm-scroller { max-height: max(54px, min(50cqh, 100cqh - 418px) - 26px); }
+.dc-below { align-self: flex-end; flex: none; margin: 2px 18px 0 0; border: 0; padding: 0 1ch; height: 24px; line-height: 24px; background: var(--cyan); color: var(--ink) !important; }
 .dc-below:hover { background: #8fe0ea; }
 .dc-editor .cm-content { padding: 3px 0; caret-color: transparent; min-height: 54px; }
 .dc-editor .cm-line { padding: 0 6px; }
@@ -186,7 +192,7 @@
 .dc-boxtitle { position: absolute; z-index: 1; top: -11px; left: 50%; transform: translateX(-50%); height: 22px; line-height: 22px !important; padding: 0 1ch !important; background: var(--ink); color: #fff; white-space: nowrap; }
 .dc-says { position: absolute; z-index: 5; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(94%, 54ch); max-height: calc(100% - 20px); display: flex; flex-direction: column; gap: 10px; }
 .dc-says p { overflow-wrap: anywhere; }
-.dc-says.is-empty { top: 56%; width: max-content; max-width: min(94%, 34ch + 60px); padding: 20px 28px 18px; }
+.dc-says.is-empty { top: 56%; width: max-content; min-width: min(94%, 26ch); max-width: min(94%, 34ch + 60px); padding: 20px 28px 18px; }
 
 .dc-veil { position: absolute; inset: 28px 0 32px; z-index: 10; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 22px 24px 24px 18px; background: rgb(8 13 60 / .6); }
 .dc-x { position: absolute; z-index: 2; right: 12px; top: -12px; height: 24px; line-height: 20px !important; padding: 0 1ch; border: 1px solid var(--ink); background: var(--grey); color: var(--ink) !important; }
@@ -211,7 +217,8 @@
 
 /* ---------- card file ---------- */
 .dc-cards, .dc-disk { max-height: 100%; }
-.dc-cards { width: min(100%, 600px); display: grid; gap: 18px; padding: 28px 24px 24px; }
+.dc-cards { width: min(100%, 600px); padding: 28px 24px 24px; display: flex; }
+.dc-cardsin { flex: 1; min-width: 0; min-height: 0; display: grid; grid-auto-rows: max-content; gap: 18px; }
 .dc-cards form { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; }
 .dc-cards input { height: 40px; padding: 0 12px; border: 1px solid var(--ink); background: var(--blue); color: #fff; }
 .dc-cards input::placeholder { color: #93a4ee; opacity: 1; }
@@ -261,6 +268,10 @@
 }
 @container dc (max-width: 800px) and (min-width: 600.1px) {
   .dc-work:not(.is-wide) .dc-more b { display: none; }
+  .dc-manual { grid-template-columns: 20ch minmax(0, 1fr); gap: 12px; padding: 18px 8px 8px 10px; }
+  .dc-index { padding: 2px 6px 2px 2px; }
+  .dc-index button { padding: 3px 4px; }
+  .dc-veil { padding: 16px 16px 16px 10px; }
   .dc-tools { gap: 6px; padding: 0 6px; }
   .dc-wipe { display: none; }
   .dc-clear { display: block; }
@@ -286,7 +297,14 @@
   .dc-btn { min-height: 38px; }
   .dc-work .dc-editor.is-settled .cm-scroller { max-height: max(80px, 100cqh - 520px); }
   .dc-work.has-reply .dc-editor.is-settled .cm-scroller { max-height: 80px; }
-  .dc-below { bottom: 50px; }
+  .dc-work .dc-editor.is-settled.is-more .cm-scroller { max-height: max(54px, 100cqh - 546px); }
+  .dc-work.has-reply .dc-editor.is-settled.is-more .cm-scroller { max-height: 54px; }
+  .dc-below { margin-right: 4px; }
+  .dc-key.is-none { display: none; }
+  .dc-says.is-empty { padding: 20px 9px 16px; }
+  .dc-waiting { flex-wrap: wrap; padding: 6px 14px 9px; }
+  .dc-waiting > span { flex: 1; }
+  .dc-waiting .dc-btn { flex: 1 0 100%; }
   .dc-ask .dc-tools { position: static; gap: 9px; padding: 6px 0 0; }
   .dc-keys { height: 48px; padding: 0 2px; }
   .dc-key { padding: 5px 2px; }
@@ -312,12 +330,35 @@
   .dc-more span { display: none; }
   .dc-more[aria-label] { font-style: normal; }
 }
+/* The card file scrolls inside its own box when the screen is low. */
+@container dc (max-height: 600px) {
+  .dc-cardsin { overflow: auto; margin: 0 -9px; padding: 0 9px 6px; }
+  .dc-cardsin:has(.is-breaking) { overflow: hidden; }
+  /* The question about the crowns comes first; another card can still be asked for below. */
+  .is-sealed .dc-ask-card { order: 3; }
+}
+@container dc (max-width: 350px) {
+  #dc-code { width: calc(8ch + 8 * 3px + 20px); padding: 0 8px; font-size: 21px; letter-spacing: 3px; }
+  .dc-cards form { gap: 8px; }
+  .dc-cards form.dc-ask-sum { flex-wrap: nowrap; }
+  #dc-sum { width: 9ch; min-width: 0; padding: 0 8px; }
+}
 /* A telephone with its keyboard up. */
 @container dc (max-height: 470px) {
+  .dc-cards { padding: 18px 6px 8px; }
+  .dc-cardsin { gap: 10px; margin: 0; }
+  .dc-card { min-height: auto; }
+  .dc-veil { padding-top: 15px; padding-bottom: 10px; }
+  .dc-cards .dc-cardline { min-height: 0; padding: 4px 12px 3px; }
+  .dc-cards .dc-cardtext { padding: 4px 12px 6px; background-position: 0 4px; }
+  .dc-cards .dc-cardtext p { line-height: 24px; }
+  .dc-cards .dc-card.is-known .dc-cardtext { padding-bottom: 32px; }
+  .dc-seal { height: 24px; bottom: 4px; }
   .dc-right { overflow-y: auto; margin: -13px -14px -10px -6px; padding: 13px 14px 10px 6px; }
   .dc-result { flex: 0 0 auto; height: 280px; }
 }
 @media (pointer: coarse) { .dc-editor .cm-content { caret-color: auto; } }
 @media (prefers-reduced-motion: reduce) {
+  .dc { transition: none; }
   .dc *, .dc *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
