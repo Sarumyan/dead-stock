@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { BOOT } from '../story/machine';
 import { backToEditor, booted, calm } from './screen';
 
-/** Lines between blank lines belong together, so that a narrow screen can break them where it likes. */
+/** Lines between blank lines belong together. Only the name of the firm keeps a line to itself; the screen breaks the rest. */
 const parts = BOOT.reduce<{ line: string; i: number }[][]>((all, line, i) => {
   if (!line) all.push([]); else all[all.length - 1].push({ line, i });
   return all;

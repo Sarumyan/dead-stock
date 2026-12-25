@@ -8,7 +8,7 @@ import { draft, getOffice, history, outcome, save } from '../state';
 import { PLACEHOLDER } from '../story/machine';
 import { sound } from '../audio/sound';
 import { colours, complete, language } from './sql';
-import { dismiss, editor, recall, run, setHandle, settled } from './screen';
+import { backToEditor, bringTables, dismiss, editor, recall, run, setHandle, settled } from './screen';
 
 const setMark = StateEffect.define<{ from: number; to: number } | null>();
 const markField = StateField.define<DecorationSet>({
@@ -75,6 +75,7 @@ export function Editor() {
           EditorView.contentAttributes.of({ 'aria-label': 'Your question, in SQL', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
           EditorView.updateListener.of((u) => {
             if (settled.peek() && (u.docChanged || (u.selectionSet && u.transactions.some((tr) => tr.isUserEvent('select'))))) settled.value = false;
+            if ((u.focusChanged || u.docChanged) && u.view.hasFocus && !u.state.doc.toString().trim()) bringTables();
             if (!u.docChanged) return;
             draft.value = u.state.doc.toString();
             if (u.transactions.some((tr) => tr.isUserEvent('input.type') || tr.isUserEvent('delete'))) sound.play('key');
@@ -134,6 +135,7 @@ export function Editor() {
     return () => { stop(); size.disconnect(); setHandle(null); view.destroy(); };
   }, []);
 
+  const clear = () => { draft.value = ''; if (!dismiss()) backToEditor(); };
   const none = !history.value.length;
   return (
     <section class="dc-win dc-ask" aria-label="Question">
@@ -144,10 +146,11 @@ export function Editor() {
       )}
       <div class="dc-tools">
         <button type="button" class="dc-btn dc-btn-main" onClick={run} title="F2 or Ctrl+Enter">Run</button>
-        <button type="button" class="dc-btn" disabled={none} onClick={() => recall(-1)} title="Earlier question, Ctrl+Up" aria-label="Earlier question"><i class="dc-up" /><span>Earlier</span></button>
-        <button type="button" class="dc-btn" disabled={none} onClick={() => recall(1)} title="Later question, Ctrl+Down" aria-label="Later question"><i class="dc-down" /><span>Later</span></button>
-        <button type="button" class="dc-btn" disabled={!draft.value} onClick={() => { draft.value = ''; dismiss(); }}>Clear</button>
+        <button type="button" class="dc-btn" disabled={none} onClick={() => recall(-1)} title="Earlier question, Ctrl+Up" aria-label="Earlier question">Earlier</button>
+        <button type="button" class="dc-btn" disabled={none} onClick={() => recall(1)} title="Later question, Ctrl+Down" aria-label="Later question">Later</button>
+        <button type="button" class="dc-btn dc-wipe" disabled={!draft.value} onClick={clear}>Clear</button>
       </div>
+      {draft.value && <button type="button" class="dc-clear" onClick={clear} aria-label="Clear the question" title="Clear the question">{'\u00d7'}</button>}
     </section>
   );
 }

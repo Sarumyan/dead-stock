@@ -10,9 +10,9 @@ import { Answer } from './Answer';
 import { Manual } from './Manual';
 import { CardFile } from './CardFile';
 import { Disk, Floppy } from './Disk';
-import { attach, backToEditor, booted, broad, closePanel, dismiss, drawer, openCards, openDisk, openManual, panel, papersOut, reply, run, toggleWide, wants } from './screen';
+import { attach, backToEditor, booted, broad, closePanel, diskLeft, dismiss, drawer, openCards, openDisk, openManual, panel, papersOut, reply, run, toggleWide, unfold, wants, wishDisk } from './screen';
 
-export { closeWindows, openCards, openDisk, openManual } from './screen';
+export { closeWindows, diskHand, diskLeaves, openCards, openDisk, openManual } from './screen';
 
 /** The books are opened by somebody else; wait for them if they are late. */
 function useOffice() {
@@ -88,13 +88,14 @@ export function Computer() {
               <button type="button" class="dc-drawerbtn" aria-expanded={drawer.value} onClick={() => { drawer.value = !drawer.value; }}>Tables</button>
               <span class="dc-drivea">A: {hasDisk ? 'cards' : 'empty'}</span>
             </header>
-            {diskWaiting.value && (
+            {diskWaiting.value && !diskLeft.value && (
               <div class="dc-waiting" role="status">
                 <Floppy /><span>There is a floppy disk on the desk.</span>
-                <button type="button" class="dc-btn" onClick={openDisk}>Put it in drive A:</button>
+                <button type="button" class="dc-btn" onClick={wishDisk}>Put it in drive A:</button>
               </div>
             )}
             <div class={`dc-work${drawer.value ? ' is-drawer' : ''}${broad.value ? ' is-wide' : ''}${said ? ' has-reply' : ''}`}>
+              {broad.value && <button type="button" class="dc-strip" aria-expanded={false} aria-label="Tables, open the list" title="Open the list of tables" onClick={unfold}><span>Tables</span></button>}
               <Tables tables={office.tables()} />
               <div class="dc-right">
                 <Editor />
@@ -103,7 +104,9 @@ export function Computer() {
             </div>
             {said && (
               <p class={`dc-moll ${said.ok ? 'is-yes' : 'is-no'}`} role="status">
-                <b>{said.head}</b> {said.say}
+                {/* The sentence itself stands on the form. A telephone does not show both, so there it comes along. */}
+                <span class="dc-short"><b>{`B${said.place.slice(1)}`}</b>{!said.ok && ' See the form.'}</span>
+                <span class="dc-full"><b>{`Mrs Moll, ${said.place}`}</b> {said.say}</span>
               </p>
             )}
           </div>

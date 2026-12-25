@@ -30,11 +30,11 @@ export function Answer() {
         <div class="dc-rows">
           <span class="dc-count-all" role="status">{count(good.rows.length)}</span>
           {more && <button type="button" class="dc-more" onClick={more.go} aria-label={`${more.more} more columns to the right`}><i>+</i>{more.more}<span> more<b> column{more.more === 1 ? '' : 's'}</b></span></button>}
-          {!papersOut.value && <button type="button" class="dc-widen" onClick={toggleWide} aria-pressed={broad.value} title={broad.value ? 'Bring the tables back, F4' : 'Give the answer the whole width, F4'}>{broad.value ? 'Tables' : 'Wide'}</button>}
+          {!papersOut.value && <button type="button" class="dc-widen" onClick={toggleWide} aria-pressed={broad.value} title={broad.value ? 'Bring the tables back, F4' : 'Fold the tables away, F4'}>{broad.value ? 'Tables' : 'Wide'}</button>}
         </div>
       )}
       <div class="dc-stage">
-        {good ? <Grid key={`${good.sql}|${good.ms}|${good.rows.length}`} result={good} dim={!!failed} /> : !failed && <p class="dc-quiet"><span>{BOOT[3]} </span><span>{BOOT[4]}</span></p>}
+        {good ? <Grid key={`${good.sql}|${good.ms}|${good.rows.length}`} result={good} dim={!!failed} /> : !failed && <p class="dc-quiet">{BOOT[3]} {BOOT[4]}</p>}
         {failed && (
           <div class={`dc-box dc-says is-${failed.quip ?? 'error'}`} role="alert">
             <h3 class="dc-boxtitle">I. Dolk</h3>

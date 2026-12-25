@@ -12,7 +12,7 @@ export const Floppy = () => (
   </svg>
 );
 
-/** The disk goes in, the drive reads, the new table arrives. */
+/** The disk is in the slot of the machine. The drive reads, the new table arrives. */
 export function Disk() {
   const [n, setN] = useState(calm() ? BLOCKS : 0);
   const ok = useRef<HTMLButtonElement>(null);
@@ -22,7 +22,7 @@ export function Disk() {
   useEffect(() => {
     if (done) { insertDisk(); ok.current?.focus(); return; }
     // Uneven, as drives are.
-    const t = setTimeout(() => setN(n + 1), n === 0 ? 900 : [70, 130, 60, 210, 90][n % 5]);
+    const t = setTimeout(() => setN(n + 1), n === 0 ? 300 : [70, 130, 60, 210, 90][n % 5]);
     return () => clearTimeout(t);
   }, [n]);
 
@@ -30,7 +30,6 @@ export function Disk() {
   return (
     <div class="dc-box dc-disk" role="dialog" aria-modal="true" aria-label="Drive A">
       <h2 class="dc-boxtitle">Drive A:</h2>
-      <div class={`dc-drive${n > 0 ? ' is-in' : ''}`} aria-hidden="true"><Floppy /><span class="dc-slot" /><span class={`dc-led${done ? '' : ' is-on'}`} /></div>
       <div class="dc-bar" role="progressbar" aria-valuemin={0} aria-valuemax={BLOCKS} aria-valuenow={n} aria-label="Reading the disk">
         {Array.from({ length: BLOCKS }, (_, i) => <i key={i} class={i < n ? 'on' : ''} />)}
       </div>

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { TargetedKeyboardEvent } from 'preact';
 import type { TableInfo } from '../db/contract';
 import { disk, draft } from '../state';
-import { drawer, editor, panel } from './screen';
+import { bringTables, drawer, editor, panel } from './screen';
 
 export function Tables({ tables }: { tables: TableInfo[] }) {
   const [open, setOpen] = useState<string[]>(['orders']);
@@ -16,6 +16,7 @@ export function Tables({ tables }: { tables: TableInfo[] }) {
   useEffect(() => {
     if (!disk.value || hadDisk.current || panel.value !== 'none') return;
     hadDisk.current = true;
+    bringTables();
     setFresh(true);
     setOpen((o) => [...o.filter((x) => x !== 'orders'), 'index_cards']);
     setShown('index_cards');

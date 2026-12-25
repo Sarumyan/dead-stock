@@ -10,24 +10,42 @@ export const booted = signal(false);
 export const panel = signal<Panel>('none');
 /** On a narrow screen the tables hide behind a button. */
 export const drawer = signal(false);
-/** The answer has the whole width and the tables are put away. Remembered on this computer. */
+/** The list of tables folds into a strip when an answer needs the width. What the player decides with F4 wins,
+    until the next game. Remembered on this computer. */
+type Choice = 'fold' | 'open' | null;
 const WIDE = 'dead-stock-wide';
-const wasWide = () => { try { return localStorage.getItem(WIDE) === '1'; } catch { return false; } };
-export const wide = signal(wasWide());
-/** An open paper lies over the place of the tables, so then the wide view waits. The setting stays as it was. */
+const remembered = (): Choice => { try { const v = localStorage.getItem(WIDE); return v === 'fold' || v === 'open' ? v : null; } catch { return null; } };
+const choice = signal<Choice>(remembered());
+function choose(c: Choice) {
+  choice.value = c;
+  try { if (c) localStorage.setItem(WIDE, c); else localStorage.removeItem(WIDE); } catch { /* then only until the page closes */ }
+}
+const byItself = signal(false);
+const folded = computed(() => choice.value === 'fold' || (!choice.value && byItself.value));
+/** An open paper lies over the place of the tables, so then the strip waits. */
 export const papersOut = computed(() => openPapers.value.length > 0);
-export const broad = computed(() => wide.value && !papersOut.value);
+export const broad = computed(() => folded.value && !papersOut.value);
+/** The focus must not stay in a list that has just gone. */
+const leaveTables = () => { if (folded.value && document.activeElement?.closest('.dc-tables')) backToEditor(); };
 export function toggleWide() {
   if (papersOut.value) return;
-  wide.value = !wide.value;
-  try { localStorage.setItem(WIDE, wide.value ? '1' : '0'); } catch { /* then only until the page closes */ }
-  // The focus may have been in the pane that has just gone, or on a button that has changed.
-  if (wide.value && document.activeElement?.closest('.dc-tables')) backToEditor();
+  choose(folded.value ? 'open' : 'fold');
+  leaveTables();
+}
+/** An answer wants more width than it has. */
+export function makeRoom() { byItself.value = true; leaveTables(); }
+/** A question begins: the names are needed again. */
+export function bringTables() { byItself.value = false; }
+/** The strip has been pressed. */
+export function unfold() {
+  byItself.value = false;
+  if (choice.value === 'fold') choose(null);
+  setTimeout(() => document.querySelector<HTMLElement>('.dc-tree [tabindex="0"]')?.focus());
 }
 /** The question has been asked and nobody is working on it: a long one gives some of its room to the rows. */
 export const settled = signal(false);
 /** Mrs Moll's answer to the last attachment, kept while the same result is on the screen. */
-export const reply = signal<(Verdict & { head: string; of: QueryOutcome }) | null>(null);
+export const reply = signal<(Verdict & { place: string; of: QueryOutcome }) | null>(null);
 /** Columns that lie to the right of the visible part, and the way there. */
 export const beyond = signal<{ more: number; go(): void } | null>(null);
 /** The last real answer, so that an error does not take it away. */
@@ -126,10 +144,10 @@ export function attach() {
   sound.play('attach');
   // Box 8 has two places. It is filled when both are.
   const whole = b.slots.every((s) => exhibits.value[slotKey(b.id, s.id)]);
-  const head = !v.ok ? `box ${b.number}: not yet.`
+  const place = !v.ok ? `box ${b.number}: not yet.`
     : whole || !slot ? `box ${b.number}: filled.`
     : `box ${b.number}, ${slot.label[0].toLowerCase()}${slot.label.slice(1)}: accepted.`;
-  reply.value = { ...v, head: `Mrs Moll, ${head}`, of: o };
+  reply.value = { ...v, place, of: o };
 }
 
 /** Puts a ready question in the editor. What stood there is kept among the earlier ones. */
@@ -160,8 +178,16 @@ export function openCards() {
 export function openDisk() {
   if (!diskWaiting.value) return;
   booted.value = true;
+  diskLeft.value = true;
   panel.value = 'disk';
 }
+/** The disk is on its way: nothing on the screen may say that it lies on the desk. */
+export const diskLeft = signal(false);
+export const diskLeaves = () => { diskLeft.value = true; };
+let slotHand: (() => void) | null = null;
+/** The room tells how a hand puts the disk into the real slot. */
+export const diskHand = (f: (() => void) | null) => { slotHand = f; };
+export const wishDisk = () => { if (slotHand) slotHand(); else openDisk(); };
 export function closePanel() {
   panel.value = 'none';
   backToEditor();
@@ -174,6 +200,14 @@ export function closeWindows() {
 }
 // The letter has come out of the card file: the file has done its work.
 effect(() => { if ((offer.value === 'true' || act.value === 'epilogue') && panel.peek() === 'cards') closeWindows(); });
+
+/** Beside her last letter the screen is quiet: no old question, no old answer. */
+let letter = false;
+effect(() => {
+  const now = offer.value === 'true';
+  if (now && !letter) { draft.value = ''; outcome.value = null; place = null; unsent = ''; byItself.value = false; }
+  letter = now;
+});
 
 /** The manual follows the form: a new box turns it to the page that helps there. */
 let lastBox = current.peek();
@@ -195,5 +229,8 @@ effect(() => { void draft.value; if (reply.peek()?.ok) reply.value = null; });
 // A new game, also one begun from the last page of the old one: nothing asked and nothing received yet.
 effect(() => {
   if (act.value !== 'title' && (mailLog.value.length || history.value.length)) return;
+  // The page also stands on the title before an old game goes on, and that game keeps its choice.
+  if (act.value !== 'title') choose(null);
+  byItself.value = false; diskLeft.value = false;
   booted.value = false; closeWindows(); reply.value = null; settled.value = false; place = null; unsent = ''; wanted = false;
 });

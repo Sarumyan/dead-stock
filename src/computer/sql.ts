@@ -1,10 +1,17 @@
 /* SQL for the editor and the manual: colours, and completion that knows only what exists now. */
-import { SQLite, sql } from '@codemirror/lang-sql';
+import { SQLDialect, SQLite, sql } from '@codemirror/lang-sql';
 import { highlightTree, tagHighlighter, tags as t } from '@lezer/highlight';
 import type { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete';
 import { disk, getOffice } from '../state';
 
-export const language = () => sql({ dialect: SQLite });
+/** Only the words that make a question. The full list also colours role, name and the like, which are columns here. */
+const books = SQLDialect.define({
+  ...SQLite.spec,
+  keywords: 'select distinct all from where and or not in like glob escape between is isnull notnull join left right full inner outer cross natural on using as group by having order asc desc limit offset union except intersect case when then else end with recursive exists collate nocase cast over partition values insert into update set delete drop create alter table',
+  types: 'integer real text',
+  builtin: '',
+});
+export const language = () => sql({ dialect: books });
 
 export const colours = tagHighlighter([
   { tag: [t.keyword, t.operatorKeyword, t.modifier], class: 'dc-s-key' },
@@ -17,7 +24,7 @@ export const colours = tagHighlighter([
 export function pieces(code: string): { text: string; cls: string }[] {
   const out: { text: string; cls: string }[] = [];
   let at = 0;
-  highlightTree(SQLite.language.parser.parse(code), colours, (from, to, cls) => {
+  highlightTree(books.language.parser.parse(code), colours, (from, to, cls) => {
     if (from > at) out.push({ text: code.slice(at, from), cls: '' });
     out.push({ text: code.slice(from, to), cls });
     at = to;
