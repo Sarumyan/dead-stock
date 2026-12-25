@@ -91,12 +91,12 @@ export const CARD_FILE = {
   ],
   sealedWrong: 'No. If you guessed, go back. If you counted, count again.',
   /** 231,000 and the seminar on top. */
-  sealedSeminar: 'You have counted the seminar as well. That was only cheek. The walnut, please.',
+  sealedSeminar: 'You have counted the seminar as well. That was only a bad habit. The walnut, please.',
   open: 'Yes.',
   /** Under the opened seal. */
   filed: 'Filed 30 November 1998, 15:50.',
   /** Right card, but Form 9 is not there yet. */
-  early: 'There is a card, and it is sealed. Fill in the boxes before this one. One thing at a time.',
+  early: 'The walnut is a long story. Fill in the boxes before this one. One thing at a time.',
 };
 
 /** The manual, F1. Written for Mr Sorn. */

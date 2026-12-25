@@ -251,3 +251,27 @@ describe('starting again', () => {
     }
   });
 });
+
+describe('what the third tester found', () => {
+  it('a letter that the story has overtaken does not arrive after the ending', async () => {
+    const s = await page(spare);
+    s.start();
+    s.pipe.value = []; s.current.value = 10; s.act.value = 'two';
+    s.send('afterB9', 'afterB10');
+    s.tryCard('WA-00-CH');
+    expect(s.breakSeal('231000')).toBe(true);
+    expect(s.pipe.value.map((m) => m.id)).toEqual(['afterCard']);
+    expect(s.mailLog.value.map((m) => m.id)).toEqual(['afterB9', 'afterB10']);
+    expect(s.papers.value).toEqual(expect.arrayContaining(['watchman', 'locksmith', 'hospital', 'letter']));
+    s.signTrue('walnut', 'casimir');
+    expect(s.pipe.value.map((m) => m.id)).toEqual(['casimirLast']);
+  });
+  it('before its box, a guessed card proves nothing about anybody', async () => {
+    const s = await page(spare);
+    s.start();
+    s.current.value = 7;
+    const says = ['CH', 'ID', 'PS', 'RK', 'OT', 'VH', 'XX'].map((who) => { s.tryCard(`WA-00-${who}`); return s.cardReply.value!.say.join(' '); });
+    expect(new Set(says)).toEqual(new Set([CARD_FILE.early]));
+    expect(s.cardReply.value!.sealed).toBe(false);
+  });
+});

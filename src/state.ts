@@ -73,6 +73,15 @@ export function send(...ids: string[]) {
   pipe.value = [...pipe.value, ...ids.map((i) => MAIL[i]).filter((m) => !mailLog.value.some((l) => l.id === m.id) && !pipe.value.some((l) => l.id === m.id))];
 }
 
+/** Unread letters that the story has overtaken go straight to the old messages. Their papers still land on the desk. */
+function overtaken(stale: (m: Mail) => boolean) {
+  const gone = pipe.value.filter(stale);
+  if (!gone.length) return;
+  pipe.value = pipe.value.filter((m) => !stale(m));
+  mailLog.value = [...mailLog.value, ...gone];
+  for (const m of gone) for (const p of m.papers ?? []) papers.value = add(papers.value, p);
+}
+
 /** The player opens the capsule that has arrived. Its papers land on the desk. */
 export function openMail(): Mail | undefined {
   const [m, ...rest] = pipe.value;
@@ -128,6 +137,7 @@ function fill(b: BoxId, slot: string, e: Exhibit) {
   const spec = boxById(b);
   if (spec.slots.every((s) => exhibits.value[slotKey(b, s.id)])) {
     current.value++;
+    if (b === 'b11') overtaken(() => true);
     send(...(AFTER_BOX[b] ?? []));
     if (b === 'b6') offer.value = 'false';
     if (b === 'b11') { papers.value = add(papers.value, 'letter'); openPaper('letter'); offer.value = 'true'; }
@@ -189,8 +199,10 @@ export function tryCard(raw: string) {
   const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^([A-Z]{2})(\d{2})([A-Z]{2})$/, '$1-$2-$3');
   const say = (...s: string[]) => { cardReply.value = { code, say: s, sealed: false, open: false }; };
   if (!/^[A-Z]{2}-\d{2}-[A-Z]{2}$/.test(code)) return say(CARD_FILE.shape);
+  // Before its box, every walnut card gets the same answer, so that a guess proves nothing.
+  if (code.startsWith('WA-00-') && box.value && box.value.id !== 'b11') return say(CARD_FILE.early);
   if (code === CARD) {
-    if (box.value?.id !== 'b11') return allFilled.value ? say(CARD_FILE.open) : say(CARD_FILE.early);
+    if (allFilled.value) return say(CARD_FILE.open);
     cardReply.value = { code, say: CARD_FILE.sealed, sealed: true, open: false };
     return;
   }
@@ -268,6 +280,7 @@ export function signTrue(cause: string, person: string): Verdict {
       offer.value = 'none';
       if (!Object.keys(hints.value).length) reward('ownHand');
       act.value = 'epilogue';
+      overtaken(() => true);
       openPapers.value = [];
       send('casimirLast');
     }

@@ -97,7 +97,8 @@ export const MAIL: Record<string, Mail> = {
   afterB10: {
     id: 'afterB10', from: 'moll',
     text: [
-      'We know who. I would like to hear it from the one person who worked it out before us.',
+      'We know who. The fire was on the Monday evening. On the Tuesday, at eight, they were going to count the stock, also behind the tarpaulin. So we know why.',
+      'I would like to hear it from the one person who worked it out before us.',
       'She left something behind. She would not have made it easy, and she would not have made it unfair.',
     ],
   },
@@ -111,8 +112,8 @@ export const MAIL: Record<string, Mail> = {
   casimirLast: {
     id: 'casimirLast', from: 'casimir',
     text: [
-      'Wow. Okay. A lot to take on board!',
-      'Two gentlemen have just come in, so I\u2019ll have to love you and leave you. They\u2019re really more facts people.',
+      'Wow. Okay. So many facts!',
+      'Two gentlemen have just come in, so I\u2019ll have to run. They would like some more.',
     ],
   },
 };

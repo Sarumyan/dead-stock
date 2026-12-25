@@ -73,7 +73,7 @@ export const BOXES: Box[] = [
   {
     id: 'b6', number: 6,
     question: 'Who ordered it?',
-    note: 'Every order has a desk. Every desk has a name in the staff table. Put the name beside the orders.',
+    note: 'The orders only know the desk. I would like a name beside each of the five.',
     slots: [{ id: 'main', kind: 'result', label: 'A name' }],
     manual: 'joining',
     hints: [
@@ -136,7 +136,7 @@ export const BOXES: Box[] = [
       'The lock shrieked. The locksmith\u2019s bill says which of the three keys does that. Then ask where that key was in November.',
       'It is Mr Viktor Halvet\u2019s old key, and he was in hospital. The hospital wrote down who came to fetch it. Attach the hospital\u2019s letter.',
     ],
-    finding: 'The old key. Handed to the nephew on 12 November, to water the plants.',
+    finding: 'The old key. Handed to the nephew on 12 November, to water the plants. The fire came the evening before the stock count.',
   },
   {
     id: 'b11', number: 11,
