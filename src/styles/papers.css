@@ -2,6 +2,8 @@
 .small { position: absolute; transform-origin: 50% 50%; }
 .small-turn { position: absolute; inset: 0; transform: rotate(var(--r)); transition: transform .28s var(--ease), opacity .2s; }
 .small-paper { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+/* So small, two lines of a heavy headline would run into each other. */
+.small .pp-clipping h1 { line-height: 1.24; }
 .small-shadow { position: absolute; inset: 2px; background: rgba(1,14,16,.62); filter: blur(4px); transform: translate(var(--sx), var(--sy)); }
 .small:hover .small-turn, .small:focus-visible .small-turn { transform: translateY(-7px) rotate(calc(var(--r) * .4)) scale(1.05); }
 .small:hover, [data-by=keys] .small:focus-visible { z-index: 90 !important; }

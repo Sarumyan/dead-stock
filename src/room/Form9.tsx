@@ -63,7 +63,10 @@ export function Form9() {
     el.style.maxHeight = '';
     const over = el.scrollHeight - el.clientHeight, rows = [...el.children] as HTMLElement[], base = rows[0]?.offsetTop ?? 0;
     const first = over > 1 ? rows.find((r) => r.offsetTop - base >= over) : undefined;
+    const moll = fresh?.querySelector<HTMLElement>('.moll');
     if (first) el.style.maxHeight = `${el.scrollHeight - (first.offsetTop - base)}px`;
+    /* No room for all of it: it ends after what she says, not in the middle of a line. */
+    else if (over > 1 && fresh && moll && geo.peek().form.h < 640) el.style.maxHeight = `${Math.ceil(moll.getBoundingClientRect().bottom - fresh.getBoundingClientRect().top) + 12}px`;
     el.scrollTop = fresh && !first ? fresh.offsetTop - base : el.scrollHeight;
     /* What she says is often the best line of the box, so it is never left below the edge. */
     const said = fresh?.querySelector('.moll')?.getBoundingClientRect(), seen = el.getBoundingClientRect();

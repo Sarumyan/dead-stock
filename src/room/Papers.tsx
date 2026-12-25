@@ -130,7 +130,7 @@ function Held({ id }: { id: PaperId }) {
   /* A paper is never made so small that it cannot be read. If it does not fit then, it hangs over the edge of the
      desk and is pushed up while reading. On a phone it is shown whole first, and a tap brings it closer. */
   const wide = g.read.w / m.width, high = g.read.h / m.height;
-  const s = g.phone ? (near ? Math.max(wide, Math.min(1, g.vw / (m.width * 0.88))) : Math.min(wide, high < 0.6 ? wide : high, 1.12))
+  const s = g.phone ? (near ? Math.max(wide, Math.min(1, g.vw / (m.width * 0.92))) : Math.min(wide, high < 0.6 ? wide : high, 1.12))
     : Math.min(wide, high < 0.92 ? 1 : high, g.vw > 1700 ? 1.3 : 1.12);
   const long = m.height * s > g.read.h + 12;
   const w = m.width * s, h = m.height * s;
