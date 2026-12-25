@@ -56,10 +56,11 @@ export const bennoBusy = signal(false);
 /** Post that the story is waiting for goes before everything that has not been read yet. */
 const FIRST = ['afterB6', 'thump', 'reopened', 'mollSigned', 'afterCard', 'casimirLast'];
 const rank = (m: Mail) => { const i = FIRST.indexOf(m.id); return i < 0 ? FIRST.length : i; };
+const inOrder = (list: Mail[]) => [...list].sort((a, b) => rank(a) - rank(b));
 function watchOrder() {
   effect(() => {
     const now = pipe.value;
-    const want = [...now].sort((a, b) => rank(a) - rank(b));
+    const want = inOrder(now);
     if (want.some((m, i) => m !== now[i])) pipe.value = want;
   });
   /* An older capsule goes back up to make room for her, or for Benno's answer. It comes again afterwards.
@@ -220,6 +221,8 @@ export function lightAgain() {
   sound.ambience(true);
   batch(() => {
     interrupt();
+    /* Whatever else is waiting: what thumped was Benno. */
+    pipe.value = inOrder(pipe.value);
     lampOn.value = false;
     capsule.value = nextPost.value;
     tab.value = 'form';
