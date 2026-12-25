@@ -30,7 +30,8 @@ export const outcome = signal<QueryOutcome | null>(null);
 export const history = signal<string[]>([]);
 export const draft = signal('');
 export const verdict = signal<Spoken | null>(null);
-export const hints = signal<Partial<Record<BoxId, number>>>({});
+/** Notes from Benno, by benno.key. */
+export const hints = signal<Record<string, number>>({});
 export const rewards = signal<RewardId[]>([]);
 export const newReward = signal<RewardId | null>(null);
 export const offer = signal<Offer>('none');
@@ -184,12 +185,21 @@ export function attachPaper(p: PaperId): Verdict | null {
   return v;
 }
 
+/** What Benno would talk about now. He does not go on about the half that is done. */
+export const benno = computed(() => {
+  const b = box.value;
+  if (!b) return null;
+  const open = b.slots.filter((s) => !exhibits.value[slotKey(b.id, s.id)]);
+  const own = b.slots.length > 1 && open.length === 1 ? b.hintsFor?.[open[0].id] : undefined;
+  return own ? { key: slotKey(b.id, open[0].id), hints: own } : { key: b.id as string, hints: b.hints };
+});
+
 /** Sends a tube to Benno. Returns the hint, or null when there is nothing to ask. */
 export function askBenno(): string | null {
-  if (blocked()) return null;
-  const b = box.value;
-  const n = Math.min((hints.value[b.id] ?? 0) + 1, 3);
-  hints.value = { ...hints.value, [b.id]: n };
+  if (blocked() || !benno.value) return null;
+  const b = benno.value;
+  const n = Math.min((hints.value[b.key] ?? 0) + 1, 3);
+  hints.value = { ...hints.value, [b.key]: n };
   save();
   return b.hints[n - 1];
 }

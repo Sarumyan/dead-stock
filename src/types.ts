@@ -76,6 +76,8 @@ export interface Box {
   manual: string;
   /** Benno's three hints, gentle to nearly complete. */
   hints: [string, string, string];
+  /** In a box with two slots: what he says when only this slot is still empty. */
+  hintsFor?: Record<string, [string, string, string]>;
   /** What the form shows once the box is filled. */
   finding: string;
 }

@@ -107,7 +107,7 @@ export const MANUAL: ManualPage[] = [
     text: [
       'Say what you want to see, where it is kept, and which ones.',
       'The star means every column. After WHERE you say which rows. Words go in single quotes. Numbers do not.',
-      'You can have two conditions with AND between them.',
+      'You can have two conditions with AND between them. Besides = there is > for more and < for less.',
     ],
     example: "SELECT * FROM orders\nWHERE item = 'Dog biscuits' AND pieces > 5",
     margin: 'Pauli: this is really all there is to it. The rest is only more of it.',
@@ -118,7 +118,7 @@ export const MANUAL: ManualPage[] = [
       'ORDER BY sorts the answer. DESC turns it upside down, so the largest or the latest comes first.',
       'LIMIT 10 gives you the first ten and lets you go to lunch.',
     ],
-    example: 'SELECT ordered_on, item, pieces * unit_price AS crowns\nFROM orders\nORDER BY crowns DESC\nLIMIT 10',
+    example: 'SELECT ordered_on, item, pieces * unit_price AS crowns\nFROM orders\nWHERE pieces * unit_price > 2000\nORDER BY crowns DESC\nLIMIT 10',
     margin: 'You may do sums in the first line, and name them with AS. You may do them after WHERE, too.',
   },
   {
@@ -170,6 +170,7 @@ export const MANUAL: ManualPage[] = [
     text: [
       'Each order has a card. Two letters for the goods, two figures for the weight, then the person.',
       'SUBSTR(card, -2) takes the last two letters.',
+      'A card does not say the desk. The order does. See \u201cTwo tables at once\u201d.',
       'If an order has no card, I had a reason.',
     ],
     example: 'SELECT card, SUBSTR(card, -2) AS person, filed_on\nFROM index_cards\nWHERE card LIKE \'BR%\'\nORDER BY filed_on',

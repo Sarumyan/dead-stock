@@ -275,3 +275,18 @@ describe('what the third tester found', () => {
     expect(s.cardReply.value!.sealed).toBe(false);
   });
 });
+
+describe('Benno in a box with two halves', () => {
+  it('talks only about the half that is still empty', async () => {
+    const s = await page(spare);
+    s.start();
+    s.current.value = 7; s.act.value = 'two';
+    expect(s.askBenno()).toContain('desks get moved');
+    s.papers.value = [...s.papers.value, 'notice']; s.sawBack('notice');
+    expect(s.attachPaper('notice')?.ok).toBe(true);
+    s.insertDisk();
+    expect([s.askBenno(), s.askBenno(), s.askBenno()].join(' ')).not.toContain('radiator');
+    const last = s.askBenno()!;
+    result(s, last.slice(0, last.indexOf('. Read')), 'b8');
+  });
+});

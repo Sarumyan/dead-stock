@@ -23,7 +23,7 @@ export const BOXES: Box[] = [
     question: 'Did it arrive?',
     note: 'Every lorry is weighed coming in full and going out empty. The difference is the goods.',
     slots: [{ id: 'main', kind: 'result', label: 'The weights' }],
-    manual: 'joining',
+    manual: 'asking',
     hints: [
       'Olle at the gate weighed everything that moved. His numbers are in weighbridge. They let me have a weighbridge once. It was bathroom scales.',
       'The weighbridge table has an order_no column, so you can look up the slip for the walnut order. Compare kg_in with kg_out.',
@@ -36,7 +36,7 @@ export const BOXES: Box[] = [
     question: 'What weighs thirty-one kilos?',
     note: 'Something was in that lorry. It was not walnut. The answer is on one of the papers.',
     slots: [{ id: 'main', kind: 'paper', label: 'A paper' }],
-    manual: 'likeness',
+    manual: 'paper',
     hints: [
       'Read Olle\u2019s remark on the slip. Olle does not waste words, so each one is worth having.',
       '\u201cDirector on board.\u201d But the firm had partners, not directors. So who is Director? I looked at every paper in the box before I understood.',
@@ -110,6 +110,18 @@ export const BOXES: Box[] = [
       'Hold the stock-count notice up to the lamp. Then look at index_cards: every card ends in somebody\u2019s initials. Whose initials are on the orders from desk C?',
       'On paper: the back of the stock-count notice. In the books: SELECT card, ordered_on FROM index_cards JOIN orders ON orders.order_no = index_cards.order_no WHERE desk = \'C\' ORDER BY ordered_on. Read the last two letters as you go down.',
     ],
+    hintsFor: {
+      books: [
+        'You have the paper half, so now the books. The floppy disk brought a new table, index_cards, and every card ends in somebody\u2019s initials. But a card does not know its desk. The orders know the desk.',
+        'Introduce them to each other, as you did with the staff. Both have an order_no. The manual has it under \u201cTwo tables at once\u201d. Then keep only desk C, and read the last two letters.',
+        'SELECT card, ordered_on FROM index_cards JOIN orders ON orders.order_no = index_cards.order_no WHERE desk = \'C\' ORDER BY ordered_on. Read the last two letters as you go down. I read them aloud.',
+      ],
+      paper: [
+        'You have the books, so now the paper half. Miss Dolk never wasted the back of a sheet.',
+        'It is one of the papers from behind the radiator. Hold the stock-count notice up to the lamp.',
+        'The back of the stock-count notice. Turn it over, and then attach it.',
+      ],
+    },
     finding: 'Casimir Halvet, until Friday 20 November. Miss Dolk had it for the last week.',
   },
   {
@@ -317,7 +329,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
         return yes('Desk C, and paid into his account, month after month. I had not thought of the lunches.');
       }
       const bareCH = cells(r).some((c) => typeof c === 'string' && (/-CH$/.test(c) || c === 'CH'));
-      if (bareCH) return no('His initials, yes. Now show me that they belong to desk C.');
+      if (bareCH) return no('His initials, yes. But the cards do not know the desk. The orders do. Put them side by side.');
       if (r.rows.every((row) => row.some((c) => typeof c === 'string' && /peppermint/i.test(c)))) return no('The tea changes desks. I noticed that too, and I believe you. But tea is not a signature. The cards are.');
       if (hasText(r, /-ID$/)) return no('Those are her cards. Look at desk C before 23 November.');
       return no('That does not tell me who was sitting there. The cards end in initials. The orders have desks. They ought to meet.');
