@@ -186,14 +186,14 @@ describe('from the first evening to the epilogue', () => {
   });
 });
 
-describe('known problems in state.ts, reported to the lead', () => {
-  it('starting again on the same page should take the disk out', async () => {
+describe('starting again', () => {
+  it('on the same page takes the disk out', async () => {
     const s = await page();
     s.start(); s.insertDisk(); s.start();
     expect(s.disk.value).toBe(false);
     expect(s.getOffice()!.tables().map((t) => t.name)).not.toContain('index_cards');
   });
-  it('a browser that refuses storage should still be able to start', async () => {
+  it('works in a browser that refuses storage', async () => {
     const s = await page(spare);
     vi.stubGlobal('localStorage', { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); } });
     try { expect(() => s.start()).not.toThrow(); } finally {
