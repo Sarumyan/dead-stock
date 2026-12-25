@@ -110,7 +110,7 @@ export const BOXES: Box[] = [
       'Hold the stock-count notice up to the lamp. Then look at index_cards: every card ends in somebody\u2019s initials. Whose initials are on the orders from desk C?',
       'On paper: the back of the stock-count notice. In the books: SELECT card, ordered_on FROM index_cards JOIN orders ON orders.order_no = index_cards.order_no WHERE desk = \'C\' ORDER BY ordered_on. Read the last two letters as you go down.',
     ],
-    finding: 'Casimir Halvet, until Friday 20 November. Miss Dolk had it for six working days.',
+    finding: 'Casimir Halvet, until Friday 20 November. Miss Dolk had it for the last week.',
   },
   {
     id: 'b9', number: 9,
