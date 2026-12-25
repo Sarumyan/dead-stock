@@ -54,7 +54,7 @@ export const ERRORS = {
   many: 'One question at a time, please.',
   noFunction: 'I do not know how to $1. I know SUM, COUNT, MIN, MAX, AVG, ROUND, ABS, SUBSTR and a few more.',
   other: 'I cannot answer that. The machine says: $1.',
-  tooLong: 'That question has too many answers. Did you forget to say how the two tables meet?',
+  tooLong: 'That question has too many answers. Did you forget to say how the tables meet?',
 };
 
 export const EMPTY_RESULT = 'Nothing. That is also an answer.';
@@ -89,6 +89,8 @@ export const CARD_FILE = {
   ],
   sealedWrong: 'No. If you guessed, go back. If you counted, count again.',
   open: 'Yes.',
+  /** Under the opened seal. */
+  filed: 'Filed 30 November 1998, 15:50.',
   /** Right card, but Form 9 is not there yet. */
   early: 'There is a card, and it is sealed. Finish the boxes before this one first. One thing after the other.',
 };
