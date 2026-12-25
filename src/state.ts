@@ -206,6 +206,7 @@ export function tryCard(raw: string) {
 }
 
 export function breakSeal(raw: string): boolean {
+  if (box.value?.id !== 'b11' || !cardReply.value?.sealed) return false;
   const n = Number(raw.replace(/[^\d]/g, ''));
   if (n !== TOTAL) {
     cardReply.value = { code: CARD, say: [CARD_FILE.sealedWrong], sealed: true, open: false };
@@ -243,6 +244,7 @@ export function interrupt() {
   save();
 }
 export function signTrue(cause: string, person: string): Verdict {
+  if (offer.value !== 'true') return { ok: false, say: 'Not yet.' };
   const c = TRUE_CERT.causes.find((x) => x.id === cause);
   const p = TRUE_CERT.people.find((x) => x.id === person);
   let v: Verdict;

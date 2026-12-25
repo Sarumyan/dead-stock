@@ -48,6 +48,8 @@ export const ERRORS = {
   ambiguous: 'Both tables have a column called $1. Say which one you mean, for example orders.$1.',
   aggregateWhere: 'WHERE looks at one row at a time, so it cannot add up. Use HAVING after GROUP BY.',
   syntaxNear: 'I understood you as far as \u201c$1\u201d. Look just before it. It is usually a comma.',
+  typo: 'I do not know the word $1. Did you mean $2?',
+  start: 'A question begins with SELECT. I do not know what to do with $1.',
   incomplete: 'That stops in the middle. Is there a bracket or a quote you have not closed?',
   many: 'One question at a time, please.',
   noFunction: 'I do not know how to $1. I know SUM, COUNT, MIN, MAX, AVG, ROUND, ABS, SUBSTR and a few more.',
