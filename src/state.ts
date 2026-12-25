@@ -150,6 +150,7 @@ export function attachResult(): Verdict | null {
   batch(() => {
     speak(b.id, v);
     if (v.ok && slot) {
+      if (!/\bfrom\b/i.test(o.result.sql)) reward('byHeart');
       const small = { ...o.result, rows: o.result.rows.slice(0, 12) };
       fill(b.id, slot.id, { kind: 'result', sql: o.result.sql, result: small });
     }
@@ -211,7 +212,7 @@ export function breakSeal(raw: string): boolean {
   if (box.value?.id !== 'b11' || !cardReply.value?.sealed) return false;
   const n = Number(raw.replace(/[^\d]/g, ''));
   if (n !== TOTAL) {
-    cardReply.value = { code: CARD, say: [CARD_FILE.sealedWrong], sealed: true, open: false };
+    cardReply.value = { code: CARD, say: [n === TOTAL + 640 ? CARD_FILE.sealedSeminar : CARD_FILE.sealedWrong], sealed: true, open: false };
     return false;
   }
   batch(() => {

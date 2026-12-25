@@ -90,6 +90,8 @@ export const CARD_FILE = {
     'People guess. So one question first: how much did he take, in crowns?',
   ],
   sealedWrong: 'No. If you guessed, go back. If you counted, count again.',
+  /** 231,000 and the seminar on top. */
+  sealedSeminar: 'You have counted the seminar as well. That was only cheek. The walnut, please.',
   open: 'Yes.',
   /** Under the opened seal. */
   filed: 'Filed 30 November 1998, 15:50.',
