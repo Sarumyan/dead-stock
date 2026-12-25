@@ -155,3 +155,16 @@ describe('mistakes, in her words', () => {
     }
   });
 });
+
+describe('words from after her time', () => {
+  it.each([
+    ["SELECT s.name, x.order_no FROM staff s, LATERAL (SELECT order_no FROM orders WHERE desk=s.desk LIMIT 1) x", 'LATERAL'],
+    ['SELECT DISTINCT ON (desk) desk, order_no FROM orders', 'DISTINCT ON'],
+    ["SELECT ordered_on + interval '1 day' FROM orders", 'INTERVAL'],
+    ['SELECT * FROM generate_series(1,3)', 'GENERATE_SERIES'],
+  ])('%s', async (sql, word) => {
+    const o = (await openOffice()).run(sql);
+    expect(o.ok).toBe(false);
+    if (!o.ok) expect(o.message).toContain(`I do not know ${word}.`);
+  });
+});

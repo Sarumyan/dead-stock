@@ -248,6 +248,11 @@ export async function openOffice(): Promise<Office> {
       const verb = l.find((p) => is(p, 'DELETE', 'UPDATE', 'INSERT', 'REPLACE'));
       return { ok: false, message: FORGERY.find((f) => f.test.test(verb?.s ?? 'update'))!.say, raw, quip: 'forgery' };
     }
+    // Words from other, later databases
+    if (/syntax error|^no such (column|table): (interval|lateral|generate_series)/i.test(raw)) {
+      const i = l.findIndex((p, k) => p.kind === 'word' && (/^(lateral|interval|generate_series)$/i.test(p.s) || (is(p, 'DISTINCT') && is(l[next(l, k)], 'ON'))));
+      if (i >= 0) return no(fillIn(ERRORS.afterMyTime, is(l[i], 'DISTINCT') ? 'DISTINCT ON' : l[i].s.toUpperCase()), raw);
+    }
     const used = usedTables(l);
     const pattern = l.findIndex((p, i) => is(p, 'LIKE', '=') && /^(word|sign)$/.test(l[next(l, i)]?.kind ?? '') && unquotedPattern(l, next(l, i)));
     if (pattern >= 0 && /^no such column|syntax error|^incomplete/.test(raw)) return no(fillIn(ERRORS.noColumnQuote, unquotedPattern(l, next(l, pattern))), raw);
@@ -285,7 +290,7 @@ export async function openOffice(): Promise<Office> {
         if (table && visible.some((t) => t.name === table) && is(l[back(l, i)], 'FROM', 'JOIN', ',')) return no(fillIn(ERRORS.noTableNear, word, table), raw);
         const meant = KEYWORDS.find((k) => { const d = distance(word.toUpperCase(), k); return d > 0 && d <= (k.length > 4 ? 2 : 1) || (k.length === 4 && [...k].sort().join() === [...word.toUpperCase()].sort().join() && k !== word.toUpperCase()); });
         if (meant && MORE.typo) return no(fillIn(MORE.typo, word, meant), raw);
-        if (back(l, i) < 0 && MORE.start) return no(fillIn(MORE.start, word), raw);
+        if (back(l, i) < 0 && MORE.start && !/^(select|with)$/i.test(word)) return no(fillIn(MORE.start, word), raw);
       }
       return no(fillIn(ERRORS.syntaxNear, word), raw);
     }

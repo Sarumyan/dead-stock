@@ -1,5 +1,5 @@
 import { act, lampGreen, lampOn, openPapers, papers, seenPapers } from '../state';
-import { capsule, certificate, given, night, scene, tab, type Tab } from './flow';
+import { capsule, certificate, given, night, putOneAway, scene, tab, type Tab } from './flow';
 import { geo, px } from './geo';
 import { Lamp, Light, Radio } from './Lamp';
 import { Carried, Hands, Pile } from './Papers';
@@ -39,12 +39,18 @@ function Tabs() {
   );
 }
 
+/* A click beside a letter puts it away. Only the empty desk and the wall count: a paper may stay open while the player
+   types at the computer, and a drag that ends out here is not a click. */
+let pressed = false;
+const empty = (e: Event) => !!(e.target as Element).closest?.('.room');
+
 function Desk() {
   const g = geo.value;
   const busy = !!certificate.value || !!night.value || scene.value !== 'desk';
   return (
     <>
-      <main class={`stage ${g.phone ? `phone tab-${tab.value}` : ''} ${openPapers.value.includes('letter') ? 'hushed' : ''} ${lampOn.value ? 'lamp-on' : 'lamp-off'} ${lampGreen.value ? 'green-light' : ''}`} style={px({ width: g.vw, height: g.vh })} inert={busy}>
+      <main class={`stage ${g.phone ? `phone tab-${tab.value}` : ''} ${openPapers.value.includes('letter') ? 'hushed' : ''} ${lampOn.value ? 'lamp-on' : 'lamp-off'} ${lampGreen.value ? 'green-light' : ''}`} style={px({ width: g.vw, height: g.vh })} inert={busy}
+        onPointerDown={(e) => { pressed = e.button === 0 && empty(e); }} onClick={(e) => { if (pressed && empty(e)) putOneAway(); pressed = false; }}>
         <h1 class="sr">Dead Stock</h1>
         <Room />
         <div class="zone z-monitor"><MonitorShell /></div>

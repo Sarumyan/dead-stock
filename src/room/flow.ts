@@ -132,9 +132,12 @@ export function openCapsule() {
   if (m) reading.value = { list: [m], at: 0, fresh: true };
 }
 export function putMessageAway() {
-  if (!reading.value) return;
+  const r = reading.value;
+  if (!r) return;
   reading.value = null;
   sound.play('paper');
+  /* On a phone the papers that came with it lie on another page. */
+  if (r.fresh && r.list[r.at].papers?.length && geo.peek().phone) tab.value = 'papers';
 }
 
 /** Everything that can be read again: the post, and Benno's notes for this box. */
@@ -368,10 +371,16 @@ export function wire() {
     if (e.key !== 'Escape' || e.defaultPrevented || act.value === 'title') return;
     if (scene.value !== 'desk' || certificate.value) return;
     /* One press puts one thing away: the computer leaves a used Escape alone. */
-    if (reading.value) { e.preventDefault(); putMessageAway(); return; }
-    const top = openPapers.value[openPapers.value.length - 1];
-    if (top) { e.preventDefault(); putBack(top); }
+    if (putOneAway()) e.preventDefault();
   });
+}
+
+/** Puts the uppermost message or paper away, if there is one. Escape does it, and a click on the empty desk. */
+export function putOneAway(): boolean {
+  if (reading.value) { putMessageAway(); return true; }
+  const top = openPapers.value.filter((p) => !leaving.value[p]).pop();
+  if (top) putBack(top);
+  return !!top;
 }
 
 /* A paper can also be carried to the form. */

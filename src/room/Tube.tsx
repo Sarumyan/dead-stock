@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Mail, Sender } from '../types';
 import { FALSE_CERT } from '../story/endings';
 import { Sunrise } from '../papers/art';
-import { capsule, flying, nextPost, night, openCapsule, putMessageAway, reading, tab } from './flow';
+import { capsule, flying, nextPost, night, openCapsule, putMessageAway, reading } from './flow';
 import { geo, px } from './geo';
 import { sound } from '../audio/sound';
 
@@ -111,7 +111,7 @@ export function Message() {
           <Letter m={m} fresh={r.fresh}>
             <div class="message-bar">
               {r.list.length > 1 && <><button type="button" disabled={r.at === 0} onClick={() => go(-1)}>Earlier</button><button type="button" disabled={r.at === r.list.length - 1} onClick={() => go(1)}>Later</button></>}
-              <button ref={close} type="button" class="main" onClick={() => { const got = r.fresh && m.papers?.length; putMessageAway(); if (got && g.phone) tab.value = 'papers'; }}>Put away</button>
+              <button ref={close} type="button" class="main" onClick={putMessageAway}>Put away</button>
             </div>
           </Letter>
         </div>
