@@ -51,6 +51,10 @@ ol, ul { list-style: none; }
 .lit-night { background: linear-gradient(#9aadda, #8296ca 40%, #7388bd); }
 .lit-warm { background: radial-gradient(circle var(--far) at var(--lx) var(--ly), #fffaea 0, #fff1ce 10%, #fde3b0 22%, #e4cda2 36%, #cbbda4 53%, #beb5a4 70%, #9a9da0 100%); }
 .lit-green { background: radial-gradient(circle var(--far) at var(--lx) var(--ly), #fffdf0 0, #fdf6d2 10%, #edf0c2 22%, #cbd8ae 36%, #a9bfa4 53%, #9fb0a4 70%, #82959a 100%); }
+/* The first light of the green lamp opens from the bulb. The big picture takes over when it has arrived. */
+.light > .lit-green.late { transition-delay: .5s; }
+.light > .lit-open { inset: auto; width: 800px; height: 800px; will-change: transform; animation: opens .5s cubic-bezier(.3,0,.6,1) both; mask-image: radial-gradient(closest-side, #000 82%, transparent); background: radial-gradient(closest-side, #fffdf0 0, #fdf6d2 7.700%, #edf0c2 17%, #cbd8ae 27.700%, #a9bfa4 40.800%, #9fb0a4 53.800%, #82959a 77%); }
+@keyframes opens { from { transform: scale(.12); } to { transform: scale(var(--k)); } }
 .shine { z-index: 6; }
 .shine > div { position: absolute; transition: opacity .28s; }
 .shine-bulb { transform: translate(-50%, -30%); border-radius: 50%; background: radial-gradient(closest-side, #fff8dc, rgba(255,220,140,.75) 50%, transparent); }
@@ -71,10 +75,11 @@ ol, ul { list-style: none; }
 .lamp.on .knob { transform: translateX(10px); }
 .glassglow { opacity: 0; transition: opacity .28s; }
 .lamp.on .glassglow { opacity: 1; }
-.lamp-one { position: absolute; inset: 0; transition: opacity .5s; }
+.lamp-one { position: absolute; inset: 0; }
+.lamp.is-green .lamp-hit.foot { left: 33%; width: 36%; }
 .lamp.is-green .brass { opacity: 0; }
-.lamp.is-green .green { animation: arrive .7s both; }
-@keyframes arrive { from { opacity: 0; transform: translateY(-14px); } }
+
+
 
 .radio { position: absolute; pointer-events: auto; }
 .radio::before { content: ''; position: absolute; inset: -14px 0 -4px; }
@@ -96,19 +101,21 @@ ol, ul { list-style: none; }
 .screen { position: absolute; border-radius: 9px; overflow: hidden; background: #10195f; box-shadow: 0 0 0 3px #15161c, 0 0 26px rgba(70,100,255,.25); }
 .screen > :first-child { transition: opacity .25s; } .screen.dead { background: #05070f; } .screen.dead > :first-child { opacity: 0; }
 .screen-glass { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(120% 90% at 50% 45%, transparent 72%, rgba(3,6,30,.38)), linear-gradient(118deg, rgba(255,240,210,.06) 0 14%, transparent 15%); }
-.power { position: absolute; width: 11px; height: 7px; border-radius: 2px; background: #9cf28f; box-shadow: 0 0 9px #6fe26a; }
+.power { position: absolute; width: 11px; height: 7px; border-radius: 2px; background: #9cf28f; box-shadow: 0 0 9px #6fe26a; transition: opacity .25s; } .power.out { opacity: 0; }
 .knob-sound { position: absolute; white-space: nowrap; display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 8px 0 2px; font-size: 16px; color: #16130c; }
 .knob-sound i { position: relative; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(140deg, #efe8d6, #968d77); box-shadow: 0 1px 3px rgba(0,0,0,.55), inset 0 0 0 1px #7d745f; transition: transform .2s; transform: rotate(40deg); }
 .knob-sound i::after { content: ''; position: absolute; left: 11px; top: 2px; width: 2px; height: 9px; background: #38332a; }
 .knob-sound.off i { transform: rotate(-130deg); }
-/* With the lamp off the label needs a ground of its own to be read. */
-.knob-sound span { padding: 2px 6px; margin-left: -6px; border-radius: 3px; transition: background .28s, color .28s; }
-.lamp-off .knob-sound span { background: #15140f; color: #fff; text-shadow: none; }
-.tape { position: absolute; }
+/* In the dark the words are drawn once more above the shadow, see SoundLabel. */
+.knob-sound span { transition: opacity .28s; } .lamp-off:not(.phone) .knob-sound span { opacity: 0; }
+.sound-dark { position: absolute; height: 34px; line-height: 34px; white-space: nowrap; font-size: 16px; color: #dde3f2; opacity: 0; pointer-events: none; transition: opacity .28s; } .lamp-off .sound-dark { opacity: 1; }
+.tape { position: absolute; transform: translateY(-100%); }
 .tape p { display: flex; gap: 12px; align-items: baseline; min-height: 42px; padding: 9px 18px 7px; font: 700 18px/1.25 var(--form); color: var(--ink); background: linear-gradient(#f8efbd, #efe3a4); box-shadow: 0 2px 4px rgba(20,16,4,.5); transform: rotate(-.25deg); animation: strip .5s var(--ease); }
 .tape p::before, .tape p::after { content: ''; position: absolute; top: -5px; width: 58px; height: 22px; background: rgba(236,232,206,.62); box-shadow: 0 1px 1px rgba(0,0,0,.18); }
 .tape p::before { left: -24px; transform: rotate(-32deg); } .tape p::after { right: -24px; transform: rotate(30deg); }
 @media (max-width: 1400px) { .tape p { gap: 9px; padding: 9px 12px 7px; font-size: 17px; } }
+/* Only the longest questions need two lines, and then smaller ones. */
+.tape .long { gap: 8px; padding: 9px 12px 7px; font-size: 16px; line-height: 1.22; }
 .tape b { color: var(--violet); }
 @keyframes strip { from { opacity: 0; transform: translateY(-16px) rotate(-1.500deg); } }
 
@@ -129,31 +136,45 @@ ol, ul { list-style: none; }
 .tube { position: absolute; width: 0; height: 150px; transform-origin: 0 0; }
 .pipe { position: absolute; left: -130px; top: 0; width: 260px; height: 150px; overflow: visible; }
 .cradle { position: absolute; left: -92px; top: 124px; width: 184px; height: 34px; border-radius: 6px 6px 18px 18px; background: linear-gradient(#3c1a20, #6b2f35 45%, #40191d); box-shadow: 0 9px 14px rgba(0,12,16,.6), inset 0 5px 8px rgba(0,0,0,.6), 0 0 0 3px #b98a37, 0 0 0 4px #4b3310; }
-.chute { position: absolute; left: -90px; top: 72px; width: 180px; height: 100px; overflow: hidden; pointer-events: none; }
-.chute-in { position: absolute; left: 15px; top: 20px; width: 150px; }
-.capsule-svg { display: block; width: 150px; filter: drop-shadow(0 4px 4px rgba(0,8,10,.5)); }
+/* Seen from below: the capsule comes out in front of the far edge of the bell and behind the near one. */
+.chute { position: absolute; left: -90px; top: 0; width: 180px; height: 200px; pointer-events: none; clip-path: path('M0 200V44.5H37A53 6.8 0 0 1 143 44.5H180V200Z'); }
+.chute-in { position: absolute; left: 40px; top: 97px; width: 100px; }
+.capsule-svg { display: block; width: 100px; filter: drop-shadow(0 4px 4px rgba(0,8,10,.5)); }
 .rolled { fill: var(--bureau); } .rolled-lines { stroke: #6b6442; stroke-opacity: .5; fill: none; }
 .benno .rolled { fill: #efe3cd; } .casimir .rolled { fill: #fff; }
-/* The capsule touches the cradle when the thump is heard: 1.4 s, TUBE_ARRIVES_MS in the sound. */
+/* It falls out upright, lands on its end and tips over. It lies flat when the thump is heard: 1.4 s, TUBE_ARRIVES_MS in the sound. */
 .fly-in .pipe { animation: rattle .16s linear 9 alternate; }
-.fly-in .mover { animation: dropin .22s 1.180s cubic-bezier(.5,0,1,.6) both; }
-.landed .mover { animation: settle .3s both; }
+.fly-in .mover { animation: tips .4s 1s both linear; }
+.landed .mover { animation: settle .26s both; }
 @keyframes rattle { from { transform: translate(-1px, 0); } to { transform: translate(1.500px, 1px); } }
-@keyframes dropin { from { transform: translateY(-86px) rotate(3deg); } to { transform: translateY(5px) rotate(-2deg); } }
-@keyframes settle { 0% { transform: translateY(5px) rotate(-2deg); } 38% { transform: translateY(-9px) rotate(1deg); } 72% { transform: translateY(2px); } 100% { transform: none; } }
-.fly-out .mover { animation: sendup .55s cubic-bezier(.6,0,.9,.4) both; }
-@keyframes sendup { to { transform: translateY(-110px); } }
+@keyframes tips {
+  0% { transform: translateY(-134px) rotate(-90deg); animation-timing-function: cubic-bezier(.5,.1,1,.8); }
+  46%, 52% { transform: translateY(-29px) rotate(-90deg); }
+  68% { transform: translateY(-33px) rotate(-76deg); } 80% { transform: translateY(-32px) rotate(-54deg); } 90% { transform: translateY(-20px) rotate(-29deg); }
+  100% { transform: none; }
+}
+@keyframes settle { 0% { transform: none; } 35% { transform: translateY(-5px) rotate(-5deg); } 70% { transform: translateY(1px) rotate(1deg); } 100% { transform: none; } }
+.fly-out .mover { animation: rises .55s both linear; }
+@keyframes rises {
+  0% { transform: none; } 14% { transform: translateY(-20px) rotate(-29deg); } 26% { transform: translateY(-32px) rotate(-54deg); } 38% { transform: translateY(-33px) rotate(-78deg); }
+  48% { transform: translateY(-30px) rotate(-90deg); animation-timing-function: cubic-bezier(.6,0,.9,.4); } 100% { transform: translateY(-134px) rotate(-90deg); }
+}
 .capsule-hit { position: absolute; left: -96px; top: 78px; width: 192px; height: 84px; }
 .capsule-hit span { position: absolute; left: 50%; top: 82px; transform: translateX(-50%); white-space: nowrap; padding: 5px 13px; border-radius: 3px; background: #ffee9c; color: #1c1c10; font-weight: 700; font-size: 17px; box-shadow: 0 3px 6px rgba(0,10,14,.5); animation: tag .4s .5s both; }
 @keyframes tag { from { opacity: 0; transform: translate(-50%, -8px); } }
 
 /* ---------- tube messages ---------- */
 .message { position: absolute; }
-.message-clip { overflow: hidden; padding: 0 10px 26px; margin: 0 -10px; }
+.message-clip { overflow: hidden; padding: 0 16px 26px; margin: 0 -16px; }
 .message-slide { animation: slideout 1s .1s var(--ease) both; }
 .message-slide.plain { animation-duration: .35s; animation-delay: 0s; }
 @keyframes slideout { from { transform: translateY(-102%); } }
-.msg { position: relative; max-height: calc(var(--max) - 58px); overflow: auto; padding: 24px 28px 18px; color: var(--ink); box-shadow: 0 10px 22px rgba(0,12,16,.55); }
+.msg { position: relative; display: flex; flex-direction: column; max-height: calc(var(--max) - 40px); padding: 22px 24px 14px; color: var(--ink); box-shadow: 7px 12px 20px rgba(0,12,16,.55); }
+.msg-text { min-height: 0; overflow: auto; }
+.msg-foot { position: relative; z-index: 1; flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding-top: 8px; }
+/* The same light as on every paper in the hand. */
+.msg-light { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle 1100px at var(--px) var(--py), rgba(255,206,120,.2) 0, rgba(255,214,140,.04) 45%, rgba(8,22,44,.2) 100%); }
+.green-light .msg-light { background: radial-gradient(circle 1100px at var(--px) var(--py), rgba(222,244,150,.2) 0, rgba(200,236,150,.07) 45%, rgba(8,34,34,.2) 100%); } .lamp-off .msg-light { background: rgba(22,38,92,.42); }
 .msg p + p { margin-top: .75em; }
 .msg.moll, .msg.dolk, .msg.machine { background: linear-gradient(#f7eec0, #f0e4a9); font: 400 17px/1.38 var(--bureau-typed); -webkit-text-stroke: .28px; }
 .msg.moll::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: repeating-linear-gradient(90deg, #cdbf80 0 5px, transparent 5px 10px); }
@@ -161,17 +182,17 @@ ol, ul { list-style: none; }
 .msg.moll .sig { font: 400 27px/1.3 'Patrick Hand', cursive; color: #1d2b26; -webkit-text-stroke: 0; transform: rotate(-2deg); transform-origin: 0 50%; }
 .msg.benno { background: #ece0c8 linear-gradient(95deg, transparent 32%, rgba(120,84,40,.1) 33%, transparent 34%, transparent 66%, rgba(120,84,40,.1) 67%, transparent 68%); font: 700 20px/1.3 'Gaegu', 'Patrick Hand', cursive; color: #1f3358; clip-path: polygon(0 1.200%, 9% 0, 23% 1%, 41% .2%, 60% 1.200%, 82% 0, 100% 1%, 100% 100%, 0 100%); }
 .msg.benno .sig { font-size: 25px; transform: rotate(-2deg); transform-origin: 0 50%; }
-.radish { position: absolute; right: 24px; bottom: 12px; width: 44px; fill: none; stroke: #1f3358; stroke-width: 1.800; stroke-linejoin: round; stroke-linecap: round; }
+.radish { width: 38px; margin-right: auto; fill: none; stroke: #1f3358; stroke-width: 1.800; stroke-linejoin: round; stroke-linecap: round; }
 .msg.casimir { background: linear-gradient(112deg, #fff 0 40%, #eef3f8 47%, #fff 56%); font: 400 17px/1.45 'Jost', sans-serif; color: #26303b; }
-.msg.casimir .sig { font-weight: 600; color: #b8480f; }
-.rise { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-weight: 600; color: #b8480f; }
-.rise svg { width: 62px; } .rise path { fill: #ff9b3d; } .rise path:nth-child(2) { fill: #ffc53d; }
-.message-bar { display: flex; justify-content: flex-end; gap: 6px; padding-top: 8px; }
-.message-bar button, .hand button { min-height: 42px; padding: 0 15px; border-radius: 4px; background: #0f2c2d; color: #eef3e6; font-size: 17px; box-shadow: 0 0 0 1px #4d7a74, 0 4px 10px rgba(0,10,14,.45); transition: background .15s; }
-.message-bar button:hover:not(:disabled), .hand button:hover { background: #1f5552; }
-.message-bar button:disabled { opacity: .45; }
-.message-bar .main, .hand .main { background: var(--lamplight); color: #221c0c; box-shadow: 0 0 0 1px #a98439, 0 4px 10px rgba(0,10,14,.45); font-weight: 700; }
-.message-bar .main:hover, .hand .main:hover { background: #fff0c9 !important; }
+.msg.casimir .sig { font-weight: 600; font-size: 19px; color: #c0185f; }
+.rise { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-weight: 600; color: #007d84; }
+
+.message-bar { display: flex; gap: 6px; margin-left: auto; }
+.message-bar button, .hand button, .cert-buttons button { min-height: 42px; padding: 0 15px; border-radius: 4px; font-family: var(--print); -webkit-text-stroke: 0; background: #0f2c2d; color: #eef3e6; font-size: 17px; box-shadow: 0 0 0 1px #4d7a74, 0 4px 10px rgba(0,10,14,.45); transition: background .15s; }
+.message-bar button:hover:not(:disabled), .hand button:hover, .cert-buttons button:hover:not(:disabled) { background: #1f5552; }
+.message-bar button:disabled, .cert-buttons button:disabled { opacity: .45; }
+.message-bar .main, .hand .main, .cert-buttons .main { background: var(--lamplight); color: #221c0c; box-shadow: 0 0 0 1px #a98439, 0 4px 10px rgba(0,10,14,.45); font-weight: 700; }
+.message-bar .main:hover, .hand .main:hover, .cert-buttons .main:hover:not(:disabled) { background: #fff0c9 !important; }
 .crossed { position: relative; margin: 14px 0; padding: 12px 14px; border: 1.500px solid #6b6442; font: 700 17px/1.4 var(--form); }
 .crossed p + p { margin: 0; }
 .crossed i { position: absolute; left: 8px; right: 8px; height: 2.500px; background: #b3262b; transform: rotate(-1deg); transform-origin: 0 50%; animation: rule .5s 1.100s cubic-bezier(.5,0,.4,1) both; }

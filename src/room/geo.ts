@@ -15,6 +15,8 @@ export interface Geo {
   places: Place[];
   /** Where an opened paper is read. */
   read: Rect;
+  /** A paper held to the light begins here, so that the upper part of the shade looks out over it. */
+  hold: number;
   /** On the window sill. */
   radio: { x: number; w: number; foot: number };
   /** The bulb. */
@@ -65,7 +67,7 @@ export function measure(vw: number, vh: number): Geo {
       pile, places: divide([pile]),
       read: { x: 6, y: 8, w: vw - 12, h: h - 70 },
       radio: { x: 10, w: 80, foot: deskY - 5 },
-      lamp: { x: Math.round(vw * 0.4), y: 82, s: 0.72 },
+      lamp: { x: Math.round(vw * 0.4), y: 90, s: 0.72 }, hold: 81,
     };
   }
   const F = Math.round(clamp(312, vw * 0.2, 430));
@@ -77,7 +79,7 @@ export function measure(vw: number, vh: number): Geo {
   const screen = { x: monitor.x + 22, y: monitor.y + 58, w: monitor.w - 44, h: mh - 58 - 48 };
   const formY = deskY + 20;
   const s = clamp(0.72, vh / 1000, 1.2);
-  const lamp = { x: L - Math.round(clamp(176, L * 0.5, 300)), y: Math.round(114 * s), s };
+  const lamp = { x: L - Math.round(clamp(176, L * 0.5, 300)), y: Math.round(114 * s) + 8, s };
   /* The lamp stands at the back; papers lie in front of its foot. */
   const pileY = Math.round(lamp.y + 200 * s) + 6;
   const pile = { x: 12, y: pileY, w: L - 14, h: vh - pileY - 8 };
@@ -89,7 +91,7 @@ export function measure(vw: number, vh: number): Geo {
     tube: { x: L + M, y: 0, w: F, h: deskY },
     form: { x: L + M + 4, y: formY, w: F - 16, h: Math.min(vh - formY - 12, 780) },
     pile, places: divide(under.h > 120 ? [pile, under] : [pile]),
-    read: { x: 4, y: 6, w: editorX - 8, h: vh - 6 - 56 },
+    read: { x: 4, y: 6, w: editorX - 8, h: vh - 6 - 56 }, hold: Math.round(lamp.y - 12 * s),
     radio: { x: 5, w: clamp(62, lamp.x - 75 * s - 16, 124), foot: deskY - 5 },
   };
 }

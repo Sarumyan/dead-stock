@@ -1,12 +1,12 @@
-import { act, lampOn, papers, seenPapers } from '../state';
-import { capsule, certificate, scene, stamps, tab, type Tab } from './flow';
+import { act, lampGreen, lampOn, openPapers, papers, seenPapers } from '../state';
+import { capsule, certificate, given, night, scene, tab, type Tab } from './flow';
 import { geo, px } from './geo';
 import { Lamp, Light, Radio } from './Lamp';
-import { Hands, Pile } from './Papers';
-import { Floppy, MonitorShell, Question, Screen, SoundKnob } from './Monitor';
+import { Carried, Hands, Pile } from './Papers';
+import { Floppy, MonitorShell, Question, Screen, SoundKnob, SoundLabel } from './Monitor';
 import { Form9 } from './Form9';
 import { Message, Tube } from './Tube';
-import { Certificate, Commendation, Credits, LastPage, Lines, ParcelBox } from './Endings';
+import { Certificate, Commendation, Credits, Dawn, LastPage, Lines, ParcelBox, Wrapping } from './Endings';
 import { Title } from './Title';
 
 const DROPS = Array.from({ length: 16 }, (_, i) => ({ x: (i * 61.8) % 100, d: 2.6 + ((i * 7) % 5) * 0.7, w: -((i * 13) % 9) }));
@@ -41,25 +41,25 @@ function Tabs() {
 
 function Desk() {
   const g = geo.value;
-  const busy = !!certificate.value || scene.value !== 'desk';
+  const busy = !!certificate.value || !!night.value || scene.value !== 'desk';
   return (
     <>
-      <main class={`stage ${g.phone ? `phone tab-${tab.value}` : ''} ${lampOn.value ? 'lamp-on' : 'lamp-off'}`} style={px({ width: g.vw, height: g.vh })} inert={busy}>
+      <main class={`stage ${g.phone ? `phone tab-${tab.value}` : ''} ${openPapers.value.includes('letter') ? 'hushed' : ''} ${lampOn.value ? 'lamp-on' : 'lamp-off'} ${lampGreen.value ? 'green-light' : ''}`} style={px({ width: g.vw, height: g.vh })} inert={busy}>
         <h1 class="sr">Dead Stock</h1>
         <Room />
         <div class="zone z-monitor"><MonitorShell /></div>
         <div class="zone z-lamp"><Radio /><Lamp /></div>
         <div class="zone z-tube"><Tube /></div>
-        <div class="zone z-form"><Form9 /></div>
-        <div class="zone z-papers"><Pile /><ParcelBox />{g.phone && <SoundKnob />}</div>
+        <div class="zone z-form"><Form9 />{given.value?.at === 'form' && <Commendation />}</div>
+        <div class="zone z-papers"><Wrapping /><Pile /><ParcelBox />{given.value?.at === 'desk' && <Commendation />}{g.phone && <SoundKnob />}</div>
         <div class="zone z-monitor"><Question />{!g.phone && <SoundKnob />}</div>
         <Light />
-        <div class="zone z-screen"><Screen /></div>
-        <div class="zone z-over"><Floppy /><Hands /></div>
+        <div class="zone z-screen"><Screen /><SoundLabel /></div>
+        <div class="zone z-over"><Floppy /><Hands /><Carried /></div>
         <div class="zone z-over z-message"><Message /></div>
         {g.phone && <Tabs />}
       </main>
-      {scene.value === 'desk' && !certificate.value && stamps.value[0] && <Commendation id={stamps.value[0]} key={stamps.value[0]} />}
+      <Dawn />
       <Certificate />
       {scene.value === 'credits' && <Credits />}
       {scene.value === 'lines' && <Lines />}

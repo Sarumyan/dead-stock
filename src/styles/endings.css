@@ -1,33 +1,19 @@
-.over { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 14px; overflow: auto; background: radial-gradient(circle at 40% 30%, rgba(6,22,26,.35), rgba(4,14,20,.78)); animation: fade .4s both; }
+.over { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 10px 14px; overflow: hidden auto; background: radial-gradient(circle at 40% 30%, rgba(6,22,26,.35), rgba(4,14,20,.78)); animation: fade .4s both; }
 @keyframes fade { from { opacity: 0; } }
-.cert { position: relative; width: min(560px, 100%); padding: 34px 44px 26px; background: linear-gradient(#f9f1c6, #f0e5ac); color: var(--ink); box-shadow: 0 24px 60px rgba(0,8,12,.65), inset 0 0 0 7px #f7eebf, inset 0 0 0 9px #6b6442; animation: certin .6s var(--ease) both; }
-.cert.wide { width: min(720px, 100%); }
+/* From the signature on it only gets darker. */
+.over::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: #04090d; transition: opacity .28s; } .over.night::after { opacity: .5; }
+.cert { position: relative; width: min(640px, 100%); display: flex; flex-direction: column; align-items: center; transition: opacity .3s .12s; }
+.parting .cert { opacity: 0; }
+.cert-papers { width: 100%; display: flex; justify-content: center; align-items: flex-start; gap: 26px; animation: certin .6s var(--ease) both; }
+.cert-sheet { flex: 1 1 0; min-width: 0; max-width: 640px; transform: rotate(-.6deg); filter: drop-shadow(14px 22px 20px rgba(0,8,12,.62)); }
+.cert.with-slip { width: min(1010px, 100%); } .cert-slip { flex: 0 1 340px; margin-top: 46px; transform: rotate(1.300deg); filter: drop-shadow(10px 14px 12px rgba(0,8,12,.55)); }
 @keyframes certin { from { opacity: 0; transform: translateY(-46px) rotate(-2.500deg); } }
-.cert header { padding-bottom: 14px; border-bottom: 2px solid var(--ink); font-size: 17px; }
-.cert h2 { margin: 1px 0 3px; font: 900 30px/1.12 var(--form); }
-.cert dl { padding-top: 14px; }
-.cert dt, .cert legend { font-size: 16px; color: #45422f; padding: 0; }
-.cert dd { margin: 0 0 11px; font: 400 23px/1.25 var(--bureau-typed); -webkit-text-stroke: .4px; }
-.signline { position: relative; height: 92px; border-bottom: 1.500px solid var(--ink); margin: 0 0 30px; }
-.signline > span:not(.stamped) { position: absolute; left: 0; bottom: -25px; font-size: 16px; color: #45422f; }
-.signature { position: absolute; left: 8px; bottom: -4px; width: 290px; fill: none; stroke: #1c2a63; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; }
-.signature path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
-.signature.go path { animation: write 1.150s .15s cubic-bezier(.4,.1,.5,.9) both; }
-.signature.go path + path { animation-duration: .25s; animation-delay: 1.350s; }
-@keyframes write { from { stroke-dashoffset: 1; opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
-.moll-hand { position: absolute; left: 14px; bottom: 0; font: 400 46px/1.2 'Patrick Hand', cursive; color: #1d2b26; transform: rotate(-3deg); clip-path: inset(-20% 100% -20% 0); }
-.moll-hand.go { clip-path: inset(-20% -5% -20% 0); transition: clip-path 1.300s .15s cubic-bezier(.4,.1,.5,.9); }
-.stamped.big { right: 0; top: -34px; } .stamped.big .bureau-seal { width: 150px; }
-.stamped.dry .bureau-seal, .signline.dried .signature path { animation: none; stroke-dashoffset: 0; opacity: .85; }
+/* Mrs Moll's note lies beside the sheet, half on it. */
+.cert-say { position: absolute; left: calc(100% - 46px); top: 40%; width: min(300px, calc(50vw - 290px)); }
 .cert-say:empty { display: none; }
-.cert-say .slip { margin: 0 0 14px; font-size: 16.500px; }
-.cert-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
-.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; padding: 16px 0 0; }
-.choices legend { font-weight: 700; padding-bottom: 4px; }
-.choices label { position: relative; display: flex; align-items: center; min-height: 36px; padding: 2px 6px 2px 30px; cursor: pointer; font: 400 17px/1.2 var(--bureau-typed); -webkit-text-stroke: .3px; }
-.choices label:hover { background: rgba(255,255,255,.45); }
-.choices input { position: absolute; left: 4px; width: 18px; height: 18px; margin: 0; accent-color: var(--violet); }
-.choices .on { font-weight: 700; }
+.cert-say .slip { margin: 0; padding: 14px 18px 13px; font-size: 17px; box-shadow: 6px 10px 16px rgba(0,8,12,.5); }
+.cert-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding-top: 10px; }
+.cert :focus-visible { outline-color: var(--key); }
 
 /* ---------- in the dark ---------- */
 .dark-room { position: absolute; inset: 0; z-index: 40; overflow: hidden; background: #04090d; color: #d9d4c2; animation: fade 1.400s both; }
@@ -38,6 +24,10 @@
 .roll .thanks span.unseen { display: inline; visibility: hidden; font: inherit; }
 .credits.hit .thanks { animation: jolt .32s linear; }
 @keyframes jolt { 0%, 100% { transform: none; } 20% { transform: translate(-7px, 5px) rotate(-.4deg); } 45% { transform: translate(6px, -4px); } 70% { transform: translate(-3px, 2px); } }
+/* Still pages, for those who do not want movement: nothing here is ever below the window. */
+.still-page { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: clamp(14px, 4vh, 36px); text-align: center; }
+.still-page h1 { margin-bottom: 1vh; font: 900 clamp(40px, 8vh, 64px)/1 var(--form); } .still-page p span { display: block; font-size: 18px; color: #98a09c; } .still-page p b { font: 500 27px/1.3 var(--form); }
+.still-page .thanks { font: 500 30px/1.35 var(--form); } .still-page .thanks span.unseen { display: inline; visibility: hidden; font: inherit; }
 .lines { display: grid; place-items: center; cursor: pointer; background: radial-gradient(circle at 50% 0, #2c2714, #101a1b 46%, #060d11); transition: opacity 1.100s; }
 .lines.bye { opacity: 0; }
 .lines-in { width: min(660px, calc(100% - 48px)); }
@@ -45,21 +35,19 @@
 .lines p.now { opacity: 1; } .lines p.was { opacity: .62; }
 
 .last-room .over { background: radial-gradient(circle at 24% 12%, rgba(70,120,80,.3), rgba(4,16,18,.72) 70%); }
-.last-room .cert { padding: 28px 44px 22px; }
-.last-room .signline { height: 66px; }
-.last-room dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 20px; align-items: baseline; }
-.last-room dd { margin: 0; font-size: 21px; }
-.last-room .left-over { padding: 16px 0 14px; }
-.last-room .stamped.big { right: 150px; top: 2px; } .last-room .stamped.big .bureau-seal { width: 112px; }
-.tally { width: 100%; border-collapse: collapse; font-size: 16px; color: #55513c; margin-top: 42px; }
-.tally th { text-align: left; font-weight: 500; padding: 1px 0; } .tally td { text-align: right; }
-.medals { padding: 12px 0; font-size: 16px; color: #55513c; } .medals h3 { font: 700 18px/1.3 var(--form); color: var(--violet); }
-.medals ul { max-height: clamp(76px, 17vh, 170px); overflow: auto; } .medals li { padding: 2px 0; } .medals p { padding-top: 4px; }
 
-.commend { position: absolute; z-index: 25; left: 18px; bottom: 18px; display: flex; gap: 14px; align-items: center; width: min(390px, calc(100% - 36px)); padding: 12px 18px 12px 12px; background: #fbf8ea; color: #3d2768; pointer-events: none; box-shadow: 0 8px 20px rgba(0,10,14,.5); animation: commend 6.300s both; }
-.commend p { font-size: 16.500px; line-height: 1.3; } .commend b { display: block; font: 700 18px/1.25 var(--form); }
-.commend .bureau-seal { flex: none; }
-@keyframes commend { 0% { opacity: 0; transform: translateY(20px); } 5%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(12px); } }
+/* A commendation is a small stamped slip on the empty lines of the form. It lies in the light of the room like everything else. */
+.commend { position: absolute; z-index: 5; display: flex; gap: 12px; align-items: center; padding: 10px 14px 10px 10px; background: linear-gradient(100deg, #fffdf2, #f7f1da); color: #3d2768; pointer-events: none; box-shadow: 4px 7px 10px rgba(0,10,14,.5); transform: rotate(2deg); animation: commend 6.300s both; }
+.commend p { font-size: 16px; line-height: 1.25; } .commend b { display: block; font: 700 17px/1.2 var(--form); }
+.z-papers .commend { z-index: 96; }
+@keyframes commend { 0% { opacity: 0; transform: translateY(-70px) rotate(-5deg) scale(1.12); } 5%, 94% { opacity: 1; transform: rotate(2deg); } 100% { opacity: 0; transform: rotate(2deg); } }
+
+/* ---------- the room comes back ---------- */
+.dawn { position: absolute; left: 0; top: 0; z-index: 35; pointer-events: none; }
+.dawn i, .dawn b { position: absolute; inset: 0; }
+.dawn i { background: #04090d; opacity: 0; animation: gone .6s both; }
+.dawn b { background: radial-gradient(circle at var(--cx) var(--cy), transparent calc(var(--cr) * .5), rgba(3,8,14,.86) calc(var(--cr) * 1.15)); transition: opacity .28s; } .dawn.lamp b { opacity: 0; }
+@keyframes gone { from { opacity: 1; } to { opacity: 0; } }
 
 /* ---------- title ---------- */
 .title { position: absolute; inset: 0; overflow: auto; display: grid; place-items: center; background: linear-gradient(#0e1c2b, #0a1620); }
@@ -91,10 +79,12 @@ h1 + .motto { margin-top: clamp(18px, 4.500vh, 52px); }
 .title .btn { min-height: 50px; font-size: 19px; padding: 0 20px; }
 .about { margin-top: 14px; font-size: 17px; }
 
+@media (max-width: 1120px) { .cert-say { position: static; width: 100%; } .cert-say .slip { margin: 12px 4px 0; } }
 @media (max-width: 700px) {
-  .title-sheet { --lamp: 300px; } .title-lamp { right: -24px; } .sheet-lamp { right: 105px; } .sheet-back p { opacity: .11; }
-  .cert { padding: 26px 24px 20px; } .cert h2 { font-size: 25px; } .choices { grid-template-columns: 1fr; }
-  .last-room .cert { padding: 24px 22px; } .roll h1 { font-size: 44px; } .lines p { font-size: 18px; padding: 9px 0; }
-  .commend { bottom: 72px; } .signature { width: 210px; } .stamped.big .bureau-seal { width: 118px; }
+  .title { overflow: hidden auto; } .title-sheet { --lamp: 300px; } .title-lamp { right: -24px; } .sheet-lamp { right: 105px; }
+  /* The other side of the sheet shows below the two sentences, not through them. */
+  .sheet-back { inset: auto 0 0; height: 46%; overflow: hidden; } .sheet-back p { left: 8%; bottom: 4%; font-size: 13px; line-height: 1.9; opacity: .13; }
+  .cert-papers { flex-direction: column; align-items: center; } .cert-sheet, .cert-slip { flex: none; width: 100%; } .cert-slip { margin-top: 0; max-width: 340px; }
+  .over { place-items: start center; } .roll h1 { font-size: 44px; } .lines p { font-size: 18px; padding: 9px 0; }
 }
-@media (prefers-reduced-motion: reduce) { .commend { animation: none !important; } .signature.go path { stroke-dashoffset: 0; opacity: 1; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .commend { animation: none !important; } }

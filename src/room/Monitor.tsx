@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { disk, diskWaiting, muted } from '../state';
+import { disk, diskWaiting, muted, openPapers } from '../state';
 import { Computer, openDisk } from '../computer/Computer';
 import { geo, still, px } from './geo';
-import { carrying, openBox, quiet, scene, tab } from './flow';
+import { carrying, openBox, quiet, screenDead, tab } from './flow';
 
 /** The box in the machine: shell under the light, screen above it, because a screen makes its own. */
 export function MonitorShell() {
@@ -23,11 +23,11 @@ export function Screen() {
   const { screen: s, monitor: m } = geo.value;
   return (
     <>
-      <div class={`screen ${scene.value === 'credits' ? 'dead' : ''}`} style={px({ left: s.x, top: s.y, width: s.w, height: s.h })}>
+      <div class={`screen ${screenDead.value ? 'dead' : ''}`} style={px({ left: s.x, top: s.y, width: s.w, height: s.h })}>
         <Computer />
         <div class="screen-glass" />
       </div>
-      <div class="power" style={px({ left: m.x + m.w - 58, top: m.y + m.h - 27 })} />
+      <div class={`power ${screenDead.value ? 'out' : ''}`} style={px({ left: m.x + m.w - 58, top: m.y + m.h - 27 })} />
     </>
   );
 }
@@ -35,10 +35,12 @@ export function Screen() {
 /** The current question, taped over the screen, so it is always in sight while typing. */
 export function Question() {
   const { screen: s, phone, editorX } = geo.value;
+  /* With a paper open it makes room and takes two lines. It grows upwards, away from the screen. */
+  const left = phone ? s.x : openPapers.value.length ? editorX + 14 : editorX - 106;
   const b = openBox.value;
   return (
-    <div class="tape" style={px({ left: phone ? s.x : editorX + 14, top: s.y - (phone ? 56 : 62), width: phone ? s.w : s.x + s.w - editorX - 34 })}>
-      <p key={b?.id ?? 'end'}>{b ? <><b>{b.number}</b><span>{b.question}</span></> : <span>Form 9 is filled in.</span>}</p>
+    <div class="tape" style={px({ left, top: s.y - (phone ? 6 : 14), width: s.x + s.w - left - (phone ? 0 : 20) })}>
+      <p key={b?.id ?? 'end'} class={b && b.question.length > 38 ? 'long' : ''}>{b ? <><b>{b.number}</b><span>{b.question}</span></> : <span>Form 9 is filled in.</span>}</p>
     </div>
   );
 }
@@ -53,6 +55,13 @@ export function SoundKnob() {
   );
 }
 
+/** In the dark the words glow a little, above the shadow that lies on the machine. */
+export function SoundLabel() {
+  const { monitor: m, phone } = geo.value;
+  if (phone) return null;
+  return <span class="sound-dark" aria-hidden="true" style={px({ left: m.x + 26 + 33, top: m.y + m.h - 42 })}>{muted.value ? 'Sound off' : 'Sound on'}</span>;
+}
+
 /** Miss Dolk's floppy lies on the desk until somebody puts it in. */
 export function Floppy() {
   const { monitor: m, vh, phone } = geo.value;
@@ -62,7 +71,8 @@ export function Floppy() {
   const waiting = diskWaiting.value;
   /* In the next game it lies there again. */
   useEffect(() => { if (!waiting) { setGoing(false); setAt(null); carrying.value = false; } }, [waiting]);
-  if (!waiting) return null;
+  /* On a phone the computer has a button of its own, and the form has no room for it. */
+  if (!waiting || (phone && tab.value !== 'papers')) return null;
   /* In front of the monitor if there is desk to lie on, otherwise beside it. */
   const front = vh - m.y - m.h > 118;
   const x = phone ? m.w / 2 : front ? m.x + m.w - 78 : m.x - 50, y = phone ? m.h - 160 : front ? m.y + m.h + 14 : vh - 104;

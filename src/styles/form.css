@@ -1,5 +1,7 @@
 .clipboard { position: absolute; }
 .board { position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(120deg, #7c3a3c, #652c31 60%, #54242a); box-shadow: inset 0 1px 0 #a35e5c, inset 0 0 0 1px #45191f; }
+.clipboard::after { content: ''; position: absolute; inset: 0; border-radius: 10px; pointer-events: none; opacity: 0; background: #061416; transition: opacity .8s; } .hushed .clipboard::after { opacity: .42; }
+.clipboard.takes .f9 { box-shadow: 0 0 0 4px var(--key), 0 0 26px rgba(255,228,92,.6); }
 .board-shadow { position: absolute; inset: 0; border-radius: 12px; background: rgba(1,14,18,.6); filter: blur(12px); transform: translate(14px, 12px); }
 .clip { position: absolute; z-index: 2; left: 50%; top: -9px; width: 116px; height: 34px; margin-left: -58px; border-radius: 8px 8px 3px 3px; background: linear-gradient(#eef1f0, #a3adae 40%, #dfe4e3 55%, #7f8a8c); box-shadow: 0 3px 5px rgba(0,8,10,.5); }
 .clip i { position: absolute; left: 47px; top: 7px; width: 22px; height: 12px; border-radius: 8px; background: #4d5a5c; }
@@ -8,18 +10,23 @@
 .f9 h2 { font: 900 25px/1 var(--form); white-space: nowrap; }
 .f9 header p { font-size: 14px; line-height: 1.15; }
 .done { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; mask-image: linear-gradient(transparent, #000 9px calc(100% - 12px), transparent); padding-bottom: 5px; scrollbar-width: thin; scrollbar-color: #a99c5e transparent; }
-.done li { position: relative; display: grid; grid-template-columns: 28px 1fr 38px; padding: 7px 0; border-bottom: 1px solid #c4b878; }
+.done { scroll-snap-type: y proximity; scroll-padding-top: 6px; }
+.done li { position: relative; border-bottom: 1px solid #c4b878; scroll-snap-align: start; } .done li:last-child { scroll-snap-align: end; border-bottom: 0; }
+.done .whole { display: grid; grid-template-columns: 28px 1fr 34px; column-gap: 0; width: 100%; padding: 7px 0; text-align: left; } .done .whole .initials { margin-left: 10px; }
+/* What is done takes one line. It opens when it is pressed. */
+.one-line { display: grid; grid-template-columns: 28px 1fr auto; align-items: baseline; width: 100%; min-height: 32px; padding: 5px 0 4px; text-align: left; } .one-line .finding { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .one-line .initials { margin-left: 10px; }
+.one-line:hover, button.whole:hover { background: rgba(255,255,255,.5); }
 .done .n, .now .n { font: 700 16px/1.25 var(--form); color: var(--violet); }
 .done .q { font-size: 15.500px; line-height: 1.2; color: #45422f; }
 .done .finding { font: 400 16px/1.25 var(--bureau-typed); letter-spacing: -.045em; -webkit-text-stroke: .28px; padding-top: 2px; }
 .done .moll { margin-top: 7px; padding-left: 9px; border-left: 3px solid var(--violet); font: 500 15.500px/1.32 var(--form); color: #3d2768; }
-.done .fresh { border-bottom: 0; } .done .fresh > div { grid-column: 2 / 4; }
-.fresh .stamped { position: static; float: right; margin: -3px -6px 0 6px; shape-outside: circle(50%); }
+.done .fresh { border-bottom: 0; } .done .fresh .whole > div { grid-column: 2 / 4; }
+.fresh .stamped { position: static; float: right; margin: -2px 2px 2px 10px; shape-outside: circle(50%); animation: stamp .42s cubic-bezier(.3,0,.2,1) both; }
 .initials { align-self: center; justify-self: end; margin-right: 4px; padding: 0 4px; border: 1.500px solid; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--violet); opacity: .8; transform: rotate(-9deg); }
 .stamped { position: absolute; right: -4px; top: 0; pointer-events: none; color: var(--violet); }
-.bureau-seal { display: block; width: 78px; transform: rotate(-13deg); font-family: var(--print); mix-blend-mode: multiply; animation: stamp .42s cubic-bezier(.3,0,.2,1) both; }
-.bureau-seal.mini { width: 74px; }
-@keyframes stamp { 0% { opacity: 0; transform: rotate(-4deg) scale(2.100); } 55% { opacity: 1; transform: rotate(-13deg) scale(.95); } 100% { opacity: .82; transform: rotate(-13deg); } }
+
+
+@keyframes stamp { 0% { opacity: 0; transform: rotate(9deg) scale(2.100); } 55% { opacity: 1; transform: scale(.95); } 100% { opacity: 1; transform: none; } }
 .now { flex: none; padding: 11px 0 2px; }
 .done:not(:empty) + .now { border-top: 2px solid var(--ink); }
 .reply { flex: none; }
@@ -29,8 +36,10 @@
 .now .note { padding: 5px 0 8px 28px; font-size: 16px; line-height: 1.3; }
 .now.end { padding: 12px 0; } .now.end .note { padding: 0; }
 .look-up { display: inline; font-size: 16px; font-weight: 700; line-height: 1.3; text-align: left; color: var(--violet); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.look-up { position: relative; } .phone .look-up::after { content: ''; position: absolute; inset: -12px -6px; }
 .look-up:hover { color: #1f1240; }
-.slot { margin: 0 0 6px 28px; padding: 7px 10px; border: 1.500px dashed #8d814b; }
+.slot { display: flex; align-items: center; gap: 10px; margin: 0 0 6px 28px; padding: 7px 10px; border: 1.500px dashed #8d814b; }
+.slot svg { flex: none; width: 20px; fill: none; stroke: var(--violet); stroke-width: 1.500; stroke-linejoin: round; }
 .slot span { display: block; line-height: 1.25; } .slot-name { font-weight: 700; font-size: 16px; } .slot-what { font-size: 15px; color: #2f2d20; }
 .slot.has { border-style: solid; border-color: var(--violet); } .slot.has .slot-what { font-family: var(--typed); color: var(--ink); }
 .slip { position: relative; margin: 4px -4px 6px 14px; padding: 10px 14px 9px; background: #fdfcf4; box-shadow: 0 2px 5px rgba(50,40,8,.45); font: 400 16px/1.32 var(--bureau-typed); -webkit-text-stroke: .28px; color: var(--ink); animation: slip .35s var(--ease) both; transform: rotate(-.5deg); }
@@ -44,4 +53,4 @@
 .btn:disabled { opacity: .55; }
 .f9 :focus-visible, .cert :focus-visible, .title :focus-visible { outline-color: var(--violet); }
 .f9 footer .btn { flex: 1; padding: 0 8px; }
-@media (max-height: 800px) { .f9 { padding: 14px 15px 9px; } .bureau-seal { width: 66px; } .now { padding-top: 8px; } .now h3 { font-size: 18px; } .slot { padding: 5px 10px; } .now .note { padding: 3px 0 7px 28px; line-height: 1.27; } }
+@media (max-height: 800px) { .f9 { padding: 14px 15px 9px; } .now { padding-top: 8px; } .now h3 { font-size: 18px; } .slot { padding: 5px 10px; } .now .note { padding: 3px 0 7px 28px; line-height: 1.27; } }

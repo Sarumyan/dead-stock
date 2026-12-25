@@ -1,5 +1,5 @@
 import { lampGreen, lampOn, radio } from '../state';
-import { switchLamp, switchRadio } from './flow';
+import { screenDead, switchLamp, switchRadio, unpacking } from './flow';
 import { geo, px } from './geo';
 
 /* Both lamps are drawn with the bulb at (110,140). Leaves are cut into the shade: the firm's mark. */
@@ -105,12 +105,13 @@ export function Light() {
       <div class="light" style={px(box)}>
         <div class="lit-night" />
         <div class="lit-warm" style={px({ opacity: on && !green ? 1 : 0 })} />
-        <div class="lit-green" style={px({ opacity: on && green ? 1 : 0 })} />
+        {green && on && unpacking.value && <div class="lit-open" style={px({ left: lamp.x - 400, top: lamp.y + 14 - 400, '--k': (W * 1.02 * 1.3 / 400).toFixed(3) })} />}
+        <div class={`lit-green ${unpacking.value ? 'late' : ''}`} style={px({ opacity: on && green ? 1 : 0 })} />
       </div>
       <div class="shine" style={px(box)}>
         <div class="shine-bulb" style={px({ opacity: on ? 1 : 0, left: lamp.x, top: lamp.y + 8 * lamp.s, width: 150 * lamp.s, height: 34 * lamp.s })} />
         <div class={`shine-pool ${green ? 'green' : ''}`} style={px({ opacity: on ? 1 : 0 })} />
-        <div class="shine-screen" style={px({ opacity: on ? 0.35 : 1, left: screen.x - 160, top: screen.y - 60, width: screen.w + 320, height: screen.h + 330 })} />
+        <div class="shine-screen" style={px({ opacity: screenDead.value ? 0 : on ? 0.35 : 1, left: screen.x - 160, top: screen.y - 60, width: screen.w + 320, height: screen.h + 330 })} />
       </div>
     </>
   );
