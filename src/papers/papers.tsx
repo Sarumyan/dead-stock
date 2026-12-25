@@ -40,7 +40,7 @@ const cover: PaperDef = {
     <header><Sunrise size={196} /><div><p class="firm">Fresh Halvet Consulting.</p><p class="claimline">Change is a gift.</p></div></header>
     <div class="body">
       <h1>Hi team!</h1>
-      <p>Super excited to hand over the box. I’ve gone ahead and tidied it for you, so you can hit the ground running!</p>
+      <p>Absolutely thrilled to hand over the box. I’ve gone ahead and tidied it for you, so you can hit the ground running!</p>
       <p>It was a sad time for the Halvet &amp; Sorn family, and I say that as actual family. But every fire is also a clearing.</p>
       <p>I believe the picture is pretty clear. I don’t want to point fingers at anyone, least of all Irma, who was always at the books, day and night, alone.</p>
       <p>If anything is missing, it probably wasn’t important!</p>
@@ -117,12 +117,12 @@ const statements: PaperDef = {
   Front: () => <>
     <header><h1><T>Statements taken 2 December 1998</T></h1></header>
     <div class="cols"><div>
-      {statement('Olle Tamm', 'gate.', <><T>I weigh the lorry in, I weigh it out. I write it down. Nobody asked me about the numbers.</T> <em><T>You could have said something.</T></em> <T>Nobody asked me.</T></>)}
+      {statement('Olle Tamm', 'gate.', <><T>I weigh the lorry in, I weigh it out. I write it down. You have not asked me about the numbers.</T> <em><T>You could have said something.</T></em> <T>You have not asked me.</T></>)}
       {statement('Remi Kask', 'store.', <T>The walnut was at the back, behind the tarpaulin. No, I did not look. I was told it was there. It was a very full-looking tarpaulin.</T>)}
       {statement('Pauli Sorn', 'partner.', <T>On the fourteenth I was at the lamp fair in Lissa. All day. Lamps everywhere. Why do you ask about the fourteenth?</T>)}
     </div><div>
       {statement('Casimir Halvet', 'office manager.', <T>Honestly, I’m more of a people person. I don’t even have a key! I believe in open doors.</T>)}
-      {statement('Aldo Brik', 'night watchman.', <T>I hear better than I see. I have written it all in my notebook. Nobody has asked for my notebook.</T>)}
+      {statement('Aldo Brik', 'night watchman.', <T>I hear better than I see. What I hear goes in my notebook. You will be wanting the notebook.</T>)}
       {statement('Viktor Halvet', 'partner', <T>Is the lamp in the window still there? The green one. No, I have no idea about walnut. We make lamps out of brass and glass. Why would we have walnut?</T>, '(from hospital).')}
     </div></div>
     <div class="copier" aria-hidden="true" /><Staple x={14} y={16} turn={-40} />
@@ -268,7 +268,7 @@ const notice: PaperDef = {
       <p>I have had time to think in here, and I would like to know what we own.</p>
       <p>Yes, everything. Also behind the tarpaulin.</p>
     </div>
-    <footer><p>Viktor Halvet</p><p>Hospital, 19 November</p></footer>
+    <footer><p>Viktor Halvet</p><p>By telephone, 19 November</p></footer>
   </>,
   Back: () => <>
     <div class="party">
@@ -349,11 +349,11 @@ const hospital: PaperDef = {
     <Fold y={240} /><Fold y={480} />
     <header><svg width="58" height="58" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="#1d6a55" stroke-width="7" /><path d="M41 21H59V41H79V59H59V79H41V59H21V41H41Z" fill="#1d6a55" /></svg><div><h1>Vennby hospital</h1><p>ward 3</p></div></header>
     <div class="body">
-      <p class="addr">To the Bureau of Dead Companies<br />8 March 1999</p>
+      <p class="addr">To the Bureau of Dead Companies<br />22 February 1999</p>
       <p>Mr Viktor Halvet was a patient here from 10 November to 10 December 1998 and did not leave the ward, although he asked.</p>
       <p>Kept in the ward safe for him: one watch, one wallet, one sketchbook.</p>
       <p>One gate key, old, was handed to his nephew on 12 November, at the nephew’s request, to water the plants. Receipt signed.</p>
-      <p>He has designed us a new lamp for the corridor. We had not asked.</p>
+      <p>He has designed us a new lamp for the corridor. It will be fitted in April.</p>
       <p class="holm">B. Holm</p><p>Sister B. Holm</p>
     </div>
     <div class="fax" aria-hidden="true" />
@@ -375,7 +375,7 @@ const letter: PaperDef = {
       <p>I went to Casimir. He was very kind. He said the store is old, and that old things burn, and had I thought about a holiday.</p>
     </div>
     <div class="two">
-      <p>I am an exact person, and nobody listens to exact people until afterwards. So I am filing this where only an honest search will find it, and I am taking the 16:30 to my sister. If the store is still standing tomorrow, I am a foolish woman, and I will apologise to everybody.</p>
+      <p>I am an exact person, and nobody listens to exact people until afterwards. I have asked Olle to keep Director with him tonight. I am filing this where only an honest search will find it, and I am taking the 16:30 to my sister. If the store is still standing tomorrow, I am a foolish woman, and I will apologise to everybody.</p>
       <p>If it is not, please tell Viktor that the green lamp is not in the store. I took it home on Friday, to mend the switch.</p>
       <p class="sig">Irma Dolk</p>
       <p>P.S. If you came here by guessing, go back. If you came here by checking, thank you. It has been a long time since anybody checked.</p>

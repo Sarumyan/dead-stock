@@ -226,14 +226,14 @@ export const CLAIMS = `
 1998-08-21|PS|Accordion reeds, set of 4 (spare parts)|82
 1998-08-25|PS|Lunch, promenade committee|126
 1998-08-28|ID|Stamps|44
-1998-09-01|CH|Seminar: Owning the Room|560
+1998-09-01|CH|Seminar: Thinking Outside the Box|560
 1998-09-02|OT|Diesel, lorry|240
 1998-09-04|VH|Moss, another box|13
 1998-09-08|PS|Lunch with a customer|78
 1998-09-11|RK|Torch battery|8
 1998-09-15|CH|Parking, Karsund|14
 1998-09-16|RK|Dog biscuits, eaten by mistake, replaced|16
-1998-09-18|CH|Umbrella stand, for umbrellas|58
+1998-09-18|CH|Umbrella stand, with drip tray|58
 1998-09-23|OT|Dog brush|17
 1998-09-25|ID|Tram to the bank and back|9
 1998-09-28|VH|Doctor, Vennby. It is probably nothing|60
@@ -246,7 +246,7 @@ export const CLAIMS = `
 1998-10-14|CH|Coffee, networking|42|cafe
 1998-10-16|ID|Stamps|44
 1998-10-20|RK|Hooks, for tarpaulin|15
-1998-10-21|PS|Breath mints|4
+1998-10-21|PS|Extra strong mints|4
 1998-10-22|CH|Frame, for own certificate, "Listening, Advanced"|48
 1998-10-23|VH|Taxi, stairs were difficult|22
 1998-10-27|OT|Diesel, lorry|240

@@ -17,7 +17,7 @@ export const FALSE_CREDITS: [string, string][] = [
   ['Director', 'Director'],
   ['Accordion', 'Name withheld at own request'],
   ['Walnut', 'None was used'],
-  ['The bookkeeper', 'Did it, apparently'],
+  ['Computer program', 'I. Dolk'],
   ['', 'Thank you for playi'],
 ];
 
@@ -27,7 +27,7 @@ export const TRUE_CERT = {
   causes: [
     { id: 'fire', text: 'Fire', say: 'The fire was the last thing that happened to it, not the first.' },
     { id: 'walnut', text: 'Walnut that was not there', say: '' },
-    { id: 'dolk', text: 'Its bookkeeper', say: 'I have already crossed that out once. I do not want to fetch the ruler again.' },
+    { id: 'dolk', text: 'Its bookkeeper', say: 'That name has been on this form once tonight already. It was wrong then too.' },
     { id: 'dog', text: 'The dog', say: 'He was only along for the ride.' },
   ],
   people: [
@@ -35,7 +35,7 @@ export const TRUE_CERT = {
     { id: 'pauli', text: 'Pauli Sorn', say: 'He came third. That is his whole crime.' },
     { id: 'irma', text: 'Irma Dolk', say: 'No.' },
     { id: 'remi', text: 'Remi Kask', say: 'He believed in a tarpaulin. It is not against the law.' },
-    { id: 'olle', text: 'Olle Tamm', say: 'He wrote down the truth five times. Nobody asked him.' },
+    { id: 'olle', text: 'Olle Tamm', say: 'He wrote down the truth five times. One person asked him.' },
     { id: 'casimir', text: 'Casimir Halvet', say: '' },
   ],
   rightCause: 'walnut',
@@ -45,7 +45,7 @@ export const TRUE_CERT = {
 
 export const EPILOGUE = [
   'Casimir Halvet told the court that he had been on a journey. The court asked him where the walnut had been on this journey.',
-  'Remi Kask looked behind the tarpaulin at last. There was another tarpaulin.',
+  'Remi Kask looks behind things now. Behind one tarpaulin he found another tarpaulin.',
   'Pauli Sorn came second the following year. He asked for his name to be printed.',
   'Olle Tamm is still at the gate. People ask him things now. He finds it tiring.',
   'Director weighs thirty-two kilos.',

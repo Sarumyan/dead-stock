@@ -134,7 +134,7 @@ export const SPECIAL = `
 1997-08-14|VH|PE|Pencils, soft, dozen|25|3|0.2|24
 1997-08-28|VH|CY|Modelling clay, grey, block|25|4|5|31
 1997-09-11|VH|TR|Tracing paper, roll|25|3|1|38
-1997-09-25|VH|CO|Copper wire, for thinking with, reel|3|2|1|41
+1997-09-25|VH|CO|Copper wire, to bend during meetings, reel|3|2|1|41
 1997-10-09|VH|DP|Drawing paper, large sheets, pack|25|4|2|46
 1997-10-30|VH|GX|Glass sample, the green of 1961|2|6|1|52
 1997-11-13|VH|BI|Book about lighthouses|25|1|2|94
@@ -196,11 +196,11 @@ export const SPECIAL = `
 1997-03-20|ID|FC|Filing cabinet, steel, four drawers|14|4|46|390|lorry
 1997-04-16|ID|PP|Printer paper, folded, box|7|3|8|72
 1997-05-07|ID|EN|Envelopes, brown, box of 500|5|2|4|49
-1997-05-28|ID|SD|String diagram paper, for letters to Leith|5|1|0.5|15
+1997-05-28|ID|SD|Squared paper, for any further letters to Leith|5|1|0.5|15
 1997-06-25|ID|IN|Ink, blue-black, bottle|5|3|0.3|16
 1997-07-09|ID|IC|Index cards, white, box of 500|5|2|1.2|33
 1997-08-13|ID|RD|Red pencils, dozen|5|2|0.2|21
-1997-08-27|ID|KS|Kitchen scale, accurate|14|1|2|128
+1997-08-27|ID|KS|Kitchen scales, accurate|14|1|2|128
 1997-09-17|ID|RI|Printer ribbon|7|3|0.2|44
 1997-10-08|ID|RS|Rubber stamp, CHECKED AGAIN|23|1|0.1|36
 1997-10-22|ID|DC|Dust cover for the computer|7|1|0.4|39

@@ -68,7 +68,7 @@ const STAFF: { who: Person; name: string; role: string; started: string; pay: nu
   { who: 'PS', name: 'Pauli Sorn', role: 'Partner, sells lamps', started: '1974-09-02', pay: 14500, account: '7731-013' },
   { who: 'ID', name: 'Irma Dolk', role: 'Bookkeeper', started: '1987-03-02', pay: 9800, account: '7731-208' },
   { who: 'RK', name: 'Remi Kask', role: 'Storekeeper', started: '1992-08-17', pay: 8900, account: '7731-377' },
-  { who: 'OT', name: 'Olle Tamm', role: 'Gate and weighbridge', started: '1979-10-01', pay: 8400, account: '7731-096' },
+  { who: 'OT', name: 'Olle Tamm', role: 'Gate and weighbridge', started: '1979-06-12', pay: 8400, account: '7731-096' },
   { who: 'CH', name: 'Casimir Halvet', role: 'Office manager', started: '1998-02-02', pay: 13900, account: '7731-881' },
 ];
 

@@ -32,7 +32,7 @@ export const MAIL: Record<string, Mail> = {
   afterB4: {
     id: 'afterB4', from: 'casimir',
     text: [
-      'Hi! Casimir here, just circling back!',
+      'Hi! Casimir here, just touching base!',
       'Mrs Moll copies me in on progress. Procedure 4. Love a procedure!',
       'So sad about the walnut. I always felt Irma was a little too fond of those books. But I\u2019d never say that!',
     ],
@@ -40,15 +40,15 @@ export const MAIL: Record<string, Mail> = {
   afterB6: {
     id: 'afterB6', from: 'moll',
     text: [
-      'So. A bookkeeper invents a supplier, pays it five times, and burns the shelves the night before they are counted. It is tidy. The police thought so as well.',
+      'So. A bookkeeper invents a supplier, pays it five times, and burns the store before anybody looks behind the tarpaulin. It is tidy. The police thought so as well.',
       'You may sign the form now. We could all go home.',
     ],
   },
   thump: {
     id: 'thump', from: 'benno',
     text: [
-      'Sorry! Sorry. I know you have signed it.',
-      'It is only that I moved the radiator, because I had lost a radish, and there were things behind it. A page from a church book. A floppy disk. A notice. A card.',
+      'Sorry! Sorry. I know you were just finishing.',
+      'It is only that I was feeling behind the radiator, because I had lost a radish, and there were things there. A page from a church book. A floppy disk. A notice. A card.',
       'I think they fell out of your box when somebody was tidying it.',
       'It is probably nothing. It is the date that bothers me.',
     ],
@@ -65,8 +65,8 @@ export const MAIL: Record<string, Mail> = {
   afterB7: {
     id: 'afterB7', from: 'casimir',
     text: [
-      'Hey! Heard you\u2019re taking another look. Great energy!',
-      'Quick thought: maybe don\u2019t get lost in the weeds? Closure is a gift.',
+      'Hey! Heard you\u2019re taking another look. Very proactive!',
+      'Quick thought: let\u2019s not lose sight of the big picture! Closure is a gift.',
       'Also, small thing, if any old notices turned up, no need to read both sides. Think of the paper!',
     ],
   },
@@ -74,7 +74,7 @@ export const MAIL: Record<string, Mail> = {
     id: 'afterB9', from: 'benno',
     text: [
       'I have been reading about the fire. I read it to the boiler, and the boiler went quiet.',
-      'Here are the night watchman, the locksmith and the hospital. The hospital wrote to us only last week. They would like the nephew to know that the plants are not theirs either.',
+      'Here are the night watchman, the locksmith and the hospital. The hospital wrote to us only last week. You ask them about a fire and they tell you about a wristwatch.',
     ],
     papers: ['watchman', 'locksmith', 'hospital'],
   },
@@ -95,8 +95,8 @@ export const MAIL: Record<string, Mail> = {
   casimirLast: {
     id: 'casimirLast', from: 'casimir',
     text: [
-      'Wow. Okay. Lots to unpack here!',
-      'Two gentlemen have just come in, so I\u2019ll have to hop off. They\u2019re really more facts people.',
+      'Wow. Okay. A lot to take on board!',
+      'Two gentlemen have just come in, so I\u2019ll have to love you and leave you. They\u2019re really more facts people.',
     ],
   },
 };

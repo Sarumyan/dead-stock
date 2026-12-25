@@ -14,7 +14,7 @@ export const BOXES: Box[] = [
     hints: [
       'Hello from the basement! The orders are in a table called orders. I know. They had a naming committee.',
       'You can ask for only the rows you want with WHERE. The column with the goods in it is called item, and the goods were walnut.',
-      'If I were you, and I sometimes pretend to be: SELECT * FROM orders WHERE item = \'Walnut boards\' and then add AND pieces = 100, because there is more than one.',
+      'If I were you, and I sometimes pretend to be: SELECT * FROM orders WHERE item = \'Walnut boards\' AND pieces = 100. Without the last part you get more than one.',
     ],
     finding: 'Order 8377. Walnut boards, 100 bundles, 84,000 crowns.',
   },
@@ -25,7 +25,7 @@ export const BOXES: Box[] = [
     slots: [{ id: 'main', kind: 'result', label: 'The weights' }],
     manual: 'joining',
     hints: [
-      'Olle at the gate weighed everything that moved. His numbers are in weighbridge. They let me keep a weighbridge once. It was a bathroom scale.',
+      'Olle at the gate weighed everything that moved. His numbers are in weighbridge. They let me have a weighbridge once. It was bathroom scales.',
       'The weighbridge table has an order_no column, so you can look up the slip for the walnut order. Compare kg_in with kg_out.',
       'SELECT kg_in, kg_out, kg_in - kg_out AS goods, remark FROM weighbridge WHERE order_no = 8377. Then sit down for a moment. I did.',
     ],
@@ -64,9 +64,9 @@ export const BOXES: Box[] = [
     slots: [{ id: 'main', kind: 'result', label: 'One number' }],
     manual: 'sums',
     hints: [
-      'The money that left the firm is in payments, in crowns. Mrs Moll likes one number. She has a very small box for it.',
-      'Look at who supplied the walnut. A supplier can be written down twice under slightly different names, and both have to be in your sum.',
-      'SELECT SUM(crowns) FROM payments WHERE order_no IN (...) with your five order numbers in the brackets. It is a lot of money for one dog.',
+      'The money that left the firm is in payments, in crowns. Mrs Moll wants one number, so let the computer do the adding, with SUM.',
+      'payments has an order_no too. Ask for your five orders by number, not by supplier, because this supplier is written down under two names.',
+      'SELECT SUM(crowns) FROM payments WHERE order_no IN (8114, 8171, 8236, 8309, 8377). It is a lot of money for one dog.',
     ],
     finding: '231,000 crowns.',
   },
@@ -99,14 +99,14 @@ export const BOXES: Box[] = [
   {
     id: 'b8', number: 8,
     question: 'So who sat at desk C?',
-    note: 'The staff table only knows who sits where now. Prove who sat there when the walnut was ordered: once on paper, once in the books.',
+    note: 'The walnut was ordered at that desk five times. Prove who sat there then: once on paper, once in the books.',
     slots: [
       { id: 'paper', kind: 'paper', label: 'On paper' },
       { id: 'books', kind: 'result', label: 'In the books' },
     ],
     manual: 'cards',
     hints: [
-      'Two things. Miss Dolk wrote on both sides of everything, and so did everybody who sat near her. And her floppy disk has a new table on it.',
+      'The staff table only knows who sits where now, and desks get moved. Miss Dolk never wasted the back of a sheet. And her floppy disk has a new table on it.',
       'Hold the stock-count notice up to the lamp. Then look at index_cards: every card ends in somebody\u2019s initials. Whose initials are on the orders from desk C?',
       'On paper: the back of the stock-count notice. In the books: SELECT card, ordered_on FROM index_cards JOIN orders ON orders.order_no = index_cards.order_no WHERE desk = \'C\' ORDER BY ordered_on. Read the last two letters as you go down.',
     ],
@@ -119,7 +119,7 @@ export const BOXES: Box[] = [
     slots: [{ id: 'main', kind: 'result', label: 'The careless moment' }],
     manual: 'odd',
     hints: [
-      'Everybody has to be paid somehow. People write their account number on expense claims without thinking. I always write mine upside down.',
+      'Everybody has to be paid somehow. People write their account number on an expense claim without thinking, because it is always the same one. Nearly always.',
       'Find the walnut supplier\u2019s bank_account in suppliers. Then look for the same number in expenses, in the paid_to column.',
       'SELECT claim_no, claimed_on, desk, what, name FROM expenses JOIN suppliers ON expenses.paid_to = suppliers.bank_account. Some of those are honest coffees. One is not.',
     ],
@@ -141,12 +141,12 @@ export const BOXES: Box[] = [
   {
     id: 'b11', number: 11,
     question: 'Find the card Miss Dolk filed on her last day.',
-    note: 'She wrote it, sealed it and hid it in plain sight. Open the card file and type its code.',
+    note: 'She wrote it, sealed it and hid it in plain sight. Open the card file (F3) and type its code.',
     slots: [{ id: 'main', kind: 'card', label: 'Card code' }],
     manual: 'cards',
     hints: [
       'All her cards are made the same way: goods, weight of one piece, person. \u201cI only file what is true,\u201d she says. So what is true about that walnut?',
-      'The goods are WA. The weight is not what the book says, it is what the lorry said. And the person is not the desk. Desks move.',
+      'The goods are WA. The weight is not what the book says. Take the dog off the scale and see what is left. And the person is not the desk. Desks move.',
       'Goods WA. True weight 00. Initials of the man who really ordered it. I have not typed it in myself. I think it should be you.',
     ],
     finding: 'Filed 30 November 1998, 15:50. Read.',
@@ -244,8 +244,8 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       if (has(r, 88200) && has(r, 142800)) return no('Those are the right payments. Now add them up. I have only one box and no calculator.');
       if (has(r, 88200) || has(r, 142800)) return no('That is one of the two names the walnut came under. I would like both.');
       if (has(r, 84000) && set.size === 1) return no('That is the last one. There were five.');
-      if (onlyWalnut || (has(r, 16800) && has(r, 58800))) return no('Those are the right payments. Now add them up. I have only one box and no calculator.');
-      return no('That is a number, and I respect it, but it is not the price of five loads of walnut.');
+      if (onlyWalnut || (has(r, 16800) && has(r, 58800))) return no('The right ones, all in a row. Now add them up, please.');
+      return no('No. Five loads of walnut, and what left the bank for them.');
     }
     case 'b6': {
       const dolk = hasText(r, /irma dolk/i);
@@ -268,7 +268,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       const hit = desk >= 0
         ? his.some(({ row }) => row[desk] === 'C')
         : his.length > 0 && his.every(({ o }) => o !== undefined && w.deskOfOrder.get(o) === 'C');
-      if (hit) return yes('CH, month after month. Then one Monday it says ID. The desk stayed where it was. The people moved.');
+      if (hit) return yes('CH, month after month. Then, for one week, it says ID. The desk stayed where it was. The people moved.');
       const bareCH = cells(r).some((c) => typeof c === 'string' && (/-CH$/.test(c) || c === 'CH'));
       if (bareCH) return no('His initials, yes. Now show me that they belong to desk C.');
       if (r.rows.every((row) => row.some((c) => typeof c === 'string' && /peppermint/i.test(c)))) return no('The tea changes desks. I noticed that too, and I believe you. But tea is not a signature. The cards are.');
@@ -295,7 +295,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
 const PAPER_NO: Partial<Record<PaperId, string>> = {
   appointment: 'That is your own letter of appointment. I am glad you still have it.',
   cover: 'Mr Halvet\u2019s covering letter. It is mostly adjectives.',
-  claim: 'The claim says what they wanted. It is not evidence of anything else.',
+  claim: 'The claim. We are here because of it. Something else, please.',
   police: 'The police note. It is short because they were sure.',
   statements: 'Six people talking. I would rather have a stamp.',
   licence: 'A charming animal. Not here.',
@@ -304,7 +304,7 @@ const PAPER_NO: Partial<Record<PaperId, string>> = {
   fairclaim: 'Mr Sorn\u2019s day at the lamp fair. I do not believe it either, but it is not what this box asks.',
   clipping: 'Third place. Good for him. It does not belong in this box.',
   register: 'The church register. A good paper, in the wrong box.',
-  notice: 'The stock-count notice. It says everything will be counted. It does not say who burned it.',
+  notice: 'The stock-count notice. Everything will be counted, it says. Not in this box.',
   deskcard: 'Her note about filing. Keep it by you. You will need it.',
   watchman: 'He heard the lock. He did not see the hand.',
   locksmith: 'This tells me which key it was. It does not tell me who had it.',
@@ -332,7 +332,7 @@ export function judgePaper(box: BoxId, paper: PaperId, seenBack: boolean): Verdi
     if (paper === 'register') return no('This tells me where she was. I would like to know who was where she was not.');
   }
   if (box === 'b10') {
-    if (paper === 'hospital') return yes('One gate key, old. Given to the nephew for the plants. There is not one plant in these books. I looked.');
+    if (paper === 'hospital') return yes('One gate key, old. Given to the nephew for the plants. There is no watering can in these books. I looked.');
     if (paper === 'statements') return no('He says he had no key. I have noticed that people say things.');
   }
   return no(PAPER_NO[paper] ?? 'Not that one.');

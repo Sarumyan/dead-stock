@@ -13,7 +13,7 @@ BACK: a canteen menu: "Monday: pea soup. Tuesday: pea soup (Monday's). Wednesday
 
 ## cover  (Casimir: glossy white, logo of a sunrise made of three clip-art arrows, one cheerful sans face, letterhead "Fresh Halvet Consulting. Change is a gift.")
 > Hi team!
-> Super excited to hand over the box. I've gone ahead and tidied it for you, so you can hit the ground running!
+> Absolutely thrilled to hand over the box. I've gone ahead and tidied it for you, so you can hit the ground running!
 > It was a sad time for the Halvet & Sorn family, and I say that as actual family. But every fire is also a clearing.
 > I believe the picture is pretty clear. I don't want to point fingers at anyone, least of all Irma, who was always at the books, day and night, alone.
 > If anything is missing, it probably wasn't important!
@@ -40,11 +40,11 @@ BACK: noughts and crosses. The constable lost.
 
 ## statements  (same police paper, two columns, each person a short typed block)
 Statements taken 2 December 1998
-**Olle Tamm, gate.** I weigh the lorry in, I weigh it out. I write it down. Nobody asked me about the numbers. *You could have said something.* Nobody asked me.
+**Olle Tamm, gate.** I weigh the lorry in, I weigh it out. I write it down. You have not asked me about the numbers. *You could have said something.* You have not asked me.
 **Remi Kask, store.** The walnut was at the back, behind the tarpaulin. No, I did not look. I was told it was there. It was a very full-looking tarpaulin.
 **Pauli Sorn, partner.** On the fourteenth I was at the lamp fair in Lissa. All day. Lamps everywhere. Why do you ask about the fourteenth?
 **Casimir Halvet, office manager.** Honestly, I'm more of a people person. I don't even have a key! I believe in open doors.
-**Aldo Brik, night watchman.** I hear better than I see. I have written it all in my notebook. Nobody has asked for my notebook.
+**Aldo Brik, night watchman.** I hear better than I see. What I hear goes in my notebook. You will be wanting the notebook.
 **Viktor Halvet, partner** (from hospital). Is the lamp in the window still there? The green one. No, I have no idea about walnut. We make lamps out of brass and glass. Why would we have walnut?
 BACK: "Notebook = where?" underlined twice.
 
@@ -96,7 +96,7 @@ Tuesday 1 December 1998, from 08:00
 > I have had time to think in here, and I would like to know what we own.
 > Yes, everything. Also behind the tarpaulin.
 Viktor Halvet
-Hospital, 19 November
+By telephone, 19 November
 ### notice  BACK (Casimir, coloured inkjet, three fonts, clip-art of two arrows chasing each other)
 OPERATION FRESH START!
 Friday 20 November
@@ -134,11 +134,11 @@ Total 85 crowns
 BACK: "He gave me a lamp. I did not charge for the oil."
 
 ## hospital  (mint paper, typed, cross in a circle)
-Vennby hospital, ward 3 / To the Bureau of Dead Companies / 8 March 1999
+Vennby hospital, ward 3 / To the Bureau of Dead Companies / 22 February 1999
 > Mr Viktor Halvet was a patient here from 10 November to 10 December 1998 and did not leave the ward, although he asked.
 > Kept in the ward safe for him: one watch, one wallet, one sketchbook.
 > One gate key, old, was handed to his nephew on 12 November, at the nephew's request, to water the plants. Receipt signed.
-> He has designed us a new lamp for the corridor. We had not asked.
+> He has designed us a new lamp for the corridor. It will be fitted in April.
 Sister B. Holm
 BACK: a pencil sketch of a lamp with leaves.
 
@@ -149,7 +149,7 @@ BACK: a pencil sketch of a lamp with leaves.
 > Last week I was given the window. I had asked for that window for eleven years. I sat in it for a week, and I was so pleased that I did not ask myself why.
 > This afternoon I asked the computer who had ordered the walnut. It said that I had.
 > I went to Casimir. He was very kind. He said the store is old, and that old things burn, and had I thought about a holiday.
-> I am an exact person, and nobody listens to exact people until afterwards. So I am filing this where only an honest search will find it, and I am taking the 16:30 to my sister. If the store is still standing tomorrow, I am a foolish woman, and I will apologise to everybody.
+> I am an exact person, and nobody listens to exact people until afterwards. I have asked Olle to keep Director with him tonight. I am filing this where only an honest search will find it, and I am taking the 16:30 to my sister. If the store is still standing tomorrow, I am a foolish woman, and I will apologise to everybody.
 > If it is not, please tell Viktor that the green lamp is not in the store. I took it home on Friday, to mend the switch.
 > Irma Dolk
 > P.S. If you came here by guessing, go back. If you came here by checking, thank you. It has been a long time since anybody checked.

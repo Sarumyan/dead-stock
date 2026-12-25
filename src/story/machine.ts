@@ -5,7 +5,7 @@ export const BOOT = [
   'Program by I. Dolk, 1991. Changed 1993. Correct since 1994.',
   '',
   'Ask one question at a time and end it with a semicolon,',
-  'or do not, I have taught it not to mind.',
+  'or do not. I have taught it not to mind.',
   '',
   'Nothing you type here can damage anything. I made sure of that',
   'after Mr Sorn.',
@@ -60,7 +60,7 @@ export const ERRORS = {
 export const EMPTY_RESULT = 'Nothing. That is also an answer.';
 /** Shown when an empty result probably comes from capital letters or a near miss in the text. */
 export const EMPTY_CASE = 'Nothing. I am particular about capital letters. Try LIKE if you are not sure.';
-export const EMPTY_LIKE = 'Nothing with exactly that name. LIKE finds part of a word: LIKE \'%dropped%\'.';
+export const EMPTY_LIKE = 'Nothing with exactly that name. For part of a word, write LIKE instead of =, as in LIKE \'%dropped%\'.';
 export const EMPTY_DATE = 'Nothing. I write dates like \'1998-03-02\', year first, in single quotes.';
 
 export const CARD_FILE = {
@@ -77,7 +77,7 @@ export const CARD_FILE = {
   dolk: 'I can see why you would think so. I was at my sister\u2019s wedding.',
   /** WA-00- and anybody else */
   other: 'The goods are right. The weight is right. The person is not.',
-  olle: 'Olle has never ordered anything he could not feed to the dog.',
+  olle: 'Olle orders grit, pencils and dog biscuits. They all arrive.',
   viktor: 'He makes lamps out of brass and glass. Try again.',
   sorn: 'Pauli was playing the accordion. Do not tell him I know.',
   kask: 'Remi believed in that walnut more than anybody.',
@@ -92,7 +92,7 @@ export const CARD_FILE = {
   /** Under the opened seal. */
   filed: 'Filed 30 November 1998, 15:50.',
   /** Right card, but Form 9 is not there yet. */
-  early: 'There is a card, and it is sealed. Finish the boxes before this one first. One thing after the other.',
+  early: 'There is a card, and it is sealed. Fill in the boxes before this one. One thing at a time.',
 };
 
 /** The manual, F1. Written for Mr Sorn. */
@@ -132,7 +132,7 @@ export const MANUAL: ManualPage[] = [
       'LIKE finds a piece of a word. The percent sign stands for anything at all, including nothing.',
     ],
     example: "SELECT * FROM weighbridge\nWHERE remark LIKE '%dropped%'",
-    margin: 'Useful for suppliers who cannot spell their own name.',
+    margin: 'Useful when somebody else has done the typing.',
   },
   {
     id: 'sums', title: 'Adding up',

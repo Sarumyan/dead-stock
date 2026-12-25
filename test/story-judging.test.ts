@@ -139,7 +139,7 @@ const WRONG: [BoxId, string, RegExp][] = [
   ['b5', 'SELECT crowns FROM payments WHERE supplier_id IN (41, 57)', /add them up/],
   ['b5', 'SELECT supplier_id, SUM(crowns) FROM payments WHERE supplier_id IN (41, 57) GROUP BY supplier_id', /add them up/],
   ['b5', 'SELECT * FROM payments WHERE order_no = 8377', /last one/],
-  ['b5', 'SELECT SUM(crowns) FROM payments', /not the price/],
+  ['b5', 'SELECT SUM(crowns) FROM payments', /what left the bank/],
   ['b6', "SELECT DISTINCT desk FROM orders WHERE item = 'Walnut boards'", /desk cannot sign/i],
   ['b6', 'SELECT * FROM staff', /most of the staff/],
   ['b6', "SELECT * FROM orders WHERE item = 'Walnut boards'", /desk cannot sign/i],
