@@ -85,6 +85,8 @@ export const CARD_FILE = {
   ],
   sealedWrong: 'No. If you guessed, go back. If you counted, count again.',
   open: 'Yes.',
+  /** Right card, but Form 9 is not there yet. */
+  early: 'There is a card, and it is sealed. Finish the boxes before this one first. One thing after the other.',
 };
 
 /** The manual, F1. Written for Mr Sorn. */
