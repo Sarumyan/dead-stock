@@ -9,7 +9,7 @@ export const FALSE_CERT = {
 
 /** Rolls after the false signature, then the lamp goes out and the tube thumps. */
 export const FALSE_CREDITS: [string, string][] = [
-  ['', 'DEAD STOCK'],
+  ['', 'Dead Stock'],
   ['Clerk, third class', 'You'],
   ['Head of Section', 'Agda Moll'],
   ['Archive', 'Benno'],
