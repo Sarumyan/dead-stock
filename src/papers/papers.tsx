@@ -194,9 +194,9 @@ const fairclaim: PaperDef = {
     <table><tbody>
       <tr><th scope="row">Lunch,</th><td>38 crowns.</td></tr>
       <tr><th scope="row">Parking,</th><td>12 crowns.</td></tr>
-      <tr><th scope="row">Rosin,</th><td>9 crowns</td></tr>
+      <tr><th scope="row">Beeswax,</th><td>9 crowns</td></tr>
     </tbody></table>
-    <At x={40} y={472} r={-4} class="dolk red">Rosin?</At>
+    <At x={40} y={472} r={-4} class="dolk red">Beeswax?</At>
   </>,
   Back: () => <section class="music"><Music /><p class="sorn">slower here!!</p></section>,
 };

@@ -72,8 +72,8 @@ BACK: a box label: "Lamp shades, green, 12 pcs. This way up."
 
 ## fairclaim  (firm's expense slip, pink carbon, hurried handwriting)
 Halvet & Sorn / Expense slip 291 / P. Sorn / 16 November 1998
-Lamp fair, Lissa, Saturday 14 November, all day. Lunch, 38 crowns. Parking, 12 crowns. Rosin, 9 crowns
-In Dolk's red pencil: "Rosin?"
+Lamp fair, Lissa, Saturday 14 November, all day. Lunch, 38 crowns. Parking, 12 crowns. Beeswax, 9 crowns
+In Dolk's red pencil: "Beeswax?"
 BACK: a few bars of handwritten music, "slower here!!"
 
 ## clipping  (newspaper cutting, torn edges, halftone picture of a beaming large man with an accordion on a small podium)

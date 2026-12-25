@@ -6,7 +6,7 @@ export type RewardId =
 export const REWARDS: Record<RewardId, { title: string; text: string }> = {
   goodDog: { title: 'Good dog', text: 'You worked out how much Director weighed through the years. Four kilos gained. All of it affection.' },
   forger: { title: 'Attempted forgery', text: 'You tried to change the books. The books did not notice.' },
-  musicLover: { title: 'Music lover', text: 'You found Mr Sorn\u2019s reeds, strap and rosin. The Bureau has seen nothing.' },
+  musicLover: { title: 'Music lover', text: 'You found Mr Sorn\u2019s reeds, strap and beeswax. The Bureau has seen nothing.' },
   teaTime: { title: 'Peppermint', text: 'One box a month, for years. Then the tea moved desks.' },
   haystack: { title: 'The whole haystack', text: 'You asked for every order there ever was. Mrs Moll heard the fan.' },
   polite: { title: 'Manners', text: 'You said please to a computer.' },
