@@ -76,6 +76,12 @@ ol, ul { list-style: none; }
 .lamp.is-green .green { animation: arrive .7s both; }
 @keyframes arrive { from { opacity: 0; transform: translateY(-14px); } }
 
+.radio { position: absolute; pointer-events: auto; }
+.radio::before { content: ''; position: absolute; inset: -14px 0 -4px; }
+.radio svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(3px 3px 2px rgba(4,16,20,.45)); }
+.radio-dial { fill: #8f8a6c; transition: fill .3s; } .radio.on .radio-dial { fill: #ffe9a3; }
+.radio-knob { transform-origin: 78px 50px; transform: rotate(-125deg); transition: transform .25s; } .radio.on .radio-knob { transform: rotate(35deg); }
+
 /* ---------- monitor ---------- */
 .monitor { position: absolute; }
 .monitor-shell { position: absolute; inset: 0; border-radius: 16px 16px 20px 20px; background: linear-gradient(170deg, #ddd5c0, var(--plastic) 30%, #b7ad95 88%, #a39a83); box-shadow: inset 0 2px 0 #efe8d6, inset 0 -3px 0 #8d846e, inset 3px 0 0 #dcd4c0, inset -3px 0 0 #a0967f; }
@@ -95,6 +101,9 @@ ol, ul { list-style: none; }
 .knob-sound i { position: relative; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(140deg, #efe8d6, #968d77); box-shadow: 0 1px 3px rgba(0,0,0,.55), inset 0 0 0 1px #7d745f; transition: transform .2s; transform: rotate(40deg); }
 .knob-sound i::after { content: ''; position: absolute; left: 11px; top: 2px; width: 2px; height: 9px; background: #38332a; }
 .knob-sound.off i { transform: rotate(-130deg); }
+/* With the lamp off the label needs a ground of its own to be read. */
+.knob-sound span { padding: 2px 6px; margin-left: -6px; border-radius: 3px; transition: background .28s, color .28s; }
+.lamp-off .knob-sound span { background: #15140f; color: #fff; text-shadow: none; }
 .tape { position: absolute; }
 .tape p { display: flex; gap: 12px; align-items: baseline; min-height: 42px; padding: 9px 18px 7px; font: 700 18px/1.25 var(--form); color: var(--ink); background: linear-gradient(#f8efbd, #efe3a4); box-shadow: 0 2px 4px rgba(20,16,4,.5); transform: rotate(-.25deg); animation: strip .5s var(--ease); }
 .tape p::before, .tape p::after { content: ''; position: absolute; top: -5px; width: 58px; height: 22px; background: rgba(236,232,206,.62); box-shadow: 0 1px 1px rgba(0,0,0,.18); }
@@ -104,13 +113,16 @@ ol, ul { list-style: none; }
 @keyframes strip { from { opacity: 0; transform: translateY(-16px) rotate(-1.500deg); } }
 
 .floppy { position: absolute; width: 90px; z-index: 5; transform: translate(-50%, 0) rotate(-7deg); filter: drop-shadow(0 7px 8px rgba(0,10,14,.6)); transition: transform .5s var(--ease); }
+.floppy { touch-action: none; user-select: none; -webkit-user-select: none; transition: transform .5s var(--ease), translate .4s var(--ease); }
+.floppy.held-up { transition: none; animation: none !important; cursor: grabbing; } .floppy.held-up span { opacity: 0 !important; }
+.drive.wanted { box-shadow: 0 0 0 3px var(--key), 0 0 16px 4px rgba(255,228,92,.6); }
 .floppy svg { display: block; width: 100%; }
 .floppy span { position: absolute; left: 50%; bottom: 100%; margin-bottom: 8px; transform: translateX(-50%) rotate(7deg); white-space: nowrap; padding: 5px 12px; border-radius: 3px; background: #f6edcf; color: var(--ink); font-size: 16px; opacity: 0; transition: opacity .15s; }
 .floppy:hover span, .floppy:focus-visible span { opacity: 1; }
 .floppy.calls { animation: calls 1.400s 1s 3; }
 @keyframes calls { 40% { transform: translate(-50%, -7px) rotate(-10deg); } }
 .floppy:hover { transform: translate(-50%, -6px) rotate(-3deg); }
-.floppy.going { transform: translate(-50%, 6px) scale(.98, .06); opacity: .6; transition: transform .75s cubic-bezier(.6,0,.4,1), opacity .75s; }
+.floppy.going { transform: translate(-50%, 6px) scale(.98, .06); opacity: .6; transition: transform .55s .18s cubic-bezier(.6,0,.4,1), opacity .5s .25s, translate .3s var(--ease); }
 .floppy.going span { opacity: 0; }
 
 /* ---------- the tube ---------- */
@@ -164,6 +176,8 @@ ol, ul { list-style: none; }
 .crossed p + p { margin: 0; }
 .crossed i { position: absolute; left: 8px; right: 8px; height: 2.500px; background: #b3262b; transform: rotate(-1deg); transform-origin: 0 50%; animation: rule .5s 1.100s cubic-bezier(.5,0,.4,1) both; }
 .crossed i:nth-of-type(1) { top: 24px; } .crossed i:nth-of-type(2) { top: 48px; animation-delay: 1.700s; }
+.crossed.hers { width: 210px; padding: 4px 16px; } .crossed.hers p { font: 400 38px/1.25 'Patrick Hand', cursive; color: #1d2b26; -webkit-text-stroke: 0; transform: rotate(-3deg); }
+.crossed.hers i:nth-of-type(1) { top: 24px; } .crossed.hers i:nth-of-type(2) { top: 34px; }
 @keyframes rule { from { transform: rotate(-1deg) scaleX(0); } }
 
 /* ---------- phone ---------- */

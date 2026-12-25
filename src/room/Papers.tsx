@@ -93,8 +93,8 @@ function Held({ id }: { id: PaperId }) {
      desk and is pushed up while reading. On a phone it is shown whole first, and a tap brings it closer. */
   const wide = g.read.w / m.width, high = g.read.h / m.height;
   const s = g.phone ? (near ? Math.max(1, wide) : Math.min(wide, high < 0.6 ? wide : high, 1.12))
-    : Math.min(wide, high < 0.87 ? 1 : high, g.vw > 1700 ? 1.3 : 1.12);
-  const long = m.height * s > g.read.h + 4;
+    : Math.min(wide, high < 0.92 ? 1 : high, g.vw > 1700 ? 1.3 : 1.12);
+  const long = m.height * s > g.read.h + 12;
   const w = m.width * s, h = m.height * s;
   const middle = g.phone ? g.vw / 2 : Math.max(g.read.x + w / 2, Math.min(g.pile.x + g.pile.w / 2, g.read.x + g.read.w - w / 2));
   if (!spots.has(id)) {
@@ -147,6 +147,7 @@ function Held({ id }: { id: PaperId }) {
     sound.play('paperFlip');
     setLit(false);
     if (side === 'front') sawBack(id);
+    if (long) spots.set(id, { x: spot.x, y: g.read.y + h / 2 });
     setSide(side === 'front' ? 'back' : 'front');
   };
   const attach = () => {
@@ -196,7 +197,7 @@ function Held({ id }: { id: PaperId }) {
 
   const sh = shadow(pose.x, pose.y, g, lifted ? 20 : 6);
   const bx = g.phone ? g.vw / 2 : Math.max(230, Math.min(pose.x, g.vw - 230));
-  const by = Math.min(pose.y + (m.height * pose.s) / 2 + 8, g.vh - (g.phone ? 60 + 54 : 54));
+  const by = Math.min(pose.y + (m.height * pose.s) / 2 + 8, g.vh - (g.phone ? 60 + 54 : 50));
   const light = { '--px': `${(g.lamp.x - (pose.x - (m.width * pose.s) / 2)) / pose.s}px`, '--py': `${(g.lamp.y - (pose.y - (m.height * pose.s) / 2)) / pose.s}px` } as Record<string, string>;
 
   return (
@@ -218,15 +219,16 @@ function Held({ id }: { id: PaperId }) {
           <div class="face back" aria-hidden={side !== 'back'}><PaperView id={id} side="back" /><div class="on-paper" style={{ clipPath: cut.back }} /></div>
         </div>
       </div>
-      {long && <div class="more-shade" style={px({ width: w, transform: `translate(${pose.x - w / 2}px,${g.vh - (g.phone ? 60 : 0) - 150}px)`, opacity: more ? 1 : 0 })} />}
+      {long && <div class="more-shade" style={px({ width: w, transform: `translate(${pose.x - w / 2}px,${g.vh - (g.phone ? 218 : 110)}px)`, opacity: more ? 1 : 0 })} />}
       <div class="hand" style={px({ transform: `translate(${bx}px,${by}px) translateX(-50%)`, opacity: lifted ? 1 : 0 })} role="toolbar" aria-label={`With this paper: ${m.title}`}>
+        {!g.phone && long && <button type="button" class="down" disabled={!more} onClick={() => push(-g.read.h * 0.75)}>More below<svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6" /></svg></button>}
         <button ref={bar} type="button" onClick={hold} aria-pressed={lit}>{lit ? 'Take it down' : 'Hold to the light'}</button>
         <button type="button" onClick={turn}>Turn over</button>
-        {openBox.value && <button type="button" class="main" onClick={attach}>Attach to Form 9</button>}
+        {openBox.value && <button type="button" class="main" onClick={attach}>Attach this paper</button>}
         <button type="button" onClick={() => putBack(id)}>Put back</button>
       </div>
-      {(long || (g.phone && !cameCloser.value)) && (
-        <button type="button" class="more" tabIndex={more ? 0 : -1} aria-hidden={!more && !invite} style={px({ transform: `translate(${bx}px,${g.vh - (g.phone ? 60 : 0) - 104}px) translateX(-50%)`, opacity: more || invite ? 1 : 0, pointerEvents: more || invite ? 'auto' : 'none' })}
+      {g.phone && (long || !cameCloser.value) && (
+        <button type="button" class="more" tabIndex={more ? 0 : -1} aria-hidden={!more && !invite} style={px({ transform: `translate(${bx}px,${g.vh - 164}px) translateX(-50%)`, opacity: more || invite ? 1 : 0, pointerEvents: more || invite ? 'auto' : 'none' })}
           onClick={() => (more ? push(-g.read.h * 0.75) : closer())}>
           {more ? <>More below<svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6" /></svg></> : 'Tap the paper to come closer'}
         </button>

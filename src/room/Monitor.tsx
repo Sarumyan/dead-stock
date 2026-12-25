@@ -1,8 +1,8 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { disk, diskWaiting, muted } from '../state';
 import { Computer, openDisk } from '../computer/Computer';
 import { geo, still, px } from './geo';
-import { openBox, quiet, scene, tab } from './flow';
+import { carrying, openBox, quiet, scene, tab } from './flow';
 
 /** The box in the machine: shell under the light, screen above it, because a screen makes its own. */
 export function MonitorShell() {
@@ -13,7 +13,7 @@ export function MonitorShell() {
       <div class="monitor-foot" />
       <div class="monitor-shell"><div class="monitor-well" /><div class="monitor-vents" /></div>
       <div class="monitor-chin">
-        <span class={`drive ${disk.value ? 'full' : ''}`}><i /></span>
+        <span class={`drive ${disk.value ? 'full' : ''} ${carrying.value ? 'wanted' : ''}`}><i /></span>
       </div>
     </div>
   );
@@ -57,18 +57,46 @@ export function SoundKnob() {
 export function Floppy() {
   const { monitor: m, vh, phone } = geo.value;
   const [going, setGoing] = useState(false);
-  if (!diskWaiting.value) return null;
-  const put = () => {
-    if (going) return;
-    setGoing(true);
-    /* The computer takes it from here: it makes the noise and shows what is on it. */
-    window.setTimeout(() => { if (phone) tab.value = 'computer'; openDisk(); }, still.value ? 0 : 700);
-  };
+  const [at, setAt] = useState<[number, number] | null>(null);
+  const grip = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const waiting = diskWaiting.value;
+  /* In the next game it lies there again. */
+  useEffect(() => { if (!waiting) { setGoing(false); setAt(null); carrying.value = false; } }, [waiting]);
+  if (!waiting) return null;
   /* In front of the monitor if there is desk to lie on, otherwise beside it. */
   const front = vh - m.y - m.h > 118;
   const x = phone ? m.w / 2 : front ? m.x + m.w - 78 : m.x - 50, y = phone ? m.h - 160 : front ? m.y + m.h + 14 : vh - 104;
+  const put = () => {
+    if (going) return;
+    setGoing(true);
+    if (!phone) setAt([m.x + m.w / 2 - x, m.y + m.h - 24 - y - 46]);
+    /* The computer takes it from here: it makes the noise and shows what is on it. */
+    window.setTimeout(() => { if (phone) tab.value = 'computer'; openDisk(); }, still.value ? 0 : 700);
+  };
+  const down = (e: PointerEvent) => {
+    if (e.button !== 0 || going || phone) return;
+    grip.current = { x: e.clientX, y: e.clientY, moved: false };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const move = (e: PointerEvent) => {
+    const a = grip.current;
+    if (!a) return;
+    const dx = e.clientX - a.x, dy = e.clientY - a.y;
+    if (!a.moved && Math.hypot(dx, dy) < 6) return;
+    a.moved = true;
+    carrying.value = true;
+    setAt([dx, dy]);
+  };
+  /* Anywhere on the machine will do. Dropped elsewhere it goes back to its place. */
+  const up = (e: PointerEvent) => {
+    carrying.value = false;
+    if (!grip.current?.moved) return;
+    if (e.type === 'pointerup' && e.clientX > m.x && e.clientX < m.x + m.w && e.clientY > m.y && e.clientY < m.y + m.h + 12) put();
+    else setAt(null);
+  };
+  const click = () => { const dragged = grip.current?.moved; grip.current = null; if (!dragged) put(); };
   return (
-    <button type="button" class={`floppy ${going ? 'going' : ''} ${quiet.value ? 'calls' : ''}`} style={px({ left: x, top: y })} onClick={put}>
+    <button type="button" class={`floppy ${carrying.value ? 'held-up' : ''} ${going ? 'going' : ''} ${quiet.value ? 'calls' : ''}`} style={px({ left: x, top: y, translate: at ? `${at[0]}px ${at[1]}px` : '0px 0px' })} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={click}>
       <svg viewBox="0 0 90 92" aria-hidden="true">
         <path d="M4 3h74l8 8v78H4z" fill="#23262e" /><path d="M4 3h74l8 8" fill="none" stroke="#4b505c" stroke-width="1.500" />
         <rect x="22" y="3" width="44" height="26" fill="#aeb4bb" /><rect x="50" y="6" width="9" height="19" fill="#23262e" />

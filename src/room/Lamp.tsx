@@ -1,5 +1,5 @@
-import { lampGreen, lampOn } from '../state';
-import { switchLamp } from './flow';
+import { lampGreen, lampOn, radio } from '../state';
+import { switchLamp, switchRadio } from './flow';
 import { geo, px } from './geo';
 
 /* Both lamps are drawn with the bulb at (110,140). Leaves are cut into the shade: the firm's mark. */
@@ -72,6 +72,25 @@ export function Lamp() {
       <button type="button" class="lamp-hit head" aria-pressed={lampOn.value} aria-label="Lamp" title={lampOn.value ? 'Turn the lamp off' : 'Turn the lamp on'} onClick={switchLamp} />
       <button type="button" class="lamp-hit foot" tabIndex={-1} aria-hidden="true" onClick={switchLamp} />
     </div>
+  );
+}
+
+/** The office's transistor radio. It plays, and that is all it does. */
+export function Radio() {
+  const { radio: r } = geo.value;
+  const h = r.w * 0.72;
+  return (
+    <button type="button" class={`radio ${radio.value ? 'on' : ''}`} aria-label="Radio" title={radio.value ? 'Turn the radio off' : 'Turn the radio on'} aria-pressed={radio.value} onClick={switchRadio} style={px({ left: r.x, top: r.foot - h, width: r.w, height: h })}>
+      <svg viewBox="0 0 100 72" aria-hidden="true">
+        <path d="M84 20L97-22" stroke="#c9cfcd" stroke-width="1.8" stroke-linecap="round" /><circle cx="97" cy="-22" r="2" fill="#e6ebe9" />
+        <path d="M20 18v-6q0-4 4-4h48q4 0 4 4v6" fill="none" stroke="#4a5553" stroke-width="3.5" />
+        <rect x="2" y="16" width="96" height="55" rx="7" fill="#7c938d" /><rect x="2" y="16" width="96" height="53" rx="7" fill="#a9bdb4" />
+        <rect x="8" y="22" width="50" height="41" rx="3" fill="#8a9f97" />
+        <g fill="#4b5c58">{[0, 1, 2, 3, 4].map((y) => [0, 1, 2, 3, 4, 5, 6].map((x) => <circle key={`${x}-${y}`} cx={13.5 + x * 6.5} cy={27.5 + y * 7.5} r="1.8" />))}</g>
+        <rect class="radio-dial" x="64" y="23" width="28" height="11" rx="2" /><path d="M68 30v2M73 29v3M78 30v2M83 29v3M88 30v2" stroke="#3c3a2c" stroke-width="1" /><path d="M80 24v9" stroke="#b3362f" stroke-width="1.4" />
+        <circle cx="78" cy="51" r="11" fill="#5d706b" /><circle cx="78" cy="50" r="10" fill="#dfe5dc" /><path class="radio-knob" d="M78 50v-8" stroke="#4b5c58" stroke-width="2.4" stroke-linecap="round" />
+      </svg>
+    </button>
   );
 }
 

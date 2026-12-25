@@ -52,8 +52,9 @@ export function Tube() {
   );
 }
 
-function CrossedOut() {
+function CrossedOut({ hers }: { hers?: boolean }) {
   useEffect(() => { const t = setTimeout(() => sound.play('ruler'), 1100); return () => clearTimeout(t); }, []);
+  if (hers) return <div class="crossed hers" aria-label="Crossed out: A. Moll"><p>A. Moll</p><i /><i /></div>;
   return (
     <div class="crossed" aria-label={`Crossed out: ${FALSE_CERT.cause}, ${FALSE_CERT.by}`}>
       <p>{FALSE_CERT.cause}</p><p>{FALSE_CERT.by}</p><i /><i />
@@ -67,7 +68,7 @@ function Letter({ m, fresh }: { m: Mail; fresh: boolean }) {
       {m.from === 'casimir' && <div class="rise" aria-hidden="true"><svg viewBox="0 0 120 40"><path d="M10 36L30 14l20 22zM42 36L62 5l20 31zM76 36l18-19 18 19z" /></svg><span>Fresh Halvet Consulting</span></div>}
       {m.from === 'moll' && <div class="memo" aria-hidden="true">Bureau of Dead Companies</div>}
       {m.text.map((t, i) => <p key={i}>{t}</p>)}
-      {(m.id === 'reopened' || m.id === 'mollSigned') && <CrossedOut key={fresh ? 'f' : 'o'} />}
+      {(m.id === 'reopened' || m.id === 'mollSigned') && <CrossedOut hers={m.id === 'mollSigned'} key={fresh ? 'f' : 'o'} />}
       <p class="sig">{m.from === 'moll' ? 'A. Moll' : m.from === 'benno' ? 'Benno' : m.from === 'casimir' ? 'Casimir' : ''}</p>
       {m.from === 'benno' && <svg class="radish" viewBox="0 0 60 70" aria-hidden="true"><path d="M30 26c14 0 19 9 16 19c-3 9-11 12-14 22c-2-10-12-13-16-22c-4-10 1-19 14-19z" /><path d="M30 26C28 14 20 8 12 8c0 10 8 16 18 18M30 26c0-12 6-20 16-22c2 12-6 19-16 22" /><path d="M20 36l4 1M22 44l5 1" /></svg>}
     </div>

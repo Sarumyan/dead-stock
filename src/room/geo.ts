@@ -15,6 +15,8 @@ export interface Geo {
   places: Place[];
   /** Where an opened paper is read. */
   read: Rect;
+  /** On the window sill. */
+  radio: { x: number; w: number; foot: number };
   /** The bulb. */
   lamp: { x: number; y: number; s: number };
 }
@@ -62,6 +64,7 @@ export function measure(vw: number, vh: number): Geo {
       form: { x: x0 + 8, y: deskY + 6, w: wide - 16, h: h - deskY - 12 },
       pile, places: divide([pile]),
       read: { x: 6, y: 8, w: vw - 12, h: h - 70 },
+      radio: { x: 10, w: 80, foot: deskY - 5 },
       lamp: { x: Math.round(vw * 0.4), y: 82, s: 0.72 },
     };
   }
@@ -86,7 +89,8 @@ export function measure(vw: number, vh: number): Geo {
     tube: { x: L + M, y: 0, w: F, h: deskY },
     form: { x: L + M + 4, y: formY, w: F - 16, h: Math.min(vh - formY - 12, 780) },
     pile, places: divide(under.h > 120 ? [pile, under] : [pile]),
-    read: { x: 4, y: 10, w: editorX - 8, h: vh - 10 - 62 },
+    read: { x: 4, y: 6, w: editorX - 8, h: vh - 6 - 56 },
+    radio: { x: 5, w: clamp(62, lamp.x - 75 * s - 16, 124), foot: deskY - 5 },
   };
 }
 

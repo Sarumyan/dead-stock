@@ -66,8 +66,8 @@ function FalseCert() {
       <div class="cert-buttons">
         {asked.value ? (
           <>
-            <button ref={answer} type="button" class="btn main" disabled={step !== 'open'} onClick={() => sign('moll')}>{FALSE_CERT.feeling}</button>
-            <button type="button" class="btn" disabled={step !== 'open'} onClick={() => sign('clerk')}>{FALSE_CERT.giveIn}</button>
+            <button ref={answer} type="button" class="btn main" disabled={step !== 'open'} onClick={() => sign('clerk')}>{FALSE_CERT.giveIn}</button>
+            <button type="button" class="btn" disabled={step !== 'open'} onClick={() => sign('moll')}>{FALSE_CERT.feeling}</button>
           </>
         ) : (
           <>
@@ -130,8 +130,7 @@ export function Credits() {
   const last = list[list.length - 1][1];
   useEffect(() => {
     let dead = false;
-    let skip = () => {};
-    const wait = (ms: number) => new Promise<void>((r) => { const t = setTimeout(r, ms); skip = () => { clearTimeout(t); r(); }; });
+    const wait = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
     (async () => {
       await wait(1900);
       if (dead) return;
@@ -142,7 +141,6 @@ export function Credits() {
       else {
         const from = vh + 10, to = vh / 2 - H + 20;
         const a = el.animate([{ transform: `translateY(${from}px)`, opacity: 1 }, { transform: `translateY(${to}px)`, opacity: 1 }], { duration: ((from - to) / 62) * 1000, easing: 'linear', fill: 'forwards' });
-        skip = () => a.finish();
         await a.finished;
       }
       if (dead) return;
@@ -154,10 +152,7 @@ export function Credits() {
       await new Promise((r) => setTimeout(r, 2300));
       if (!dead) lightAgain();
     })();
-    /* Somebody who has to leave the credits quickly gets the end of them, not less. */
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') skip(); };
-    window.addEventListener('keydown', key);
-    return () => { dead = true; window.removeEventListener('keydown', key); };
+    return () => { dead = true; };
   }, []);
   return (
     <div class={`dark-room credits ${hit ? 'hit' : ''}`} role="region" aria-label="Credits">
@@ -241,13 +236,13 @@ export function LastPage() {
           <tr><th scope="row">Time at the desk</th><td>{spell(seconds.value)}</td></tr>
           <tr><th scope="row">Questions asked</th><td>{queries.value}</td></tr>
           <tr><th scope="row">Notes from Benno</th><td>{used || 'None'}</td></tr>
-          {(signedWrong.value || doubted.value) && <tr><th scope="row">Signatures crossed out</th><td>1</td></tr>}
+          {(signedWrong.value || doubted.value) && <tr><th scope="row">Signatures crossed out</th><td>{doubted.value ? '1, Mrs Moll’s' : '1'}</td></tr>}
           <tr><th scope="row">Class</th><td>Second, from Monday</td></tr>
         </tbody></table>
         <section class="medals" aria-label="Commendations">
           <h3>Commendations</h3>
           {found.length > 0 && <ul>{found.map((r) => <li key={r}><b>{REWARDS[r].title}</b> <span>{REWARDS[r].text}</span></li>)}</ul>}
-          <p>{left === 0 ? 'That is all of them.' : found.length ? `${left} more ${left === 1 ? 'was' : 'were'} not given out.` : `None this time. There are ${left}.`}</p>
+          <p>{left === 0 ? 'That is all of them.' : found.length ? `${left} more ${left === 1 ? 'was' : 'were'} not given out. They are given for curiosity.` : `None this time. There are ${left}. They are given for curiosity.`}</p>
         </section>
         <div class="cert-buttons">
           <button type="button" data-first class="btn main" onClick={() => { scene.value = 'desk'; }}>{TITLE.resume}</button>

@@ -1,7 +1,7 @@
 import { act, lampOn, papers, seenPapers } from '../state';
 import { capsule, certificate, scene, stamps, tab, type Tab } from './flow';
 import { geo, px } from './geo';
-import { Lamp, Light } from './Lamp';
+import { Lamp, Light, Radio } from './Lamp';
 import { Hands, Pile } from './Papers';
 import { Floppy, MonitorShell, Question, Screen, SoundKnob } from './Monitor';
 import { Form9 } from './Form9';
@@ -48,7 +48,7 @@ function Desk() {
         <h1 class="sr">Dead Stock</h1>
         <Room />
         <div class="zone z-monitor"><MonitorShell /></div>
-        <div class="zone z-lamp"><Lamp /></div>
+        <div class="zone z-lamp"><Radio /><Lamp /></div>
         <div class="zone z-tube"><Tube /></div>
         <div class="zone z-form"><Form9 /></div>
         <div class="zone z-papers"><Pile /><ParcelBox />{g.phone && <SoundKnob />}</div>

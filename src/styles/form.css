@@ -7,7 +7,7 @@
 .f9 header { flex: none; display: flex; align-items: flex-end; gap: 12px; padding-bottom: 7px; border-bottom: 2px solid var(--ink); }
 .f9 h2 { font: 900 25px/1 var(--form); white-space: nowrap; }
 .f9 header p { font-size: 14px; line-height: 1.15; }
-.done { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; mask-image: linear-gradient(transparent, #000 9px calc(100% - 12px), transparent); padding-bottom: 5px; scrollbar-width: thin; scrollbar-color: #a99c5e transparent; }
+.done { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; mask-image: linear-gradient(transparent, #000 9px calc(100% - 12px), transparent); padding-bottom: 5px; scrollbar-width: thin; scrollbar-color: #a99c5e transparent; }
 .done li { position: relative; display: grid; grid-template-columns: 28px 1fr 38px; padding: 7px 0; border-bottom: 1px solid #c4b878; }
 .done .n, .now .n { font: 700 16px/1.25 var(--form); color: var(--violet); }
 .done .q { font-size: 15.500px; line-height: 1.2; color: #45422f; }
@@ -15,7 +15,7 @@
 .done .moll { margin-top: 7px; padding-left: 9px; border-left: 3px solid var(--violet); font: 500 15.500px/1.32 var(--form); color: #3d2768; }
 .done .fresh { border-bottom: 0; } .done .fresh > div { grid-column: 2 / 4; }
 .fresh .stamped { position: static; float: right; margin: -3px -6px 0 6px; shape-outside: circle(50%); }
-.initials { align-self: center; justify-self: end; padding: 0 4px; border: 1.500px solid; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--violet); opacity: .8; transform: rotate(-9deg); }
+.initials { align-self: center; justify-self: end; margin-right: 4px; padding: 0 4px; border: 1.500px solid; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--violet); opacity: .8; transform: rotate(-9deg); }
 .stamped { position: absolute; right: -4px; top: 0; pointer-events: none; color: var(--violet); }
 .bureau-seal { display: block; width: 78px; transform: rotate(-13deg); font-family: var(--print); mix-blend-mode: multiply; animation: stamp .42s cubic-bezier(.3,0,.2,1) both; }
 .bureau-seal.mini { width: 74px; }

@@ -4,7 +4,7 @@ import { BOXES } from '../story/boxes';
 import { TRUE_CERT } from '../story/endings';
 import type { Box, Slot } from '../types';
 import { PAPER_META } from '../papers';
-import { bennoBusy, certAside, certificate, oldMessages, openBox, readOld, scene, tab, writeToBenno } from './flow';
+import { bennoBusy, certAside, certificate, herNote, oldMessages, openBox, readOld, scene, tab, writeToBenno } from './flow';
 import { openCards, openManual } from '../computer/Computer';
 import { geo, px } from './geo';
 
@@ -60,6 +60,9 @@ export function Form9() {
     if (!el) return;
     const fresh = el.querySelector<HTMLElement>('.fresh');
     el.scrollTop = fresh ? fresh.offsetTop - el.offsetTop : el.scrollHeight;
+    /* What she says is often the best line of the box, so it is never left below the edge. */
+    const said = fresh?.querySelector('.moll')?.getBoundingClientRect(), seen = el.getBoundingClientRect();
+    if (said && said.bottom > seen.bottom - 14) el.scrollTop += said.bottom - seen.bottom + 14;
   }, [n, v?.at, g.form.h]);
   const mail = oldMessages.value.length;
   const slip = v && v.box === b?.id ? v : null;
@@ -85,7 +88,7 @@ export function Form9() {
           <div class="now end">
             {signed ? <button type="button" class="btn" onClick={() => { scene.value = 'last'; }}>See the certificate</button>
               : offer.value === 'true' && (certAside.value || certificate.value) ? <button type="button" class="btn" onClick={() => { certAside.value = false; }}>Pick up the certificate</button>
-                : <p class="note">Every box is filled.</p>}
+                : <p class="note">{herNote.value ? 'Mrs Moll has written.' : 'Every box is filled.'}</p>}
           </div>
         )}
         <div class="reply" role="status" aria-live="polite">

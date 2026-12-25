@@ -44,8 +44,32 @@ const hintPost = signal<Mail[]>([]);
 export const falling = signal<PaperId[]>([]);
 export const bennoBusy = signal(false);
 
+/** Post that the story is waiting for goes before everything that has not been read yet. */
+const FIRST = ['afterB6', 'thump', 'reopened', 'mollSigned', 'afterCard', 'casimirLast'];
+const rank = (m: Mail) => { const i = FIRST.indexOf(m.id); return i < 0 ? FIRST.length : i; };
+function watchOrder() {
+  effect(() => {
+    const now = pipe.value;
+    const want = [...now].sort((a, b) => rank(a) - rank(b));
+    if (want.some((m, i) => m !== now[i])) pipe.value = want;
+  });
+  /* An older capsule goes back up to make room for her. It comes again afterwards. */
+  effect(() => {
+    const c = capsule.value, first = pipe.value[0];
+    if (!c || !first || c.mail.id === first.id || rank(first) === FIRST.length || (c.hint && first.id === 'thump')) return;
+    capsule.value = null;
+    flying.value = 'out';
+    later(900, () => { if (flying.value === 'out') flying.value = null; });
+  });
+}
+/** The note that has to be read before a certificate comes. */
+export const herNote = computed(() => {
+  const id = offer.value === 'false' ? 'afterB6' : offer.value === 'true' ? 'afterCard' : null;
+  return id && !mailLog.value.some((m) => m.id === id) ? id : null;
+});
+
 export const nextPost = computed<Post | null>(() => {
-  if (hintPost.value.length) return { mail: hintPost.value[0], hint: true };
+  if (hintPost.value.length && !herNote.value) return { mail: hintPost.value[0], hint: true };
   /* Nobody thumps while she is speaking. */
   if (openPapers.value.includes('letter') && offer.value === 'true') return null;
   return pipe.value.length ? { mail: pipe.value[0], hint: false } : null;
@@ -138,9 +162,8 @@ function watchOffers() {
   let t = 0;
   effect(() => {
     const o = offer.value;
-    /* First Mrs Moll says what she thinks of box 6; the certificate comes when her note has been put away. */
-    const heard = o !== 'false' || mailLog.value.some((m) => m.id === 'afterB6');
-    const ready = heard && quiet.value && !(o === 'true' && openPapers.value.includes('letter'));
+    /* Mrs Moll's note comes first, and the certificate as soon as it has been put away. Other post can wait. */
+    const ready = !herNote.value && !reading.value && !flying.value && scene.value === 'desk' && !(o === 'true' && openPapers.value.includes('letter'));
     if (t) { drop(t); t = 0; }
     if (o === 'none') { certAside.value = false; return; }
     if (certificate.peek() === o || !ready || certAside.value) return;
@@ -159,7 +182,14 @@ export function notYet() {
 export function goodNight(by: 'clerk' | 'moll') {
   lampOn.value = false;
   sound.play('lampOff');
+  /* The credits bring their own music. */
+  radio.value = false;
+  /* Signing empties the tube, but there may be papers in what has not been read. */
+  const unread = pipe.value;
+  capsule.value = null;
   if (by === 'moll') mollSigns(); else signFalse();
+  pipe.value = unread;
+  save();
   verdict.value = null;
   scene.value = 'credits';
   certificate.value = null;
@@ -213,6 +243,14 @@ export function unpack() {
 }
 
 /* ---------- desk ---------- */
+const RADIO = 'dead-stock-radio';
+const radioWasOn = () => { try { return localStorage.getItem(RADIO) === '1'; } catch { return false; } };
+export function switchRadio() {
+  radio.value = !radio.value;
+  sound.play('key');
+}
+/** The floppy disk is in the player's hand. */
+export const carrying = signal(false);
 export function switchLamp() {
   flipLamp();
   sound.play(lampOn.value ? 'lampOn' : 'lampOff');
@@ -259,6 +297,7 @@ function clean() {
   dropAll();
   capsule.value = null; flying.value = null; reading.value = null; hintPost.value = []; falling.value = [];
   certificate.value = null; certAside.value = false; asked.value = false; bennoBusy.value = false; unpacking.value = false;
+  leaving.value = {}; carrying.value = false;
   linesRead.value = false; lastShown = false; stamps.value = []; busy = false; scene.value = 'desk'; tab.value = 'form';
 }
 export function begin(fromSave: boolean) {
@@ -268,6 +307,7 @@ export function begin(fromSave: boolean) {
   if (fromSave) resume(); else start();
   muted.value = wasMuted;
   if (fromSave && act.value === 'epilogue' && papers.value.includes('parcel')) { lastShown = true; scene.value = 'last'; }
+  radio.value = fromSave && radioWasOn();
   sound.ambience(true);
 }
 
@@ -276,9 +316,14 @@ let wired = false;
 export function wire() {
   if (wired) return;
   wired = true;
-  watchTube(); watchOffers(); watchEpilogue(); watchRewards(); watchVerdict();
+  watchOrder(); watchTube(); watchOffers(); watchEpilogue(); watchRewards(); watchVerdict();
   effect(() => sound.setMuted(muted.value));
-  effect(() => { const r = radio.value; if (scene.peek() === 'desk') sound.radio(r); });
+  effect(() => {
+    const r = radio.value;
+    if (act.peek() === 'title') return;
+    try { localStorage.setItem(RADIO, r ? '1' : '0'); } catch { /* then only until the page closes */ }
+    if (scene.peek() === 'desk') sound.radio(r);
+  });
   window.setInterval(() => {
     if (document.visibilityState !== 'visible' || (act.value !== 'one' && act.value !== 'two')) return;
     seconds.value++;
