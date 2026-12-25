@@ -112,19 +112,18 @@ function CoffeeRing() {
 
 const statement = (name: string, role: string, text: ComponentChildren, tail = '') => <section><h2><T>{name}</T>, <T>{role}</T>{tail && <span> <T>{tail}</T></span>}</h2><p>{text}</p></section>;
 const statements: PaperDef = {
-  title: 'Statements', width: 640, height: 744, thin: true, mark: 'three pines on a shield', Mark: Marks.pines,
-  shape: { holes: [[18, 314, 7.5], [18, 430, 7.5]], seed: 17 },
+  title: 'Statements', width: 540, height: 960, thin: true, mark: 'three pines on a shield', Mark: Marks.pines,
+  shape: { holes: [[21, 422, 8], [21, 538, 8]], seed: 17 },
   Front: () => <>
     <header><h1><T>Statements taken 2 December 1998</T></h1></header>
-    <div class="cols"><div>
+    <div class="body">
       {statement('Olle Tamm', 'gate.', <><T>I weigh the lorry in, I weigh it out. I write it down. You have not asked me about the numbers.</T> <em><T>You could have said something.</T></em> <T>You have not asked me.</T></>)}
       {statement('Remi Kask', 'store.', <T>The walnut was at the back, behind the tarpaulin. No, I did not look. I was told it was there. It was a very full-looking tarpaulin.</T>)}
       {statement('Pauli Sorn', 'partner.', <T>On the fourteenth I was at the lamp fair in Lissa. All day. Lamps everywhere. Why do you ask about the fourteenth?</T>)}
-    </div><div>
       {statement('Casimir Halvet', 'office manager.', <T>Honestly, I’m more of a people person. I don’t even have a key! I believe in open doors.</T>)}
       {statement('Aldo Brik', 'night watchman.', <T>I hear better than I see. What I hear goes in my notebook. You will be wanting the notebook.</T>)}
       {statement('Viktor Halvet', 'partner', <T>Is the lamp in the window still there? The green one. No, I have no idea about walnut. We make lamps out of brass and glass. Why would we have walnut?</T>, '(from hospital).')}
-    </div></div>
+    </div>
     <div class="copier" aria-hidden="true" /><Staple x={14} y={16} turn={-40} />
   </>,
   Back: () => <p class="rand q">Notebook = where?<svg width="330" height="26" viewBox="0 0 330 26" aria-hidden="true"><path d="M4 8C90 2 220 4 322 6M14 20C110 13 210 14 300 18" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" /></svg></p>,
@@ -146,7 +145,7 @@ const licence: PaperDef = {
       <div class="rem"><dt>Remarks</dt><dd>Likes lorries. Does not like the postman’s bicycle.</dd></div>
     </dl>
     <p class="valid">Valid 1 October 1998 to 30 September 1999</p>
-    <At x={122} y={228}><RoundStamp ring="VENNBY MUNICIPALITY" turn={-16} size={118}><path d="M50 62c0-14 8-20 16-20s16 6 16 20zM66 62v8M46 78q5-5 10 0t10 0t10 0t10 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></RoundStamp></At>
+    <At x={106} y={232}><RoundStamp ring="VENNBY MUNICIPALITY" turn={-16} size={118}><path d="M50 62c0-14 8-20 16-20s16 6 16 20zM66 62v8M46 78q5-5 10 0t10 0t10 0t10 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></RoundStamp></At>
   </>,
   Back: () => <><Fold x={300} /><At x={176} y={62} r={14}><PawPrint size={256} /></At></>,
 };
