@@ -9,7 +9,7 @@ export const MAIL: Record<string, Mail> = {
     text: [
       'Good evening. This is your first body.',
       'Halvet & Sorn, lamp makers. Born 1961, died this winter. The computer is theirs. The box is theirs. The chair is ours, please do not lean back in it.',
-      'Fill in Form 9. When you have asked the computer something and like the answer, press \u201cAttach\u201d, and I will tell you whether I like it too.',
+      'Fill in Form 9. When you have asked the computer something and like the answer, press \u201cAttach this answer\u201d, and I will tell you whether I like it too.',
       'If you are stuck, send a tube to Benno in the archive. He will be delighted. Keep it short or he will come up.',
     ],
   },
