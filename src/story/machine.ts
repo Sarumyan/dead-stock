@@ -168,12 +168,10 @@ export const MANUAL: ManualPage[] = [
   {
     id: 'cards', title: 'My own cards',
     text: [
-      'Each order has a card. Two letters for the goods, two figures for the weight, then the person.',
-      'SUBSTR(card, -2) takes the last two letters.',
-      'A card does not say the desk. The order does. See \u201cTwo tables at once\u201d.',
-      'If an order has no card, I had a reason.',
+      'One card for each order: goods, weight, person. If an order has no card, I had a reason.',
+      'SUBSTR(card, -2) takes the last two letters. A card does not say the desk. The order does. See \u201cTwo tables at once\u201d.',
     ],
-    example: 'SELECT card, SUBSTR(card, -2) AS person, filed_on\nFROM index_cards\nWHERE card LIKE \'BR%\'\nORDER BY filed_on',
+    example: 'SELECT card, SUBSTR(card, -2) AS person\nFROM index_cards\nWHERE card LIKE \'BR%\'',
     margin: 'Desks move. People don\u2019t.',
   },
   {
