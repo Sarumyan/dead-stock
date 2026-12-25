@@ -45,15 +45,17 @@ const RIGHT: Partial<Record<BoxId, string[]>> = {
   b4: [
     'SELECT order_no, SUM(kg_in - kg_out) AS goods FROM weighbridge GROUP BY order_no HAVING goods < 40',
     'SELECT * FROM weighbridge WHERE kg_in - kg_out < 40',
-    "SELECT * FROM orders WHERE item = 'Walnut boards'",
-    'SELECT o.order_no, o.item FROM orders o JOIN weighbridge w ON w.order_no = o.order_no GROUP BY o.order_no HAVING SUM(w.kg_in - w.kg_out) <= 31',
-    'WITH t AS (SELECT order_no, SUM(kg_in) - SUM(kg_out) AS net FROM weighbridge GROUP BY order_no) SELECT orders.* FROM orders JOIN t USING (order_no) WHERE net < 0.1 * pieces * unit_weight',
-    'SELECT DISTINCT order_no FROM (SELECT order_no, SUM(kg_in - kg_out) OVER (PARTITION BY order_no) AS net FROM weighbridge) WHERE net < 100',
-    'SELECT order_no FROM orders EXCEPT SELECT order_no FROM index_cards',
-    'SELECT * FROM orders o WHERE NOT EXISTS (SELECT 1 FROM index_cards c WHERE c.order_no = o.order_no)',
+    'SELECT order_no, kg_in - kg_out AS goods, remark FROM weighbridge WHERE kg_in - kg_out < 40',
+    'SELECT o.order_no, o.item, SUM(w.kg_out - w.kg_in) AS lost FROM orders o JOIN weighbridge w ON w.order_no = o.order_no GROUP BY o.order_no HAVING SUM(w.kg_in - w.kg_out) <= 31',
+    'SELECT o.order_no, pieces * unit_weight - SUM(kg_in - kg_out) AS missing FROM orders o JOIN weighbridge USING (order_no) GROUP BY o.order_no HAVING missing > 700',
+    "SELECT order_no, (kg_in - kg_out) || ' kg' AS scale FROM weighbridge WHERE kg_in - kg_out < 40",
+    'SELECT order_no, SUM(kg_in), SUM(kg_out) FROM weighbridge GROUP BY order_no HAVING SUM(kg_in) - SUM(kg_out) < 40',
+    'WITH t AS (SELECT order_no, SUM(kg_in) - SUM(kg_out) AS net FROM weighbridge GROUP BY order_no) SELECT orders.*, net FROM orders JOIN t USING (order_no) WHERE net < 0.1 * pieces * unit_weight',
+    'SELECT DISTINCT order_no, net FROM (SELECT order_no, SUM(kg_in - kg_out) OVER (PARTITION BY order_no) AS net FROM weighbridge) WHERE net < 100',
+    'SELECT * FROM weighbridge WHERE order_no IN (SELECT order_no FROM orders EXCEPT SELECT order_no FROM index_cards)',
+    'SELECT * FROM orders o JOIN weighbridge w ON w.order_no = o.order_no WHERE NOT EXISTS (SELECT 1 FROM index_cards c WHERE c.order_no = o.order_no)',
     'SELECT slip_no, weighed_on, kg_in - kg_out AS goods FROM weighbridge WHERE kg_in - kg_out BETWEEN 0 AND 35',
-    "SELECT payment_no, crowns FROM payments WHERE supplier_id IN (SELECT supplier_id FROM suppliers WHERE bank_account = '7731-905')",
-    'SELECT order_no AS n FROM weighbridge WHERE kg_in < 3140 AND kg_out = 3100',
+    'SELECT order_no AS n, kg_in AS full, kg_out AS empty FROM weighbridge WHERE kg_in < 3140 AND kg_out = 3100',
   ],
   b5: [
     'SELECT SUM(crowns) FROM payments WHERE order_no IN (8114, 8171, 8236, 8309, 8377)',
@@ -69,9 +71,9 @@ const RIGHT: Partial<Record<BoxId, string[]>> = {
   ],
   b6: [
     "SELECT orders.order_no, staff.name FROM orders JOIN staff ON staff.desk = orders.desk WHERE item = 'Walnut boards'",
-    "SELECT DISTINCT name FROM staff JOIN orders USING (desk) WHERE item = 'Walnut boards'",
-    "SELECT name FROM staff WHERE desk = 'C'",
-    "SELECT * FROM staff WHERE desk IN (SELECT desk FROM orders WHERE item LIKE '%walnut%')",
+    "SELECT DISTINCT name, item FROM staff JOIN orders USING (desk) WHERE item = 'Walnut boards'",
+    "SELECT staff.name, ordered_on FROM staff JOIN orders USING (desk) WHERE item = 'Walnut boards'",
+    "SELECT DISTINCT staff.name, suppliers.name FROM staff JOIN orders USING (desk) JOIN suppliers USING (supplier_id) WHERE item = 'Walnut boards'",
     'SELECT s.name, COUNT(*) AS n, SUM(o.pieces * o.unit_price) AS crowns FROM orders o, staff s WHERE s.desk = o.desk AND o.supplier_id IN (41, 57) GROUP BY s.name',
     "SELECT o.*, (SELECT name FROM staff s WHERE s.desk = o.desk) AS who FROM orders o WHERE o.item = 'Walnut boards'",
     "SELECT * FROM orders NATURAL JOIN staff WHERE order_no IN (8114, 8171, 8236, 8309, 8377)",
@@ -133,6 +135,15 @@ const WRONG: [BoxId, string, RegExp][] = [
   ['b4', "SELECT o.order_no, COALESCE(SUM(kg_in - kg_out), 0) AS goods FROM orders o LEFT JOIN weighbridge w USING (order_no) WHERE carrier = 'lorry' GROUP BY 1 HAVING goods < 40", /frozen/],
   ['b4', 'SELECT * FROM weighbridge', /carrying what they said/],
   ['b4', "SELECT o.order_no, COALESCE(SUM(kg_in - kg_out), 0) AS goods FROM orders o LEFT JOIN weighbridge w USING (order_no) GROUP BY 1 HAVING goods < 40", /rows/],
+  ...([
+    "SELECT * FROM orders WHERE item = 'Walnut boards'",
+    'SELECT order_no FROM orders EXCEPT SELECT order_no FROM index_cards',
+    "SELECT payment_no, crowns FROM payments WHERE supplier_id IN (41, 57)",
+    'SELECT order_no FROM weighbridge WHERE kg_in - kg_out < 40',
+    'SELECT order_no, kg_in - kg_out < 40 AS light FROM weighbridge WHERE kg_in - kg_out < 40',
+    "SELECT order_no, pieces * unit_weight AS paper FROM orders WHERE item = 'Walnut boards'",
+    'SELECT order_no, 31 AS kg FROM orders WHERE supplier_id IN (41, 57)',
+  ].map((sql) => ['b4', sql, /what the scale said beside them/] as [BoxId, string, RegExp])),
   ['b5', 'SELECT SUM(crowns) FROM payments WHERE supplier_id = 41', /both/],
   ['b5', 'SELECT SUM(crowns) FROM payments WHERE supplier_id = 57', /both/],
   ['b5', 'SELECT * FROM payments WHERE supplier_id IN (41, 57)', /add them up/],
@@ -140,6 +151,20 @@ const WRONG: [BoxId, string, RegExp][] = [
   ['b5', 'SELECT supplier_id, SUM(crowns) FROM payments WHERE supplier_id IN (41, 57) GROUP BY supplier_id', /add them up/],
   ['b5', 'SELECT * FROM payments WHERE order_no = 8377', /last one/],
   ['b5', 'SELECT SUM(crowns) FROM payments', /what left the bank/],
+  ...([
+    "SELECT * FROM staff WHERE desk = 'C'",
+    "SELECT name FROM staff WHERE desk = 'C'",
+    "SELECT * FROM staff WHERE desk IN (SELECT desk FROM orders WHERE item LIKE '%walnut%')",
+    "SELECT DISTINCT name FROM staff JOIN orders USING (desk) WHERE item = 'Walnut boards'",
+    "SELECT name, COUNT(*) FROM staff JOIN orders USING (desk) WHERE item = 'Walnut boards' GROUP BY name",
+  ].map((sql) => ['b6', sql, /only a rumour/] as [BoxId, string, RegExp])),
+  ...([
+    "SELECT name, item, ordered_on FROM orders JOIN staff USING (desk) WHERE desk = 'C' AND ordered_on > '1998-11-22'",
+    "SELECT name, ordered_on FROM orders JOIN staff USING (desk) WHERE desk = 'C' AND ordered_on > '1998-11-22'",
+    "SELECT name, item, ordered_on FROM orders JOIN staff USING (desk) WHERE desk = 'C' AND ordered_on BETWEEN '1998-11-10' AND '1998-11-20'",
+    "SELECT order_no, name FROM orders JOIN staff USING (desk) WHERE desk = 'C' AND ordered_on BETWEEN '1998-11-10' AND '1998-11-20'",
+    "SELECT name, what FROM expenses JOIN staff USING (desk) WHERE desk = 'C' AND claimed_on LIKE '1998-07%'",
+  ].map((sql) => ['b6', sql, /beside other orders/] as [BoxId, string, RegExp])),
   ['b6', "SELECT DISTINCT desk FROM orders WHERE item = 'Walnut boards'", /desk cannot sign/i],
   ['b6', 'SELECT * FROM staff', /most of the staff/],
   ['b6', "SELECT * FROM orders WHERE item = 'Walnut boards'", /desk cannot sign/i],
@@ -180,7 +205,7 @@ describe('Benno', () => {
   it.each<[BoxId, string]>([
     ['b1', "SELECT * FROM orders WHERE item = 'Walnut boards' AND pieces = 100"],
     ['b2', 'SELECT kg_in, kg_out, kg_in - kg_out AS goods, remark FROM weighbridge WHERE order_no = 8377'],
-    ['b4', 'SELECT order_no, SUM(kg_in - kg_out) AS goods FROM weighbridge GROUP BY order_no HAVING goods < 40'],
+    ['b4', 'SELECT order_no, kg_in - kg_out AS goods, remark FROM weighbridge WHERE kg_in - kg_out < 40'],
     ['b5', 'SELECT SUM(crowns) FROM payments WHERE order_no IN (8114, 8171, 8236, 8309, 8377)'],
     ['b6', "SELECT orders.order_no, staff.name FROM orders JOIN staff ON staff.desk = orders.desk WHERE item = 'Walnut boards'"],
     ['b8', "SELECT card, ordered_on FROM index_cards JOIN orders ON orders.order_no = index_cards.order_no WHERE desk = 'C' ORDER BY ordered_on"],
@@ -210,7 +235,12 @@ describe('the manual', () => {
   it('sums: one row, three payments', () => { const r = example('sums'); expect(r.rows).toHaveLength(1); expect(r.rows[0][0]).toBe(3); });
   it('heaps: every desk that ordered more than twenty times', () => { const r = example('heaps'); expect(r.rows.length).toBeGreaterThan(3); expect(r.rows.every((x) => Number(x[1]) > 20)).toBe(true); });
   it('odd: gives nothing, every month', () => expect(example('odd').rows).toEqual([]));
-  it('cards: desk D is always Remi Kask', () => expect(example('cards').rows).toMatchObject([['D', 'RK', expect.any(String), expect.any(String)]]));
+  it('cards: all the brass is Remi Kask\u2019s, in the order it was filed', () => {
+    const r = example('cards');
+    expect(r.rows.length).toBeGreaterThan(10);
+    for (const [card, person] of r.rows) { expect(card).toMatch(/^BR-/); expect(person).toBe('RK'); }
+    expect(r.rows.map((x) => String(x[2]))).toEqual(r.rows.map((x) => String(x[2])).sort());
+  });
 });
 
 describe('papers', () => {

@@ -1,7 +1,7 @@
 /* The office computer: asks SQLite, and answers in Miss Dolk's words. */
 import type { Cell, QueryOutcome, QueryResult } from '../types';
 import type { Office, TableInfo } from './contract';
-import { ERRORS, FORGERY, SMALL_TALK } from '../story/machine';
+import { EMPTY_QUOTE, ERRORS, FORGERY, SMALL_TALK } from '../story/machine';
 import { addHelpers } from './helpers';
 import { back, is, next, pieces, quote, translate, unquote, write, type Piece } from './phrases';
 import { openTimed } from './sqlite';
@@ -115,6 +115,8 @@ export async function openOffice(): Promise<Office> {
       const r = ask(write(asked));
       const result = done(r.columns, r.rows);
       if (r.rows.length) return { ok: true, result };
+      const sum = subtraction(asked);
+      if (sum) return { ok: true, result, nearMiss: 'quote', hint: fillIn(EMPTY_QUOTE, sum) };
       const nearMiss = lookAgain(asked);
       return nearMiss ? { ok: true, result, nearMiss } : { ok: true, result };
     } catch (e) {
@@ -131,6 +133,19 @@ export async function openOffice(): Promise<Office> {
       const name = is(second, 'TABLE') ? l[next(l, next(l, start))] : second;
       const t = visible.find((v) => v.name === name?.s.toLowerCase());
       if (t) return { columns: ['column', 'type'], rows: t.columns.map((c) => [c.name, c.type === 'TEXT' ? 'text' : 'number']) };
+    }
+    return undefined;
+  }
+
+  /** paid_to = 7731-905, or ordered_on = 1998-11-14: a subtraction, though it was meant as a text. Returns it as written. */
+  function subtraction(l: Piece[]): string | undefined {
+    for (let i = 0; i < l.length; i++) {
+      const [a, m1, b, m2, c] = l.slice(i, i + 5);
+      if (a.kind !== 'number' || !is(m1, '-') || b?.kind !== 'number') continue;
+      if (is(m2, '-') && c?.kind === 'number') {
+        const date = `${a.s}-${b.s}-${c.s}`;
+        if (/^199\d-\d\d-\d\d$/.test(date)) return date;
+      } else if (spellings.exact.has(`${a.s}-${b.s}`)) return `${a.s}-${b.s}`;
     }
     return undefined;
   }
@@ -200,13 +215,18 @@ export async function openOffice(): Promise<Office> {
 
   /** WHERE item = Walnut boards: the words that were meant as one text, if the piece at `i` is one of them. */
   function forgottenQuotes(l: Piece[], i: number): string | undefined {
+    // Nord-Wald, BR-07-RK: a hyphen without spaces belongs to the word, unless a real column stands beside it
+    const real = (p?: Piece) => p?.kind === 'word' && visible.some((t) => hasColumn(t, p.s));
+    const solid = (p?: Piece) => (p?.kind === 'word' && !real(p)) || p?.kind === 'number';
+    const hyphen = (k: number) => is(l[k], '-') && solid(l[k - 1]) && solid(l[k + 1]);
     let first = i;
-    while (l[back(l, first)]?.kind === 'word' && !is(l[back(l, first)], ...COMPARING, 'AND', 'OR', 'WHERE', 'SELECT', 'IN')) first = back(l, first);
+    while (hyphen(first - 1)) first -= 2;
+    while (l[back(l, first)]?.kind === 'word' && !is(l[back(l, first)], ...COMPARING, 'AND', 'OR', 'WHERE', 'SELECT', 'IN')) { first = back(l, first); while (hyphen(first - 1)) first -= 2; }
     const before = back(l, first);
     const inList = is(l[before], ',', '(') && l.slice(0, before + 1).some((p, k) => is(p, 'IN') && is(l[next(l, k)], '(') && !l.slice(k, before).some((q) => is(q, ')', 'SELECT')));
     if (l[first]?.kind !== 'word' || !(is(l[before], ...COMPARING) || inList)) return undefined;
     let words = '';
-    for (let k = first; l[k] && (l[k].kind === 'word' || l[k].kind === 'space'); k++) {
+    for (let k = first; l[k] && (l[k].kind === 'word' || l[k].kind === 'space' || hyphen(k) || (l[k].kind === 'number' && hyphen(k - 1))); k++) {
       if (is(l[k], 'AND', 'OR', 'GROUP', 'ORDER', 'LIMIT', 'HAVING', 'UNION')) break;
       words += l[k].s;
     }

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { openOffice } from '../src/db/engine';
 import { openTimed } from '../src/db/sqlite';
 import type { Office } from '../src/db/contract';
-import { ERRORS, FORGERY } from '../src/story/machine';
+import { EMPTY_QUOTE, ERRORS, FORGERY } from '../src/story/machine';
 import type { QueryResult } from '../src/types';
 
 let office: Office;
@@ -104,10 +104,23 @@ describe('nothing found, but nearly', () => {
   it.each<[string, string | undefined]>([
     ["SELECT * FROM orders WHERE item = 'walnut boards'", 'case'], ["SELECT * FROM staff WHERE desk = 'c'", 'case'], ["SELECT * FROM staff WHERE name IN ('irma dolk')", 'case'], ["SELECT * FROM orders WHERE item = 'WALNUT BOARDS' AND pieces = 100", 'case'],
     ["SELECT * FROM orders WHERE item = '%walnut%'", 'like'], ["SELECT * FROM orders WHERE item = 'Walnut'", 'like'], ["SELECT * FROM orders WHERE item LIKE 'walnut'", 'like'],
-    ['SELECT * FROM orders WHERE ordered_on = 1998-11-14', 'date'], ["SELECT * FROM orders WHERE ordered_on = '14.11.1998'", 'date'], ["SELECT * FROM orders WHERE ordered_on = '14 November 1998'", 'date'], ["SELECT * FROM orders WHERE ordered_on = '11/14/1998'", 'date'],
+    ['SELECT * FROM orders WHERE ordered_on = 1998-11-14', 'quote'], ['SELECT * FROM orders WHERE ordered_on = 1998-3-17', 'date'], ["SELECT * FROM orders WHERE ordered_on = '14.11.1998'", 'date'], ["SELECT * FROM orders WHERE ordered_on = '14 November 1998'", 'date'], ["SELECT * FROM orders WHERE ordered_on = '11/14/1998'", 'date'],
     ["SELECT * FROM orders WHERE ordered_on = '1996-05-05'", undefined], ["SELECT * FROM orders WHERE item = 'Oak boards'", undefined], ["SELECT * FROM orders WHERE item = 'walnut boards' AND pieces = 3", undefined],
     ['SELECT staff.name FROM staff JOIN suppliers ON suppliers.bank_account = staff.bank_account', undefined],
   ])('%s: %s', (sql, why) => expect(near(sql)).toBe(why));
+});
+
+describe('a forgotten quote makes a subtraction', () => {
+  it.each([
+    ['SELECT * FROM expenses WHERE paid_to = 7731-905', '7731-905'], ['SELECT * FROM suppliers WHERE bank_account IN (7731-905)', '7731-905'],
+    ['SELECT name FROM staff WHERE bank_account = 7731-905', '7731-905'], ['SELECT * FROM orders WHERE ordered_on = 1998-11-14', '1998-11-14'],
+    ['SELECT * FROM orders WHERE ordered_on BETWEEN 1998-11-01 AND 1998-11-30', '1998-11-01'], ['SELECT * FROM orders WHERE ordered_on = 1998-11-15', '1998-11-15'],
+  ])('%s', (sql, wrote) => expect(office.run(sql)).toMatchObject({ ok: true, nearMiss: 'quote', hint: say(EMPTY_QUOTE, wrote) }));
+  it.each(['SELECT * FROM orders WHERE order_no = 8377-100000', 'SELECT * FROM orders WHERE pieces = 7731 - 905', "SELECT * FROM staff WHERE bank_account = '7731-905'"])('but not %s', (sql) => {
+    const o = office.run(sql);
+    expect(o.ok && o.result.rows).toEqual([]);
+    expect(o).not.toHaveProperty('hint'); expect(o).not.toHaveProperty('nearMiss');
+  });
 });
 
 describe('mistakes, in her words', () => {
@@ -121,6 +134,8 @@ describe('mistakes, in her words', () => {
     ['SELECT * FROM orders WHERE item = Walnut', say(ERRORS.noColumnQuote, 'Walnut')],
     ['SELECT * FROM orders WHERE item = Walnut boards AND pieces = 100', say(ERRORS.noColumnQuote, 'Walnut boards')],
     ['SELECT * FROM orders WHERE item LIKE %walnut%', say(ERRORS.noColumnQuote, '%walnut%')],
+['SELECT * FROM suppliers WHERE name = Nord-Wald Timber', say(ERRORS.noColumnQuote, 'Nord-Wald Timber')], ["SELECT * FROM suppliers WHERE name = BR-07-RK", say(ERRORS.noColumnQuote, 'BR-07-RK')],
+    ['SELECT * FROM orders WHERE pieces = order_no-unit_wieght', say(ERRORS.noColumnNear, 'unit_wieght', 'unit_weight')],
     ['SELECT * FROM orders WHERE desk = C', say(ERRORS.noColumnQuote, 'C')],
     ['SELECT * FROM ordres', say(ERRORS.noTableNear, 'ordres', 'orders')],
     ['SELECT * FROM supplier', say(ERRORS.noTableNear, 'supplier', 'suppliers')],

@@ -240,6 +240,13 @@ export function buildWorld(): World {
     orderOfSlip.set(FIRST_SLIP + i, w.no);
   });
 
+  const book = new Map(orders.map((o) => [o.no, o.pieces * o.kg]));
+  const weighed: WorldIndex['weighed'] = new Map();
+  for (const g of weighings) {
+    const so = weighed.get(g.no) ?? { kgIn: 0, kgOut: 0, book: book.get(g.no)! };
+    weighed.set(g.no, { ...so, kgIn: so.kgIn + g.kgIn, kgOut: so.kgOut + g.out });
+  }
+
   /* payments: Fridays. Most suppliers wait a week or two. Nordwald never waited. */
   const friday = (d: string) => { while (weekday(d) !== 5) d = plus(d, 1); return closed(d) ? plus(d, -1) : d; };
   const paid: { on: string; order: Order; crowns: number }[] = [];
@@ -321,7 +328,7 @@ export function buildWorld(): World {
     items: new Map(orders.map((o) => [o.no, o.item])),
     index: {
       orderNos: new Set(nos(orders)), deskOfOrder: desks, orderOfSlip, orderOfPayment, orderOfCard,
-      walnut: WALNUT.map((w) => w.no), pounds: nos(poundsOrders), twoTrips: nos(twoTrips), noSlip: nos(noSlip), dropped: [dropped.no],
+      walnut: WALNUT.map((w) => w.no), walnutDates: new Set(WALNUT.flatMap((w) => [w.on, w.weighed])), weighed, pounds: nos(poundsOrders), twoTrips: nos(twoTrips), noSlip: nos(noSlip), dropped: [dropped.no],
       slipUpClaim, honestDirectClaims, accordionClaims,
       teaOrders: nos(orders.filter((o) => o.item === 'Peppermint tea')),
     },

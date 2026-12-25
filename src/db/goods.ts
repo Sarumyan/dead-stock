@@ -162,14 +162,15 @@ export const SPECIAL = `
 1997-01-13|PS|BC|Brochures, spring, box of 500|23|3|9|210
 1997-01-27|PS|VC|Business cards, P. Sorn, box of 250|23|2|1|65
 1997-02-10|PS|SM|Sample case, for salesman|10|1|6|240
-1997-02-24|PS|FA|Fair stand, panels|22|10|24|185|lorry
-1997-03-10|PS|FA|Tablecloth for the fair stand|16|2|1|88
+1997-02-19|PS|FA|Fair stand, panels|22|10|24|185|lorry
+1997-02-24|PS|FA|Fair stand, one week|22|1|2|1850
+1997-02-25|PS|FA|Tablecloth for the fair stand|16|2|1|88
 1997-04-07|PS|BO|Bowl, for other people's business cards|21|1|2|45
 1997-05-12|PS|LT|Leaflets, "Light for All", bundle|23|6|5|74
 1997-06-09|PS|PN|Pens with the firm's name, box of 100|23|2|1|135
 1997-06-23|PS|PN|Pens with the firm's name, spelled right, box of 100|23|2|1|135
 1997-08-18|PS|BC|Brochures, autumn, box of 500|23|3|9|210
-1997-09-08|PS|FA|Fair stand, one week|22|1|2|1900
+1997-09-01|PS|FA|Fair stand, one week|22|1|2|1900
 1997-09-15|PS|FA|Tablecloth, less slippery|16|1|1|96
 1997-10-20|PS|SP|Spotlights for the fair stand|19|6|2|115
 1997-11-24|PS|XC|Christmas cards, lamp in snow, box of 100|23|3|2|82
@@ -183,9 +184,9 @@ export const SPECIAL = `
 1998-06-08|PS|MU|Mugs with a lamp on, dozen|21|4|5|132
 1998-08-17|PS|BC|Brochures, autumn, box of 500|23|3|9|215
 1998-08-31|PS|CB|Folding chair, for standing beside|46|2|5|94
-1998-09-14|PS|SP|Spotlights for the fair stand|19|4|2|118
-1998-10-19|PS|CP|Carpet for the fair stand, green, hire|58|1|28|320
-1998-11-02|PS|FA|Fair stand, one day|22|1|2|480
+1998-09-07|PS|FA|Fair stand, one week|22|1|2|1950
+1998-09-07|PS|SP|Spotlights for the fair stand|19|4|2|118
+1998-10-19|PS|CP|Carpet, green, hired in September, not returned|58|1|28|320
 1998-11-23|PS|XC|Christmas cards, lamp in snow again, box of 100|23|3|2|84
 1997-01-06|ID|LE|Ledger, ruled, 200 pages|5|3|1.4|62
 1997-01-15|ID|IC|Index cards, white, box of 500|5|2|1.2|33

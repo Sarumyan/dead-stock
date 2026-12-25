@@ -12,8 +12,11 @@ export type QueryOutcome =
   | {
       ok: true; result: QueryResult;
       /** Only with an empty result, and only when a slightly different question would have found rows:
-       *  capital letters, a near miss (= where LIKE was meant, or LIKE without %), or a date not written '1998-11-14'. */
-      nearMiss?: 'case' | 'like' | 'date';
+       *  capital letters, a near miss (= where LIKE was meant, or LIKE without %), a date not written '1998-11-14',
+       *  or an account number or date without quotes, which is a subtraction. */
+      nearMiss?: 'case' | 'like' | 'date' | 'quote';
+      /** The whole sentence to show under an empty result, already filled in. Set with 'quote'. */
+      hint?: string;
     }
   | { ok: false; message: string; raw: string; quip?: string };
 
@@ -28,6 +31,10 @@ export interface WorldIndex {
   orderOfCard: Map<string, number>;
   /** The five walnut orders, oldest first. */
   walnut: number[];
+  /** Days on which the walnut was ordered or weighed. */
+  walnutDates: Set<string>;
+  /** What the scale said about an order, all its slips added up, and what it should have weighed. Only orders with a slip. */
+  weighed: Map<number, { kgIn: number; kgOut: number; book: number }>;
   /** Innocent orders that look wrong on the weighbridge. */
   pounds: number[];
   twoTrips: number[];

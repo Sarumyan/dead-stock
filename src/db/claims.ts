@@ -232,7 +232,10 @@ export const CLAIMS = `
 1998-09-08|PS|Lunch with a customer|78
 1998-09-11|RK|Torch battery|8
 1998-09-15|CH|Parking, Karsund|14
+1998-09-15|PS|Hotel, Lissa, lamp fair, 4 nights|1240
+1998-09-16|PS|Dinner, Lissa, customers|370
 1998-09-16|RK|Dog biscuits, eaten by mistake, replaced|16
+1998-09-18|PS|Taxi, Lissa. With carpet|52
 1998-09-18|CH|Umbrella stand, with drip tray|58
 1998-09-23|OT|Dog brush|17
 1998-09-25|ID|Tram to the bank and back|9
@@ -273,8 +276,8 @@ export const CLAIMS = `
 
 /** Small things that happen every few months: who, what, crowns, how many times. */
 export const SMALL_CLAIMS: [string, string, number, number][] = [
-  ['OT', 'Lamp oil, gate', 14, 4], ['RK', 'Soap, store', 7, 3], ['PS', 'Newspaper, for the lamp advertisements', 3, 4],
+  ['OT', 'Lamp oil, gate', 14, 4], ['RK', 'Soap, store', 7, 3], ['PS', 'Newspaper, for the lamp advertisements', 3, 3],
   ['PS', 'Parking, Hallberg', 12, 3], ['ID', 'Telegram to supplier', 12, 3], ['OT', 'Newspaper, for the dog', 3, 3],
   ['VH', 'Tram, end of the line and back', 9, 3], ['RK', 'Lunch, stayed late for a lorry', 28, 3],
-  ['PS', 'Telephone call, Lissa', 11, 3], ['ID', 'Photocopies', 12, 3],
+  ['PS', 'Telephone call, Lissa', 11, 2], ['ID', 'Photocopies', 12, 2],
 ];

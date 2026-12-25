@@ -169,6 +169,26 @@ describe('the honest mess', () => {
   });
 });
 
+describe('the lamp fair is in March and September, and only then', () => {
+  const at = (d: Value) => String(d).slice(0, 7);
+  it('a stand for each fair, paid to the Lissa Fair Office shortly before', () => {
+    const fees = orders.filter((o) => o.supplier_id === 22 && /one (week|day)/.test(String(o.item)));
+    expect(fees.map((o) => at(o.ordered_on))).toEqual(['1997-02', '1997-09', '1998-02', '1998-09']);
+    expect(orders.filter((o) => o.supplier_id === 22).every((o) => /^199[78]-0[29]/.test(String(o.ordered_on)))).toBe(true);
+  });
+  it('a hotel for each fair, and one claim in November with neither stand nor hotel', () => {
+    const fair = expenses.filter((e) => /lamp fair/i.test(String(e.what)));
+    expect(fair.filter((e) => /hotel/i.test(String(e.what))).map((e) => at(e.claimed_on))).toEqual(['1997-03', '1997-09', '1998-03', '1998-09']);
+    expect(fair.filter((e) => !/hotel/i.test(String(e.what))).map((e) => e.claim_no)).toEqual([291]);
+  });
+  it('Mr Sorn is not in two places during a fair', () => {
+    for (const [from, to] of [['1997-03-04', '1997-03-07'], ['1997-09-09', '1997-09-12'], ['1998-03-03', '1998-03-05'], ['1998-09-15', '1998-09-18']]) {
+      expect(orders.filter((o) => o.desk === 'B' && o.ordered_on >= from && o.ordered_on <= to)).toEqual([]);
+      for (const e of expenses) if (e.desk === 'B' && e.claimed_on >= from && e.claimed_on <= to) expect(e.what).toMatch(/Lissa/);
+    }
+  });
+});
+
 describe('everyday life', () => {
   it('suppliers are used, and the new ones were numbered as they came', () => {
     const news = suppliers.filter((s) => n(s.supplier_id) >= 28);

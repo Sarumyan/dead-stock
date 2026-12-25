@@ -191,6 +191,23 @@ const cells = (r: QueryResult): Cell[] => r.rows.flat();
 const has = (r: QueryResult, v: Cell) => cells(r).some((c) => c === v || (typeof v === 'number' && c !== null && c !== '' && Number(c) === v));
 const hasText = (r: QueryResult, re: RegExp) => cells(r).some((c) => typeof c === 'string' && re.test(c));
 
+/** The scale is visible: a column from the slips, or a column with the true weight of every order in some form. */
+function showsScale(r: QueryResult, w: WorldIndex): boolean {
+  if (['kg_in', 'kg_out', 'slip_no', 'remark', 'weighed_on'].some((c) => colIndex(r, c) >= 0)) return true;
+  const per = ordersPerRow(r, w);
+  return r.columns.some((_, i) => r.rows.every((row, k) => {
+    const t = w.weighed.get(per[k] ?? -1);
+    const kg = typeof row[i] === 'number' ? Math.abs(row[i]) : Math.abs(parseFloat(String(row[i])));
+    return !!t && [t.kgIn - t.kgOut, t.book - (t.kgIn - t.kgOut), t.kgIn, t.kgOut].some((x) => Math.abs(x - kg) < 0.01);
+  }));
+}
+
+/** Is this row about the walnut? By its order, or by the goods, the supplier, the day, or the price of all five. */
+function walnutRow(row: Cell[], order: number | undefined, w: WorldIndex): boolean {
+  if (order !== undefined) return w.walnut.includes(order);
+  return row.some((c) => (typeof c === 'string' ? /walnut|nord-?wald/i.test(c) || w.walnutDates.has(c) : c === TOTAL));
+}
+
 const no = (say: string): Verdict => ({ ok: false, say });
 const yes = (say: string): Verdict => ({ ok: true, say });
 
@@ -227,6 +244,7 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       if (!set.size) return no('I can see numbers, but not whose they are. Keep the order_no column, please.');
       const found = five.filter((o) => set.has(o));
       const extra = [...set].filter((o) => !five.includes(o));
+      if (found.length === 5 && !extra.length && !showsScale(r, w)) return no('The right five, I think. Now put what the scale said beside them, so I can see it too.');
       if (found.length === 5 && !extra.length) return yes('Five times. It started small and grew. That is how you know it was going well.');
       if (extra.length > 60) return no(`${haystack(r.rows.length)} Most of those lorries were carrying what they said.`);
       if (extra.some((o) => w.twoTrips.includes(o))) return no('One of those came in two trips. Half a load each time is not a crime. Add the slips together for each order. The manual calls them heaps.');
@@ -251,7 +269,11 @@ export function judgeResult(box: BoxId, r: QueryResult, w: WorldIndex): Verdict 
       const dolk = hasText(r, /irma dolk/i);
       const others = hasText(r, /viktor|sorn|kask|tamm|casimir/i);
       if (dolk && !others && (r.rows.length <= 12)) {
-        if (set.size && !onlyWalnut) return no('Her name, but beside other orders. Put it beside the walnut.');
+        const per = ordersPerRow(r, w);
+        const beside = r.rows.map((row, i) => walnutRow(row, per[i], w));
+        const aboutOrders = set.size > 0 || beside.includes(true) || ['item', 'ordered_on', 'ordered_at', 'supplier_id', 'what'].some((c) => colIndex(r, c) >= 0);
+        if (!aboutOrders) return no('A name on its own is only a rumour. Put it beside the walnut.');
+        if (!r.rows.every((row, i) => beside[i] && row.some((c) => typeof c === 'string' && /irma dolk/i.test(c)))) return no('Her name, but beside other orders. Put it beside the walnut.');
         return yes('Irma Dolk. So it is what everybody said. That is usually a relief.');
       }
       if (dolk && others) return no('That is most of the staff. Only the walnut orders, please.');
