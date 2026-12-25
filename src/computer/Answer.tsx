@@ -10,7 +10,7 @@ const count = (n: number) => (n === 1 ? '1 row' : `${n.toLocaleString('en-GB')} 
 /** The page of the manual that answers this complaint, if one plainly does. */
 function pageFor(raw: string): string | undefined {
   if (/misuse of aggregate/i.test(raw)) return 'heaps';
-  if (/ambiguous/i.test(raw)) return 'joining';
+  if (/ambiguous|interrupted/i.test(raw)) return 'joining';
   return undefined;
 }
 
@@ -34,7 +34,6 @@ export function Answer() {
           <div class={`dc-box dc-says is-${failed.quip ?? 'error'}`} role="alert">
             <h3 class="dc-boxtitle">I. Dolk</h3>
             <p>{failed.message}</p>
-            {failed.raw && !failed.message.includes(failed.raw) && <p class="dc-raw">{failed.raw}</p>}
             <div class="dc-row">
               <button type="button" class="dc-btn" onClick={dismiss}>OK</button>
               {!failed.quip && <button type="button" class="dc-btn" onClick={() => openManual(pageFor(failed.raw))}>Manual</button>}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { TargetedKeyboardEvent } from 'preact';
 import '@fontsource/anonymous-pro/latin-700.css';
 import './computer.css';
-import { disk, diskWaiting, getOffice, outcome } from '../state';
+import { allFilled, disk, diskWaiting, getOffice, offer, outcome } from '../state';
 import { Boot } from './Boot';
 import { Editor } from './Editor';
 import { Tables } from './Tables';
@@ -33,7 +33,7 @@ export function Computer() {
   const hasDisk = disk.value;
   const open = panel.value;
   const ready = booted.value && !!office;
-  const canAttach = !!outcome.value?.ok;
+  const canAttach = !!outcome.value?.ok && !allFilled.value && offer.value !== 'false';
 
   const keys = (e: TargetedKeyboardEvent<HTMLDivElement>) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
