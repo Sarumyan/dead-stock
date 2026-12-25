@@ -1,0 +1,69 @@
+/* The Bureau's seal, the certificate and the slip. Tokens and textures come from papers.css. */
+.bs { position: relative; display: inline-block; flex: none; line-height: 0; vertical-align: middle; }
+.bs .pp-stamp { mask-size: calc(var(--bs) * 1.36); opacity: .8; }
+.bs.is-fresh .pp-stamp { color: #472a80; opacity: .97; }
+.bs.is-mid .pp-stamp { stroke-width: 1px; } .bs.is-mid .pp-ring { font-size: 15.5px; font-weight: 600; stroke: currentColor; stroke-width: .5px; }
+.bs.is-small .pp-stamp { opacity: .9; mask-size: calc(var(--bs) * 3); }
+.bs-am { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -7deg; font: 400 calc(var(--bs) * .43)/1 var(--moll); letter-spacing: -.02em; white-space: nowrap; color: #14251e; }
+.bs.is-small .bs-am { font-size: calc(var(--bs) * .6); -webkit-text-stroke: .3px; } .bs.is-small.has-am g { opacity: .28; }
+
+/* ---------- the certificate ---------- */
+.pp-certificate, .pp-tally { width: 100%; container-type: inline-size; -webkit-text-stroke: 0; }
+.pp-certificate { --pp-sheet: #f4eab0; --form-ink: #3d341c; --rule: #8a7a45; max-width: 640px; color: var(--form-ink); font: 17px/1.3 'Old Standard TT', serif; }
+.ct-sheet { position: relative; min-height: 624px; display: flex;
+  mask: radial-gradient(circle at 24px calc(50% - 58px), #0000 8.2px, #000 8.9px), radial-gradient(circle at 24px calc(50% + 58px), #0000 8.2px, #000 8.9px); mask-composite: intersect; }
+.ct-ground { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: var(--grain), var(--pp-sheet); }
+.ct-ground::after { content: ''; position: absolute; inset: 0; background:
+  radial-gradient(circle at 24px calc(50% - 58px), #0000 8.8px, #0003 9.2px 10px, #0000 10.6px), radial-gradient(circle at 24px calc(50% + 58px), #0000 8.8px, #0003 9.2px 10px, #0000 10.6px); }
+.ct-ground .pp-fold { top: 50%; }
+.ct-pale { position: absolute; left: 50%; top: 54%; translate: -47% -50%; opacity: .11; } .ct-pale .pp-stamp { opacity: 1; mask-image: none; }
+.ct-in { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 28px 44px 30px 62px; }
+.ct-form { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; } .pp .ct-form span { font-weight: 700; font-size: 19px; } .pp .ct-form b { font: 700 19px/1.2 'Besley', serif; color: #a3231a; }
+.pp-certificate h2 { margin-top: 10px; font-size: 51px; font-weight: 700; line-height: 1; letter-spacing: -.012em; } .pp-certificate h2 small { display: block; margin-top: 6px; font-size: 19px; font-weight: 400; line-height: 1.1; letter-spacing: 0; }
+.ct-waves { display: block; width: 100%; height: 18px; margin: 10px 0 9px; fill: none; stroke: #6a4f8f; stroke-width: .7; opacity: .75; border: solid var(--form-ink); border-width: 1.5px 0; box-sizing: content-box; }
+.ct-company { font-size: 19px; }
+.pp-certificate :where(dt, legend) { font-size: 17px; }
+.pp-certificate dl { margin-top: 30px; } .pp-certificate dl > div + div { margin-top: 28px; } .pp-certificate dl.has-more { margin-top: 13px; } .pp-certificate dl.has-more > div + div { margin-top: 10px; }
+.pp-certificate dd, .ct-choice label { font-family: 'Cutive Mono', monospace; color: #2a2520; -webkit-text-stroke: .3px; }
+.pp-certificate dd { padding: 3px 4px 2px; font-size: 20px; line-height: 1.35; border-bottom: 1.5px dotted var(--rule); overflow-wrap: break-word; }
+.ct-who dd { font-size: 30px; line-height: 1.25; -webkit-text-stroke: .5px; letter-spacing: -.01em; border-bottom: 1.5px solid var(--form-ink); }
+.pp-certificate footer { position: relative; margin-top: auto; padding-top: 22px; }
+.ct-line { position: relative; height: 66px; border-bottom: 1.5px solid var(--form-ink); } .pp-certificate footer p { margin-top: 4px; font-size: 17px; }
+.ct-clerk { position: absolute; left: 8px; bottom: -5px; width: min(292px, 62cqw); overflow: visible; fill: none; stroke: #1c2a63; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ct-moll { position: absolute; left: 16px; bottom: 4px; padding: 0 6px; font: 400 48px/1 var(--moll); color: #1d2b26; rotate: -3deg; }
+.ct-stamp { position: absolute; right: 2px; bottom: -8px; }
+
+/* choosing: the ring is drawn by hand, the radio button is only invisible */
+.ct-choices { display: grid; grid-template-columns: 285fr 227fr; gap: 0 22px; margin-top: 12px; }
+.pp-certificate .ct-choice { min-width: 0; margin: 0; padding: 0; border: 0; } .ct-choice legend { padding: 0 0 1px; }
+.ct-choice label { position: relative; display: flex; align-items: center; min-height: 36px; border-bottom: 1px solid #b5a468; font-size: 17px; line-height: 1.2; letter-spacing: -.02em; color: #544f36; cursor: pointer; }
+.ct-choice input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.ct-choice span { position: relative; padding: 3px 7px; } .ct-choice label:hover, .ct-choice .on { color: #1f1b17; }
+.ct-choice .on { -webkit-text-stroke: .6px; }
+.ct-choice svg { position: absolute; left: -7px; top: -6px; width: calc(100% + 13px); height: calc(100% + 12px); overflow: visible; fill: none; stroke: #1c2a63; stroke-width: 2.4; stroke-linecap: round; pointer-events: none; }
+.ct-choice svg path { vector-effect: non-scaling-stroke; animation: ct-ring .3s ease-out both; }
+@keyframes ct-ring { from { clip-path: inset(-20% 104% -20% -4%); } to { clip-path: inset(-20% -4% -20% -4%); } }
+.ct-choice label:has(input:focus-visible) { outline: 3px solid #5a3a8e; outline-offset: 0; }
+.ct-choice:disabled label { cursor: default; } .ct-choice:disabled label:not(.on) { color: #544f36; }
+@media (prefers-reduced-motion: reduce) { .ct-choice svg path { animation: none; } }
+
+@container (max-width: 560px) {
+  .ct-in { padding: 24px 20px 24px 44px; } .pp-certificate h2 { font-size: clamp(30px, 9.6cqw, 51px); } .pp .ct-form span, .pp .ct-form b { font-size: 16px; }
+  .ct-who dd { font-size: clamp(20px, 6cqw, 30px); } .pp-certificate dd { font-size: clamp(17px, 4.6cqw, 20px); } .ct-who.ct-who dd { font-size: clamp(20px, 5.6cqw, 30px); }
+  .ct-choices { grid-template-columns: 1fr; gap: 14px; } .ct-choice label { min-height: 40px; }
+  .ct-stamp { right: -10px; bottom: -14px; zoom: .78; }
+}
+
+/* ---------- the slip ---------- */
+.pp-tally { --pp-sheet: #f6f1da; max-width: 340px; font: 17px/1.3 'Old Standard TT', serif; color: #3d341c; }
+.ts-sheet { position: relative; mask: radial-gradient(circle at 50% 0, #0000 2.4px, #000 2.9px) 0 0 / 9px 100%; }
+.pp-tally .ct-ground::after { content: none; } .pp-tally .ct-in { display: block; padding: 20px 22px 16px; }
+.pp-tally dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 3px 0 2px; border-bottom: 1px dotted #8a7a45; white-space: nowrap; } .pp-tally dd { font: 15.5px/1.3 'Cutive Mono', monospace; letter-spacing: -.03em; -webkit-text-stroke: .3px; color: #2a2520; text-align: right; }
+.pp-tally h3 { margin: 14px 0 7px; font-size: 21px; font-weight: 700; line-height: 1.1; }
+.pp-tally ul { margin: 0; padding: 0; list-style: none; }
+.pp .ts-mark { display: inline-block; padding: 1px 7px 2px; border: 2px solid var(--violet); border-radius: 3px; color: var(--violet); font: 800 16px/1.12 'Sofia Sans Condensed', sans-serif; mask-image: linear-gradient(#000000a8, #000000a8), var(--blotch); }
+.ts-few li + li { margin-top: 6px; } .ts-few p { margin-top: 1px; font: 15.5px/1.18 'Sofia Sans Condensed', sans-serif; }
+.ts-many { display: flex; flex-wrap: wrap; gap: 7px 6px; } .ts-many button { display: block; margin: 0; padding: 2px 0; border: 0; background: none; cursor: pointer; line-height: 0; border-radius: 3px; }
+.ts-many [aria-pressed='true'] .ts-mark { background: var(--violet); color: #fbf8ea; } .ts-many button:focus-visible { outline: 3px solid #2a2520; outline-offset: 1px; }
+.ts-text { min-height: 62px; margin-top: 9px; font: 16px/1.28 'Sofia Sans Condensed', sans-serif; }
+.ts-closing { margin-top: 9px; padding-top: 6px; border-top: 1px dotted #8a7a45; font-size: 16px; line-height: 1.25; }
