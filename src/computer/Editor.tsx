@@ -66,7 +66,7 @@ export function Editor() {
             draft.value = u.state.doc.toString();
             if (u.transactions.some((tr) => tr.isUserEvent('input.type') || tr.isUserEvent('delete'))) sound.play('key');
           }),
-          EditorView.domEventHandlers({ blur: () => { save(); } }),
+          EditorView.domEventHandlers({ blur: () => { save(); }, mousedown: () => { settled.value = false; } }),
         ],
       }),
     });

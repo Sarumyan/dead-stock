@@ -72,7 +72,7 @@ export function CardFile() {
         <div class="dc-cardline"><span>{r?.code || '\u00a0'}</span></div>
         <div class="dc-cardtext" role="status">
           {r ? r.say.map((s) => <p key={s}>{s}</p>) : <p>{CARD_FILE.empty}</p>}
-          {done && <p class="dc-filed">Filed 30 November 1998, 15:50.</p>}
+          {done && <p class="dc-filed">{CARD_FILE.filed}</p>}
         </div>
         {known && !done && (
           <div class="dc-seal" aria-hidden="true">{Array.from({ length: 24 }, (_, n) => <i key={n} style={{ '--n': Math.abs(n - 11.5) }} />)}<b>Sealed</b></div>
