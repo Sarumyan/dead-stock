@@ -13,7 +13,7 @@ export function rewardsFor(r: QueryResult, w: WorldIndex): RewardId[] {
   if (r.rows.length >= w.orderNos.size && orders.size === w.orderNos.size) out.push('haystack');
   const dog = text.filter((t) => /director/i.test(t)).length;
   if ((dog >= 15 && dog === r.rows.length && r.columns.length > 1) || (flat.includes(27) && flat.includes(31) && r.rows.length <= 3)) out.push('goodDog');
-  const music = text.filter((t) => /reeds|leather strap|beeswax|sheet music/i.test(t)).length;
+  const music = text.filter((t) => /reeds|leather strap|beeswax \(|parking, beeswax|sheet music/i.test(t)).length;
   if (music >= 3 && r.rows.length <= 60) out.push('musicLover');
   const tea = text.filter((t) => /peppermint tea/i.test(t)).length;
   if ((tea >= 15 && tea === r.rows.length) || (orders.size >= 15 && only(w.teaOrders))) out.push('teaTime');
