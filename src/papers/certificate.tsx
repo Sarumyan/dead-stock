@@ -143,7 +143,7 @@ export interface TallyProps {
 
 /** The smaller slip. Up to six commendations are written out; more become a page of stamps. */
 export function TallySlip({ rows, commendations: list, closing }: TallyProps) {
-  const [open, setOpen] = useState(0), id = useId(), many = list.length > 6;
+  const [open, setOpen] = useState(0), id = useId(), many = list.length > 4;
   const mark = (title: string, i: number) => <b class="ts-mark" style={{ rotate: `${[-1.6, 1.1, -0.6, 1.7, -1.2, 0.5, 1.3][i % 7]}deg`, maskPosition: `${(i * 67) % 180}px ${(i * 41) % 180}px` }}>{title}</b>;
   return (
     <div class="pp pp-tally">
