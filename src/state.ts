@@ -214,7 +214,7 @@ export function breakSeal(raw: string): boolean {
   }
   batch(() => {
     cardReply.value = { code: CARD, say: [CARD_FILE.open], sealed: false, open: true };
-    speak('b11', { ok: true, say: 'It has opened.' });
+    speak('b11', { ok: true, say: 'It is open. You read it first.' });
     fill('b11', 'main', { kind: 'card', code: CARD });
   });
   save();
